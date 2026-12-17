@@ -202,6 +202,24 @@ function getActivityMeta(act) {
   return ACTIVITIES.find(a => a.id === act) || { id: act || '-', label: act || 'อื่นๆ', icon: '⚡', badge: 'bg-slate-100 text-slate-700 border-slate-200' };
 }
 
+function parseActivities(actVal) {
+  if (!actVal) return [];
+  if (Array.isArray(actVal)) return actVal.filter(Boolean);
+  return String(actVal).split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function formatActivitiesText(actVal) {
+  const list = parseActivities(actVal);
+  if (!list.length) return 'อื่นๆ';
+  return list.map(a => getActivityMeta(a).label).join(' + ');
+}
+
+function formatActivitiesIcons(actVal) {
+  const list = parseActivities(actVal);
+  if (!list.length) return '⚡';
+  return list.map(a => getActivityMeta(a).icon).join('');
+}
+
 function getGroupBadge(groupName) {
   const g = CLIENT_GROUPS.find(x => x.id === groupName);
   if (!g) return `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">${esc(groupName)}</span>`;
@@ -229,7 +247,9 @@ function getIntensityBadge(intVal) {
 }
 
 function calcRangePaceLocal(act, paceAvg) {
-  if (['Hr Sleep', 'Massage', 'Weight'].includes(act) || !paceAvg) return 'N/A';
+  const acts = parseActivities(act);
+  const hasRun = acts.some(a => ['Running Outdoor', 'Running Indoor', 'Cardio/Other'].includes(a));
+  if (!hasRun || !paceAvg) return 'N/A';
   const p = parseFloat(paceAvg);
   if (isNaN(p) || p <= 0) return 'N/A';
   if (p > 10.30) return 'a_>10.30';
@@ -514,6 +534,17 @@ const API = {
     }
     saveLocalDB(db);
     return { ok: true };
+  },
+  async coachDeleteClient(pin, clientId) {
+    if (USE_REMOTE) return callGas('apiCoachDeleteClient', pin, clientId);
+    const db = getLocalDB();
+    db.clients = (db.clients || []).filter(c => c.client_id !== clientId);
+    db.packages = (db.packages || []).filter(p => p.client_id !== clientId);
+    db.logs = (db.logs || []).filter(l => l.client_id !== clientId);
+    db.kpis = (db.kpis || []).filter(k => k.client_id !== clientId);
+    db.photos = (db.photos || []).filter(ph => ph.client_id !== clientId);
+    saveLocalDB(db);
+    return { deleted: clientId };
   },
   async coachSavePackage(pin, payload) {
     if (USE_REMOTE) return callGas('apiCoachSavePackage', pin, payload);
@@ -873,7 +904,7 @@ function renderCoachDashboard() {
   const activeClients = STATE.clients.filter(c => c.status !== 'Completed');
   const monthLogs = STATE.logs.filter(l => String(l.date || '').startsWith(thisMonth));
   const monthPtHours = monthLogs.filter(l => l.type === 'Personal Trainer').reduce((s, l) => s + (Number(l.pt_hours) || 0), 0);
-  const monthMassage = monthLogs.filter(l => l.activity === 'Massage').length;
+  const monthMassage = monthLogs.filter(l => parseActivities(l.activity).includes('Massage')).length;
   const alertThreshold = Number(STATE.settings.low_hours_alert || 3);
 
   let lowCount = 0;
@@ -923,12 +954,11 @@ function renderCoachDashboard() {
       </div>
     ` : `<div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400 text-center">ยังไม่มีแพ็กเกจ PT</div>`;
 
-    const lastMeta = lastLog ? getActivityMeta(lastLog.activity) : null;
     const lastHtml = lastLog ? `
       <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
         <span class="inline-flex items-center gap-1.5 truncate">
-          <span>${lastMeta.icon}</span>
-          <span class="font-medium text-slate-700">${esc(lastMeta.label)}</span>
+          <span>${formatActivitiesIcons(lastLog.activity)}</span>
+          <span class="font-medium text-slate-700">${esc(formatActivitiesText(lastLog.activity))}</span>
           ${lastLog.distance_km ? `<span class="num text-slate-400">• ${lastLog.distance_km} km</span>` : ''}
         </span>
         <span class="shrink-0 text-[11px] text-slate-400">${formatThaiDate(lastLog.date)}</span>
@@ -1220,7 +1250,7 @@ function renderLogsTab(client, logs, isClientView) {
   const filtered = sorted.filter(l => {
     if (STATE.logFilterMonth !== 'ALL' && !String(l.date || '').startsWith(STATE.logFilterMonth)) return false;
     if (STATE.logFilterType !== 'ALL' && l.type !== STATE.logFilterType) return false;
-    if (STATE.logFilterActivity !== 'ALL' && l.activity !== STATE.logFilterActivity) return false;
+    if (STATE.logFilterActivity !== 'ALL' && !parseActivities(l.activity).includes(STATE.logFilterActivity)) return false;
     if (q && ![l.detail, l.coach_note, l.activity, l.mode, l.body_focus, l.pt_package_label].join(' ').toLowerCase().includes(q)) return false;
     return true;
   });
@@ -1228,11 +1258,16 @@ function renderLogsTab(client, logs, isClientView) {
   // Mini stats for filtered range
   const totDist = filtered.reduce((s, l) => s + (Number(l.distance_km) || 0), 0);
   const ptHrs = filtered.filter(l => l.type === 'Personal Trainer').reduce((s, l) => s + (Number(l.pt_hours) || 0), 0);
-  const massageCnt = filtered.filter(l => l.activity === 'Massage').length;
-  const weightCnt = filtered.filter(l => l.activity === 'Weight').length;
+  const massageCnt = filtered.filter(l => parseActivities(l.activity).includes('Massage')).length;
+  const weightCnt = filtered.filter(l => parseActivities(l.activity).includes('Weight')).length;
 
   const cardsHtml = filtered.slice(0, 120).map(l => {
-    const meta = getActivityMeta(l.activity);
+    const actsList = parseActivities(l.activity);
+    const actBadgesHtml = (actsList.length ? actsList : [l.activity]).map(a => {
+      const m = getActivityMeta(a);
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${m.badge}">${m.icon} ${esc(m.label)}</span>`;
+    }).join('');
+    const actSummaryText = formatActivitiesText(l.activity);
     const canEdit = !isClientView || canClientCoEdit(client) || (l.type !== 'Personal Trainer' && l.created_by === 'Client');
     const metrics = [];
     if (l.distance_km) metrics.push(`<div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100"><div class="text-[10px] text-slate-400">ระยะทาง</div><div class="text-xs font-bold num text-slate-800">${l.distance_km} km</div></div>`);
@@ -1250,7 +1285,7 @@ function renderLogsTab(client, logs, isClientView) {
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="text-xs font-bold text-slate-900 num mr-1">📅 ${formatThaiDate(l.date)}</span>
             ${getTypeBadge(l.type)}
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${meta.badge}">${meta.icon} ${esc(meta.label)}</span>
+            ${actBadgesHtml}
             ${l.mode ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">${esc(l.mode)}</span>` : ''}
             ${getIntensityBadge(l.intensity)}
           </div>
@@ -1271,7 +1306,7 @@ function renderLogsTab(client, logs, isClientView) {
           if (!imgs.length) return '';
           return `<div class="mt-3 flex flex-wrap gap-2">
             ${imgs.map(url => `
-              <img src="${esc(url)}" loading="lazy" onclick="openLightbox('${esc(url)}', '${esc(formatThaiDate(l.date) + ' • ' + meta.label)}')"
+              <img src="${esc(url)}" loading="lazy" onclick="openLightbox('${esc(url)}', '${esc(formatThaiDate(l.date) + ' • ' + actSummaryText)}')"
                 class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-xl border border-slate-200 cursor-zoom-in hover:opacity-90 transition shadow-sm bg-slate-100" />
             `).join('')}
           </div>`;
@@ -1667,9 +1702,12 @@ function initCharts(isClientView) {
 
   // 3. Activity Breakdown
   const actMap = {};
-  fLogs.filter(l => l.activity !== 'Hr Sleep').forEach(l => {
-    const lbl = getActivityMeta(l.activity).label;
-    actMap[lbl] = (actMap[lbl] || 0) + 1;
+  fLogs.forEach(l => {
+    parseActivities(l.activity).forEach(a => {
+      if (a === 'Hr Sleep') return;
+      const lbl = getActivityMeta(a).label;
+      actMap[lbl] = (actMap[lbl] || 0) + 1;
+    });
   });
   const c3 = document.getElementById('chart-activity');
   if (c3) {
@@ -1838,8 +1876,10 @@ function openLogModal(clientId, logId, isClientView) {
     photo_urls: ''
   };
 
+  const initActs = parseActivities(init.activity);
   window._logForm = {
     ...init,
+    activities: initActs.length ? initActs : ['Running Outdoor'],
     isClientView,
     canManagePt,
     packages,
@@ -1875,13 +1915,16 @@ function openLogModal(clientId, logId, isClientView) {
             </div>
           </div>
 
-          <!-- 1-Tap Activity Picker (Training / Running / Weight / Massage / Sleep) -->
+          <!-- Multi-Select Activity Picker (Can combine e.g. Running + Weight, Running + Massage!) -->
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">วันนี้ทำกิจกรรมอะไร? (กดเลือกหรือเปลี่ยนได้ทันที)</label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-600">วันนี้ทำกิจกรรมอะไรบ้าง?</label>
+              <span class="text-[11px] font-medium text-emerald-700">✨ กดเลือกหลายอย่างรวมกันได้ (เช่น วิ่ง + เวท)</span>
+            </div>
             <div id="activity-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               ${ACTIVITIES.map(a => `
-                <button type="button" data-act="${a.id}" onclick="selectLogActivity('${a.id}')"
-                  class="act-btn px-3 py-2.5 rounded-xl border text-xs font-semibold text-left flex items-center gap-2 transition ${init.activity===a.id ? 'pill-active shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+                <button type="button" data-act="${a.id}" onclick="toggleLogActivity('${a.id}')"
+                  class="act-btn px-3 py-2.5 rounded-xl border text-xs font-semibold text-left flex items-center gap-2 transition ${window._logForm.activities.includes(a.id) ? 'pill-active shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
                   <span class="text-base">${a.icon}</span><span>${a.label}</span>
                 </button>
               `).join('')}
@@ -2074,71 +2117,43 @@ function removeLogPhoto(kind, idx) {
   renderLogPhotoPreviews();
 }
 
-function selectLogActivity(actId) {
-  window._logForm.activity = actId;
-  document.querySelectorAll('.act-btn').forEach(btn => {
-    const active = btn.dataset.act === actId;
-    btn.className = `act-btn px-3 py-2.5 rounded-xl border text-xs font-semibold text-left flex items-center gap-2 transition ${active ? 'pill-active shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`;
-  });
+function toggleLogActivity(actId) {
+  let list = [...(window._logForm.activities || [])];
   if (actId === 'Hr Sleep') {
+    list = ['Hr Sleep'];
     const typeSel = document.querySelector('#log-form select[name="type"]');
     if (typeSel) { typeSel.value = 'Hr Sleep'; onLogTypeChange('Hr Sleep'); }
-  }
-  updateLogFormSections();
-  renderLogPhotoPreviews();
-}
-
-function renderLogPhotoPreviews() {
-  const wrap = document.getElementById('log-photo-previews');
-  if (!wrap || !window._logForm) return;
-  const kept = window._logForm.keptPhotos || [];
-  const added = window._logForm.newPhotos || [];
-  const items = [
-    ...kept.map((u, i) => ({ url: u, kind: 'kept', idx: i })),
-    ...added.map((u, i) => ({ url: u, kind: 'new', idx: i }))
-  ];
-  if (!items.length) { wrap.innerHTML = ''; return; }
-  wrap.innerHTML = items.map(it => `
-    <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200 bg-white">
-      <img src="${esc(it.url)}" class="w-full h-full object-cover" />
-      <button type="button" onclick="removeLogPhoto('${it.kind}', ${it.idx})"
-        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
-    </div>
-  `).join('');
-}
-
-async function handleLogPhotoSelect(e) {
-  const files = [...(e.target.files || [])];
-  if (!files.length) return;
-  const totalNow = (window._logForm.keptPhotos?.length || 0) + (window._logForm.newPhotos?.length || 0);
-  const remain = 3 - totalNow;
-  if (remain <= 0) { showToast('แนบได้สูงสุด 3 รูปต่อรายการครับ'); e.target.value = ''; return; }
-  setLoading(true, 'กำลังย่อขนาดรูปภาพให้โหลดไว...');
-  try {
-    for (const file of files.slice(0, remain)) {
-      const dataUrl = await compressImageFile(file, 1200, 0.8);
-      window._logForm.newPhotos.push(dataUrl);
+  } else {
+    list = list.filter(a => a !== 'Hr Sleep');
+    if (list.includes(actId)) {
+      if (list.length > 1) list = list.filter(a => a !== actId);
+    } else {
+      list.push(actId);
     }
-    renderLogPhotoPreviews();
-  } catch (err) {
-    showToast(err.message);
   }
-  setLoading(false);
-  e.target.value = '';
+  window._logForm.activities = list;
+  window._logForm.activity = list.join(', ');
+  refreshActivityPillStyles();
+  updateLogFormSections();
 }
 
-function removeLogPhoto(kind, idx) {
-  if (kind === 'kept') window._logForm.keptPhotos.splice(idx, 1);
-  else window._logForm.newPhotos.splice(idx, 1);
-  renderLogPhotoPreviews();
+function refreshActivityPillStyles() {
+  const list = window._logForm.activities || [];
+  document.querySelectorAll('.act-btn').forEach(btn => {
+    const active = list.includes(btn.dataset.act);
+    btn.className = `act-btn px-3 py-2.5 rounded-xl border text-xs font-semibold text-left flex items-center gap-2 transition ${active ? 'pill-active shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+  });
 }
 
 function onLogTypeChange(typeVal) {
   window._logForm.type = typeVal;
   const ptSec = document.getElementById('pt-hours-section');
   if (ptSec) ptSec.classList.toggle('hidden', !window._logForm.canManagePt || typeVal !== 'Personal Trainer');
-  if (typeVal === 'Hr Sleep' && window._logForm.activity !== 'Hr Sleep') {
-    selectLogActivity('Hr Sleep');
+  if (typeVal === 'Hr Sleep' && !(window._logForm.activities || []).includes('Hr Sleep')) {
+    window._logForm.activities = ['Hr Sleep'];
+    window._logForm.activity = 'Hr Sleep';
+    refreshActivityPillStyles();
+    updateLogFormSections();
   }
   if (typeVal === 'Personal Trainer' && window._logForm.canManagePt) {
     const hrIn = document.querySelector('#log-form input[name="pt_hours"]');
@@ -2164,29 +2179,36 @@ function selectLogIntensity(iv) {
 }
 
 function updateLogFormSections() {
-  const act = window._logForm.activity;
-  const isRun = ['Running Outdoor', 'Running Indoor', 'Cardio/Other'].includes(act);
-  const isBody = ['Weight', 'Massage'].includes(act);
-  const isSleep = act === 'Hr Sleep';
+  const acts = window._logForm.activities || parseActivities(window._logForm.activity);
+  const isRun = acts.some(a => ['Running Outdoor', 'Running Indoor', 'Cardio/Other'].includes(a));
+  const isBody = acts.some(a => ['Weight', 'Massage'].includes(a));
+  const isSleep = acts.includes('Hr Sleep');
   document.getElementById('running-fields')?.classList.toggle('hidden', !isRun);
   document.getElementById('body-fields')?.classList.toggle('hidden', !isBody);
   document.getElementById('sleep-fields')?.classList.toggle('hidden', !isSleep);
   const titleEl = document.getElementById('body-fields-title');
   if (titleEl) {
-    titleEl.textContent = act === 'Massage' ? '💆 รายละเอียดการนวดกีฬา / ฟื้นฟู' : '🏋️ รายละเอียดเวทเทรนนิ่ง';
+    if (acts.includes('Weight') && acts.includes('Massage')) titleEl.textContent = '🏋️💆 รายละเอียดเวทเทรนนิ่ง & นวดกีฬา';
+    else if (acts.includes('Massage')) titleEl.textContent = '💆 รายละเอียดการนวดกีฬา / ฟื้นฟู';
+    else titleEl.textContent = '🏋️ รายละเอียดเวทเทรนนิ่ง';
   }
 }
 
 async function submitLogForm(e) {
   e.preventDefault();
   const f = e.target;
-  const isBody = ['Weight', 'Massage'].includes(window._logForm.activity);
+  const acts = window._logForm.activities || parseActivities(window._logForm.activity);
+  const hasRun = acts.some(a => ['Running Outdoor', 'Running Indoor', 'Cardio/Other'].includes(a));
+  const hasBody = acts.some(a => ['Weight', 'Massage'].includes(a));
+  const runDur = f.workout_time ? f.workout_time.value.trim() : '';
+  const bodyDur = f.body_duration ? f.body_duration.value.trim() : '';
+  const chosenWorkoutTime = (hasRun && runDur) ? runDur : (hasBody ? bodyDur : runDur);
   const payload = {
     log_id: window._logForm.log_id || '',
     client_id: window._logForm.client_id,
     date: f.date.value,
     type: f.type.value,
-    activity: window._logForm.activity,
+    activity: acts.join(', ') || 'Running Outdoor',
     mode: f.mode ? f.mode.value : '',
     intensity: window._logForm.intensity || '',
     package_id: f.package_id ? f.package_id.value : '',
@@ -2195,7 +2217,7 @@ async function submitLogForm(e) {
     detail: f.detail.value.trim(),
     distance_km: f.distance_km ? f.distance_km.value : '',
     warmup_time: f.warmup_time ? f.warmup_time.value.trim() : '',
-    workout_time: isBody ? (f.body_duration ? f.body_duration.value.trim() : '') : (f.workout_time ? f.workout_time.value.trim() : ''),
+    workout_time: chosenWorkoutTime,
     cadence_spm: f.cadence_spm ? f.cadence_spm.value : '',
     pace_avg: f.pace_avg ? f.pace_avg.value : '',
     hr_avg: f.hr_avg ? f.hr_avg.value : '',
@@ -2333,6 +2355,15 @@ function openClientModal(clientId) {
             <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">ยกเลิก</button>
             <button type="submit" class="flex-[2] py-3 rounded-xl bg-slate-900 text-white text-sm font-bold">💾 บันทึกลูกค้า</button>
           </div>
+
+          ${existing ? `
+            <div class="pt-3 mt-2 border-t border-slate-100">
+              <button type="button" onclick="handleDeleteClient('${esc(existing.client_id)}', '${esc(existing.name)}')"
+                class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                🗑️ ลบลูกค้าคนนี้ออกจากระบบถาวร (รวมแพ็กเกจ ประวัติ และรูปทั้งหมด)
+              </button>
+            </div>
+          ` : ''}
         </form>
       </div>
     </div>
@@ -2367,6 +2398,24 @@ async function submitClientForm(e, clientId) {
   } catch (err) {
     setLoading(false);
     showToast(err.message);
+  }
+}
+
+async function handleDeleteClient(clientId, clientName) {
+  if (!confirm(`ยืนยันลบลูกค้า "${clientName}" ถาวรใช่ไหมครับ?\n\n(แพ็กเกจ ประวัติซ้อม KPI และรูปภาพทั้งหมดของลูกค้าคนนี้จะถูกลบออกด้วย และไม่สามารถกู้คืนได้)`)) return;
+  setLoading(true, `กำลังลบข้อมูลคุณ ${clientName}...`);
+  try {
+    await API.coachDeleteClient(STATE.coachPin, clientId);
+    closeModal();
+    if (STATE.selectedClientId === clientId) {
+      STATE.selectedClientId = null;
+      STATE.previewingClient = false;
+    }
+    await refreshCurrentData();
+    showToast(`ลบลูกค้า "${clientName}" เรียบร้อยแล้ว 🗑️`);
+  } catch (err) {
+    setLoading(false);
+    showToast('ลบไม่สำเร็จ: ' + err.message);
   }
 }
 
@@ -2710,7 +2759,7 @@ function openLogLineShare(logId, isClientView) {
     lines.push(`🏋️ สรุปการฝึกซ้อมคุณ ${client.name}`);
   }
   lines.push(`📅 วันที่: ${formatThaiDate(l.date)}`);
-  lines.push(`${meta.icon} กิจกรรม: ${meta.label} (${l.type})${l.intensity ? ' • ' + l.intensity : ''}`);
+  lines.push(`${formatActivitiesIcons(l.activity)} กิจกรรม: ${formatActivitiesText(l.activity)} (${l.type})${l.intensity ? ' • ' + l.intensity : ''}`);
   if (l.pt_package_label) lines.push(`⏱️ PT Package: ${l.pt_package_label}${Number(l.pt_hours)>0 ? ` (-${l.pt_hours} ชม.)` : ''}`);
   if (activePkg) lines.push(`📦 ชั่วโมงคงเหลือ: ${activePkg.remaining_hours} / ${activePkg.total_hours} ชม.`);
 
