@@ -2,14 +2,17 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CoachHub" />
+  <meta name="apple-mobile-web-app-title" content="Coach BAY" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2724%27 fill=%27%230f172a%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2754%27 text-anchor=%27middle%27%3E%F0%9F%8F%83%3C/text%3E%3C/svg%3E" />
-  <title>CoachHub — ระบบบันทึกการเทรน วิ่ง เวท & นวดกีฬา</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <title>Coach BAY — ระบบบันทึกการเทรน วิ่ง เวท & นวดกีฬา</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -28,7 +31,9 @@
     };
   </script>
   <style>
-    body { font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif; background-color: #f4f7fb; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif; background-color: #f4f7fb; color: #0f172a; -webkit-tap-highlight-color: transparent; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .bottom-nav { background: rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     .num { font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', sans-serif; font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -669,13 +674,22 @@ const API = {
  * APP STATE
  * ========================================================================== */
 const urlParams = new URLSearchParams(window.location.search);
-const INITIAL_TOKEN = window.GAS_INITIAL_TOKEN || urlParams.get('c') || urlParams.get('client') || '';
+const SAVED_COACH_PIN = localStorage.getItem('coachhub_pin_saved') || sessionStorage.getItem('coachhub_pin') || '';
+const URL_TOKEN = window.GAS_INITIAL_TOKEN || urlParams.get('c') || urlParams.get('client') || '';
+const IS_STANDALONE_PWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const INITIAL_TOKEN = URL_TOKEN || (!SAVED_COACH_PIN && IS_STANDALONE_PWA ? (localStorage.getItem('coachhub_last_client_token') || '') : '');
+
+window._deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  window._deferredInstallPrompt = e;
+});
 
 const STATE = {
   mode: INITIAL_TOKEN ? 'client' : 'coach_login', // 'coach_login' | 'coach' | 'client'
   clientToken: INITIAL_TOKEN,
   previewingClient: false, // true when coach clicks "ดูมุมมองลูกค้า"
-  coachPin: sessionStorage.getItem('coachhub_pin') || '',
+  coachPin: SAVED_COACH_PIN,
   brand: { coach_name: 'Coach Hub', brand_tagline: 'Personal Training • Running • Weight • Sport Massage', web_app_url: window.GAS_WEB_APP_URL || window.location.href.split('?')[0] },
   // Coach data
   settings: { coach_name: 'Coach Hub', brand_tagline: '', low_hours_alert: 3, web_app_url: '' },
@@ -741,6 +755,7 @@ async function init() {
         } catch (e) {
           STATE.coachPin = '';
           sessionStorage.removeItem('coachhub_pin');
+          localStorage.removeItem('coachhub_pin_saved');
           STATE.mode = 'coach_login';
         }
       } else {
@@ -759,6 +774,9 @@ async function init() {
 async function loadClientPortal(token) {
   const data = await API.getClientPortal(token);
   STATE.mode = 'client';
+  if (!localStorage.getItem('coachhub_pin_saved')) {
+    try { localStorage.setItem('coachhub_last_client_token', token); } catch (e) {}
+  }
   STATE.brand = { ...STATE.brand, ...data.brand };
   STATE.portalClient = data.client;
   STATE.portalPackages = data.packages || [];
@@ -767,10 +785,16 @@ async function loadClientPortal(token) {
   STATE.portalPhotos = data.photos || [];
 }
 
-async function loadCoachData(pin) {
+async function loadCoachData(pin, rememberDevice) {
   const data = await API.coachLogin(pin);
   STATE.coachPin = pin;
   sessionStorage.setItem('coachhub_pin', pin);
+  if (rememberDevice === true) {
+    localStorage.setItem('coachhub_pin_saved', pin);
+    localStorage.removeItem('coachhub_last_client_token');
+  } else if (rememberDevice === false) {
+    localStorage.removeItem('coachhub_pin_saved');
+  }
   STATE.mode = 'coach';
   STATE.settings = data.settings;
   STATE.brand = { ...STATE.brand, ...data.settings };
@@ -856,10 +880,15 @@ function renderCoachLogin() {
             <input id="pin-input" type="password" inputmode="numeric" placeholder="กรอกรหัส PIN" autofocus
               class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-center text-xl tracking-[0.4em] font-bold num focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
           </div>
+          <label class="flex items-center justify-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+            <input id="remember-pin" type="checkbox" checked class="rounded text-emerald-600" />
+            <span>จำการเข้าสู่ระบบบนเครื่องนี้ (เปิดแอพแล้วเข้าได้เลย)</span>
+          </label>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm transition shadow-lg shadow-slate-900/15">
             เข้าสู่ระบบจัดการลูกค้า
           </button>
         </form>
+        ${!IS_STANDALONE_PWA ? `<button type="button" onclick="openInstallAppModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">📲 วิธีติดตั้งเป็นแอพบนมือถือ</button>` : ''}
         ${demoHint}
       </div>
     </div>
@@ -869,10 +898,11 @@ function renderCoachLogin() {
 async function handleCoachLogin(e) {
   e.preventDefault();
   const pin = document.getElementById('pin-input').value.trim();
+  const remember = document.getElementById('remember-pin') ? document.getElementById('remember-pin').checked : true;
   if (!pin) return showToast('กรุณากรอกรหัส PIN');
   setLoading(true, 'กำลังตรวจสอบรหัส PIN...');
   try {
-    await loadCoachData(pin);
+    await loadCoachData(pin, remember);
     setLoading(false);
     render();
   } catch (err) {
@@ -886,6 +916,7 @@ function handleCoachLogout() {
   STATE.selectedClientId = null;
   STATE.previewingClient = false;
   sessionStorage.removeItem('coachhub_pin');
+  localStorage.removeItem('coachhub_pin_saved');
   STATE.mode = 'coach_login';
   render();
 }
@@ -1057,6 +1088,25 @@ function renderCoachDashboard() {
              <button onclick="openClientModal(null)" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ เพิ่มลูกค้าใหม่</button>
            </div>`}
     </main>
+
+    <!-- Mobile Bottom App Bar (Coach Dashboard) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav border-t border-slate-200/90 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div class="grid grid-cols-3 items-center max-w-md mx-auto px-3 pt-1.5 pb-1">
+        <button onclick="STATE.groupFilter='ALL';STATE.clientSearch='';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 text-slate-900">
+          <span class="text-lg leading-none">👥</span>
+          <span class="text-[10px] font-bold mt-1">ลูกค้าทั้งหมด</span>
+        </button>
+        <div class="flex justify-center -mt-5">
+          <button onclick="openClientModal(null)" class="flex items-center gap-1 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-extrabold shadow-lg shadow-emerald-500/30 border-4 border-white">
+            <span>＋</span><span>เพิ่มลูกค้า</span>
+          </button>
+        </div>
+        <button onclick="${IS_STANDALONE_PWA ? 'openSettingsModal()' : 'openInstallAppModal()'}" class="flex flex-col items-center py-1 text-slate-600">
+          <span class="text-lg leading-none">${IS_STANDALONE_PWA ? '⚙️' : '📲'}</span>
+          <span class="text-[10px] font-semibold mt-1">${IS_STANDALONE_PWA ? 'ตั้งค่า' : 'ติดตั้งแอพ'}</span>
+        </button>
+      </div>
+    </nav>
   `;
 }
 
@@ -1113,7 +1163,10 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
             <div class="text-[11px] text-slate-500 truncate">สมุดบันทึกส่วนตัวของ ${esc(client.name)}</div>
           </div>
         </div>
-        <button onclick="refreshCurrentData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
+        <div class="flex items-center gap-1.5">
+          ${!IS_STANDALONE_PWA ? `<button onclick="openInstallAppModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">📲 ลงแอพ</button>` : ''}
+          <button onclick="refreshCurrentData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
+        </div>
       </div>
     </header>
   ` : `
@@ -1236,6 +1289,34 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
       ${tabBar}
       ${tabContent}
     </main>
+
+    <!-- Mobile Bottom App Bar (Thumb-Friendly Navigation + Center Quick-Log FAB) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav border-t border-slate-200/90 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div class="grid grid-cols-5 items-center max-w-lg mx-auto px-1 pt-1.5 pb-1">
+        <button onclick="STATE.activeTab='logs';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='logs'?'text-slate-900 font-extrabold':'text-slate-400'}">
+          <span class="text-lg leading-none">📋</span>
+          <span class="text-[10px] mt-1">ประวัติ</span>
+        </button>
+        <button onclick="STATE.activeTab='photos';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='photos'?'text-slate-900 font-extrabold':'text-slate-400'}">
+          <span class="text-lg leading-none">📸</span>
+          <span class="text-[10px] mt-1">รูปภาพ</span>
+        </button>
+        <div class="flex justify-center -mt-6">
+          <button onclick="openLogModal('${esc(client.client_id)}', null, ${isClientView})" aria-label="บันทึกกิจกรรม"
+            class="w-13 h-13 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xl font-extrabold shadow-lg shadow-emerald-500/35 border-4 border-white flex items-center justify-center">
+            ＋
+          </button>
+        </div>
+        <button onclick="STATE.activeTab='charts';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='charts'?'text-slate-900 font-extrabold':'text-slate-400'}">
+          <span class="text-lg leading-none">📊</span>
+          <span class="text-[10px] mt-1">กราฟ</span>
+        </button>
+        <button onclick="STATE.activeTab='kpi';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='kpi'?'text-slate-900 font-extrabold':'text-slate-400'}">
+          <span class="text-lg leading-none">🎯</span>
+          <span class="text-[10px] mt-1">น้ำหนัก</span>
+        </button>
+      </div>
+    </nav>
   `;
 }
 
@@ -2619,6 +2700,7 @@ async function submitSettingsForm(e) {
     if (newPin && newPin.length >= 4) {
       STATE.coachPin = newPin;
       sessionStorage.setItem('coachhub_pin', newPin);
+      if (localStorage.getItem('coachhub_pin_saved')) localStorage.setItem('coachhub_pin_saved', newPin);
     }
     closeModal();
     await refreshCurrentData();
@@ -2829,6 +2911,46 @@ function launchLineShare() {
   const url = 'https://line.me/R/share?text=' + encodeURIComponent(txt);
   window.open(url, '_blank');
   closeModal();
+}
+
+function openInstallAppModal() {
+  if (window._deferredInstallPrompt) {
+    window._deferredInstallPrompt.prompt();
+    window._deferredInstallPrompt.userChoice.then(() => { window._deferredInstallPrompt = null; });
+    return;
+  }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  document.getElementById('modal-root').innerHTML = `
+    <div class="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closeModal()">
+      <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-sm shadow-2xl animate-fade-up overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="text-sm font-extrabold text-slate-900">📲 ติดตั้งเป็นแอพบนมือถือ</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-3 text-xs text-slate-600 leading-relaxed">
+          ${isIOS ? `
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">🍎 สำหรับ iPhone / iPad (เปิดใน Safari)</div>
+              <p>1. แตะปุ่ม <strong>แชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น ⬆️)</strong> ด้านล่างจอ</p>
+              <p>2. เลื่อนลงมาแตะ <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></p>
+              <p>3. กด <strong>"เพิ่ม"</strong> → จะได้ไอคอน <strong>Coach BAY</strong> บนหน้าจอเปิดเต็มจอทันทีครับ!</p>
+            </div>
+          ` : `
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">🤖 สำหรับ Android (เปิดใน Chrome)</div>
+              <p>1. แตะจุด 3 จุด <strong>⋮</strong> มุมขวาบน</p>
+              <p>2. เลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">🍎 สำหรับ iPhone (เปิดใน Safari)</div>
+              <p>แตะปุ่ม <strong>แชร์ ⬆️</strong> ด้านล่าง → เลือก <strong>"เพิ่มไปยังหน้าจอโฮม"</strong></p>
+            </div>
+          `}
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold">เข้าใจแล้ว</button>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 init();
