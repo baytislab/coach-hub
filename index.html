@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Coach BAY" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
@@ -32,6 +32,7 @@
   </script>
   <style>
     body { font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif; background-color: #f4f7fb; color: #0f172a; -webkit-tap-highlight-color: transparent; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    .safe-top { padding-top: env(safe-area-inset-top); }
     .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     .bottom-nav { background: rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     .num { font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', sans-serif; font-variant-numeric: tabular-nums; }
@@ -1030,7 +1031,7 @@ function renderCoachDashboard() {
   }).join('');
 
   return `
-    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80">
+    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80 safe-top">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-xl shadow-sm shrink-0">🏃</div>
@@ -1154,7 +1155,7 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
 
   const headerHtml = isClientView ? `
     ${previewBanner}
-    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80">
+    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80 safe-top">
       <div class="max-w-4xl mx-auto px-4 h-15 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-lg shadow-sm shrink-0">🏃</div>
@@ -1170,7 +1171,7 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
       </div>
     </header>
   ` : `
-    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80">
+    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80 safe-top">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <button onclick="STATE.selectedClientId=null;render()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">← ทั้งหมด</button>
@@ -1226,29 +1227,29 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
       </div>
 
       <!-- Quick Action Bar -->
-      <div class="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-wrap gap-2">
+      <div class="relative z-10 mt-5 pt-4 border-t border-white/10 grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
         ${isClientView ? `
-          <button onclick="openLogModal('${esc(client.client_id)}', null, true)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
+          <button onclick="openLogModal('${esc(client.client_id)}', null, true)" class="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
             ${canClientCoEdit(client) ? '+ บันทึกเทรน / หักชั่วโมง / การบ้าน' : '+ ส่งการบ้าน / แนบรูปวิ่ง'}
           </button>
-          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', true)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
-            📸 อัปโหลดรูปเปลี่ยนแปลง
+          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', true)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+            📸 รูปเปลี่ยนแปลง
           </button>
-          <button onclick="openKpiModal('${esc(client.client_id)}', null, true)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+          <button onclick="openKpiModal('${esc(client.client_id)}', null, true)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
             ⚖️ อัปเดตน้ำหนัก
           </button>
         ` : `
-          <button onclick="openLogModal('${esc(client.client_id)}', null, false)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
+          <button onclick="openLogModal('${esc(client.client_id)}', null, false)" class="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
             + บันทึกเทรน / วิ่ง / เวท / นวด
           </button>
-          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', false)" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', false)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
             📸 เพิ่มรูปเปลี่ยนแปลง
           </button>
-          <button onclick="openKpiModal('${esc(client.client_id)}', null, false)" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+          <button onclick="openKpiModal('${esc(client.client_id)}', null, false)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
             ⚖️ น้ำหนัก / KPI
           </button>
-          <button onclick="openPackageModal('${esc(client.client_id)}', null)" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
-            📦 แพ็กเกจ
+          <button onclick="openPackageModal('${esc(client.client_id)}', null)" class="col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+            📦 จัดการแพ็กเกจ
           </button>
         `}
       </div>
@@ -1293,10 +1294,17 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
     <!-- Mobile Bottom App Bar (Thumb-Friendly Navigation + Center Quick-Log FAB) -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav border-t border-slate-200/90 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
       <div class="grid grid-cols-5 items-center max-w-lg mx-auto px-1 pt-1.5 pb-1">
-        <button onclick="STATE.activeTab='logs';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='logs'?'text-slate-900 font-extrabold':'text-slate-400'}">
-          <span class="text-lg leading-none">📋</span>
-          <span class="text-[10px] mt-1">ประวัติ</span>
-        </button>
+        ${!isClientView ? `
+          <button onclick="STATE.selectedClientId=null;render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 text-slate-600 hover:text-slate-900">
+            <span class="text-lg leading-none">🏠</span>
+            <span class="text-[10px] font-bold mt-1">หน้าหลัก</span>
+          </button>
+        ` : `
+          <button onclick="STATE.activeTab='logs';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='logs'?'text-slate-900 font-extrabold':'text-slate-400'}">
+            <span class="text-lg leading-none">📋</span>
+            <span class="text-[10px] mt-1">ประวัติ</span>
+          </button>
+        `}
         <button onclick="STATE.activeTab='photos';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='photos'?'text-slate-900 font-extrabold':'text-slate-400'}">
           <span class="text-lg leading-none">📸</span>
           <span class="text-[10px] mt-1">รูปภาพ</span>
