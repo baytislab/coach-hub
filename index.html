@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Coach BAY" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>Coach BAY — ระบบบันทึกการเทรน วิ่ง เวท & นวดกีฬา</title>
+<meta name="theme-color" content="#F7F9FC" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Coach BAY" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<title>Coach BAY — BAYTIS LAB Client Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -31,27 +32,42 @@
     };
   </script>
   <style>
-    body { font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif; background-color: #f4f7fb; color: #0f172a; -webkit-tap-highlight-color: transparent; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    :root {
+      --bg: #F7F9FC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5FA;
+      --ink: #0B1F3A;
+      --ink-2: #3B4D66;
+      --muted: #6B7C93;
+      --accent: #0D7DF2;
+      --accent-dark: #0962C2;
+      --accent-soft: #EBF4FF;
+      --border: rgba(11, 31, 58, 0.08);
+    }
+    body { font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
     .safe-top { padding-top: env(safe-area-inset-top); }
     .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-    .bottom-nav { background: rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .bottom-nav { background: rgba(255,255,255,0.95); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
     .num { font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', sans-serif; font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glass-header { background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .glass-header { background: rgba(255,255,255,0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: rgba(11,31,58,0.08); }
+    .bl-card { background: #FFFFFF; border: 1px solid rgba(11, 31, 58, 0.08); box-shadow: 0 4px 16px rgba(11, 31, 58, 0.04); }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-up { animation: fadeUp 0.22s ease-out; }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
-    .pill-active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .modal-backdrop { background: rgba(11, 31, 58, 0.52); backdrop-filter: blur(5px); }
+    .pill-active { background: #0B1F3A; color: #ffffff; border-color: #0B1F3A; }
+    .btn-accent { background: #0D7DF2; color: #ffffff; }
+    .btn-accent:hover { background: #0962C2; }
   </style>
 </head>
 <body class="min-h-screen pb-16">
   <!-- GitHub Pages API Connection (Data stays safely in your private Google Sheet & Drive) -->
-  <script>
-    window.GAS_INITIAL_TOKEN = "";
-    window.GAS_WEB_APP_URL = "";
-    window.COACHHUB_API_URL = "https://script.google.com/macros/s/AKfycbzvu5Kx4Vxt-6v1KRbm4c0w4P-IZCPLTNocsLQsBmbSX9qkhvaThbcWBC0a7TZt1jlTcQ/exec";
-  </script>
+<script>
+  window.GAS_INITIAL_TOKEN = "";
+  window.GAS_WEB_APP_URL = "";
+  window.COACHHUB_API_URL = "https://script.google.com/macros/s/AKfycbzvu5Kx4Vxt-6v1KRbm4c0w4P-IZCPLTNocsLQsBmbSX9qkhvaThbcWBC0a7TZt1jlTcQ/exec";
+</script>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl flex items-center gap-2 max-w-[92vw]">
@@ -103,6 +119,31 @@ const RANGE_PACE_ORDER = [
 const MAX_PHOTOS = 10;
 const KPI_PRIORITIES = ['P0-ลดน้ำหนัก', 'P1-ลดไขมัน', 'P2-สร้างกล้ามเนื้อ', 'P3-ฟื้นฟู/วิ่ง'];
 
+const CHECKLIST_CATEGORIES = [
+  { id: 'การออกกำลังกาย', label: 'การออกกำลังกาย & เคลื่อนไหว', icon: '🏋️' },
+  { id: 'โภชนาการ & น้ำ', label: 'โภชนาการ & ดื่มน้ำ', icon: '🥗' },
+  { id: 'การพักผ่อน', label: 'การพักผ่อน & ฟื้นฟู', icon: '😴' }
+];
+
+const DEFAULT_CHECKLIST_ITEMS = [
+  { template_id: 'DEF-01', title: 'Strength (การบ้านเวท / เสริมกำลัง)', category: 'การออกกำลังกาย', points: 10 },
+  { template_id: 'DEF-02', title: 'Core (แกนกลางลำตัว)', category: 'การออกกำลังกาย', points: 10 },
+  { template_id: 'DEF-03', title: 'เดิน 45 นาที', category: 'การออกกำลังกาย', points: 10 },
+  { template_id: 'DEF-04', title: 'ก้าวประจำวัน 8,000 ก้าว', category: 'การออกกำลังกาย', points: 10 },
+  { template_id: 'DEF-05', title: 'มื้อเช้า (หลังออกกำลังกาย)', category: 'โภชนาการ & น้ำ', points: 10 },
+  { template_id: 'DEF-06', title: 'มื้อเย็น (ก่อน 20.00)', category: 'โภชนาการ & น้ำ', points: 10 },
+  { template_id: 'DEF-07', title: 'งด/ลดเครื่องดื่ม (หวาน)', category: 'โภชนาการ & น้ำ', points: 10 },
+  { template_id: 'DEF-08', title: 'ดื่มน้ำไม่ต่ำกว่า 2-3 ลิตร', category: 'โภชนาการ & น้ำ', points: 10 },
+  { template_id: 'DEF-09', title: 'ถือศีลอด / IF ตามแผน', category: 'โภชนาการ & น้ำ', points: 10 },
+  { template_id: 'DEF-10', title: 'เข้านอน (คืนก่อน) ไม่เกิน 23.00', category: 'การพักผ่อน', points: 10 }
+];
+
+function parseCheckItemsJson(val) {
+  if (!val) return {};
+  if (typeof val === 'object' && !Array.isArray(val)) return { ...val };
+  try { const obj = JSON.parse(String(val)); return (obj && typeof obj === 'object') ? obj : {}; } catch (e) { return {}; }
+}
+
 function parsePriorities(val) {
   if (!val) return [];
   if (Array.isArray(val)) return val.filter(Boolean);
@@ -149,7 +190,7 @@ function renderClientAvatar(client, sizeClass = 'w-11 h-11 text-base', ringClass
     const clickAttr = clickable ? `onclick="openLightbox('${esc(client.avatar_url)}', '${esc(client.name || '')}')"` : '';
     return `<img src="${esc(client.avatar_url)}" ${clickAttr} alt="${esc(client.name || '')}" class="${sizeClass} rounded-2xl object-cover shrink-0 bg-slate-200 ${ringClass} ${clickable ? 'cursor-zoom-in' : ''}" />`;
   }
-  return `<div class="${sizeClass} rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm ${ringClass}">${esc(initial)}</div>`;
+  return `<div class="${sizeClass} rounded-2xl bg-gradient-to-br from-[#0B1F3A] to-[#0D7DF2] text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm ${ringClass}">${esc(initial)}</div>`;
 }
 
 const PHOTO_CATEGORIES = [
@@ -453,8 +494,10 @@ const API = {
     const pkgs = enrichLocalPkgs(db.packages.filter(p => p.client_id === client.client_id), logs);
     const kpis = db.kpis.filter(k => k.client_id === client.client_id);
     const photos = (db.photos || []).filter(ph => ph.client_id === client.client_id);
+    const checklist_templates = (db.checklist_templates || []).filter(t => t.client_id === client.client_id);
+    const checklist_logs = (db.checklist_logs || []).filter(cl => cl.client_id === client.client_id);
     const { private_notes, ...safeClient } = client;
-    return { brand: { coach_name: db.settings.coach_name, brand_tagline: db.settings.brand_tagline, web_app_url: window.location.href.split('?')[0] }, client: safeClient, packages: pkgs, logs, kpis, photos };
+    return { brand: { coach_name: db.settings.coach_name, brand_tagline: db.settings.brand_tagline, web_app_url: window.location.href.split('?')[0] }, client: safeClient, packages: pkgs, logs, kpis, photos, checklist_templates, checklist_logs };
   },
   async clientSaveLog(token, payload) {
     if (USE_REMOTE) return callGas('apiClientSaveLog', token, payload);
@@ -552,6 +595,28 @@ const API = {
     saveLocalDB(db);
     return { deleted: photoId };
   },
+  async clientSaveChecklist(token, payload) {
+    if (USE_REMOTE) return callGas('apiClientSaveChecklist', token, payload);
+    const db = getLocalDB();
+    const client = db.clients.find(c => c.share_token === token);
+    if (!client) throw new Error('ไม่มีสิทธิ์เข้าถึง');
+    if (!db.checklist_logs) db.checklist_logs = [];
+    const idx = db.checklist_logs.findIndex(r => r.client_id === client.client_id && r.date === payload.date);
+    const rec = { ...payload, check_id: idx >= 0 ? db.checklist_logs[idx].check_id : ('CHK-' + Date.now()), client_id: client.client_id, updated_at: todayISO() };
+    if (idx >= 0) db.checklist_logs[idx] = rec; else db.checklist_logs.push(rec);
+    saveLocalDB(db);
+    return rec;
+  },
+  async clientSaveAvatar(token, avatarConfig) {
+    if (USE_REMOTE) return callGas('apiClientSaveAvatar', token, avatarConfig);
+    const db = getLocalDB();
+    const client = (db.clients || []).find(c => c.share_token === token);
+    if (!client) throw new Error('ไม่มีสิทธิ์เข้าถึง');
+    const jsonStr = typeof avatarConfig === 'string' ? avatarConfig : JSON.stringify(avatarConfig || {});
+    client.avatar_config = jsonStr;
+    saveLocalDB(db);
+    return { ok: true, avatar_config: jsonStr };
+  },
   async coachLogin(pin) {
     if (USE_REMOTE) return callGas('apiCoachLogin', pin);
     const db = getLocalDB();
@@ -568,7 +633,9 @@ const API = {
       packages: enrichLocalPkgs(db.packages, db.logs),
       logs: db.logs,
       kpis: db.kpis,
-      photos: db.photos || []
+      photos: db.photos || [],
+      checklist_templates: db.checklist_templates || [],
+      checklist_logs: db.checklist_logs || []
     };
   },
   async coachSaveClient(pin, payload) {
@@ -727,6 +794,36 @@ const API = {
     saveLocalDB(db);
     return { deleted: photoId };
   },
+  async coachSaveChecklist(pin, payload) {
+    if (USE_REMOTE) return callGas('apiCoachSaveChecklist', pin, payload);
+    const db = getLocalDB();
+    if (!db.checklist_logs) db.checklist_logs = [];
+    const idx = db.checklist_logs.findIndex(r => r.client_id === payload.client_id && r.date === payload.date);
+    const rec = { ...payload, check_id: idx >= 0 ? db.checklist_logs[idx].check_id : ('CHK-' + Date.now()), updated_at: todayISO() };
+    if (idx >= 0) db.checklist_logs[idx] = rec; else db.checklist_logs.push(rec);
+    saveLocalDB(db);
+    return rec;
+  },
+  async coachSaveChecklistTemplates(pin, clientId, items) {
+    if (USE_REMOTE) return callGas('apiCoachSaveChecklistTemplates', pin, clientId, items);
+    const db = getLocalDB();
+    db.checklist_templates = (db.checklist_templates || []).filter(t => t.client_id !== clientId);
+    items.forEach((it, idx) => {
+      db.checklist_templates.push({ ...it, template_id: it.template_id || ('CHKITEM-' + Date.now() + '-' + idx), client_id: clientId, active: 'TRUE', sort_order: idx + 1 });
+    });
+    saveLocalDB(db);
+    return { ok: true };
+  },
+  async coachSaveAvatar(pin, clientId, avatarConfig) {
+    if (USE_REMOTE) return callGas('apiCoachSaveAvatar', pin, clientId, avatarConfig);
+    const db = getLocalDB();
+    const client = (db.clients || []).find(c => c.client_id === clientId);
+    if (!client) throw new Error('ไม่พบข้อมูลลูกค้า');
+    const jsonStr = typeof avatarConfig === 'string' ? avatarConfig : JSON.stringify(avatarConfig || {});
+    client.avatar_config = jsonStr;
+    saveLocalDB(db);
+    return { ok: true, avatar_config: jsonStr };
+  },
   async coachUpdateSettings(pin, payload) {
     if (USE_REMOTE) return callGas('apiCoachUpdateSettings', pin, payload);
     const db = getLocalDB();
@@ -767,9 +864,15 @@ const STATE = {
   logs: [],
   kpis: [],
   photos: [],
+  checklistTemplates: [],
+  checklistLogs: [],
   // Navigation & Filters
   selectedClientId: null, // null = All Clients Dashboard
-  activeTab: 'logs', // 'logs' | 'photos' | 'charts' | 'kpi' | 'packages'
+  activeTab: 'avatar', // Default home tab: 'avatar' | 'checklist' | 'logs' | 'photos' | 'charts' | 'kpi' | 'packages'
+  tabMenuOpen: false,
+  checkDate: todayISO(),
+  checkMonth: todayISO().slice(0, 7),
+  checkDraft: null, // { key: clientId + '_' + date, items: {}, note: '' }
   groupFilter: 'ALL',
   clientSearch: '',
   logFilterMonth: 'ALL',
@@ -778,10 +881,18 @@ const STATE = {
   logSearch: '',
   photoFilterCat: 'ALL',
   compareMode: false,
-  compareLeftId: '',
-  compareRightId: '',
-  compareLeftPage: 0,
-  compareRightPage: 0,
+  compareCount: 4,
+  compareFilterCat: 'ALL',
+  compareSlotIds: [],
+  compareSlotPages: [0, 0, 0, 0],
+  kpiCompareMode: false,
+  kpiCompareCount: 4,
+  kpiCompareIds: [],
+  avatarSubTab: 'character', // 'character' | 'outfit' | 'pet' | 'room'
+  avatarDraft: null, // { clientId, cfg }
+  avatarPose: 'idle', // 'idle' | 'workout' | 'run' | 'cheer'
+  avatarBodyPreview: 'current', // 'start' | 'current' | 'goal'
+  avatarAutoRotate: false,
   chartRange: 'ALL', // '1M' | '3M' | '6M' | '1Y' | 'ALL' | 'CUSTOM'
   chartStart: '',
   chartEnd: '',
@@ -792,6 +903,8 @@ const STATE = {
   portalLogs: [],
   portalKpis: [],
   portalPhotos: [],
+  portalCheckTemplates: [],
+  portalCheckLogs: [],
   charts: []
 };
 
@@ -854,6 +967,9 @@ async function loadClientPortal(token) {
   STATE.portalLogs = data.logs || [];
   STATE.portalKpis = data.kpis || [];
   STATE.portalPhotos = data.photos || [];
+  STATE.portalCheckTemplates = data.checklist_templates || [];
+  STATE.portalCheckLogs = data.checklist_logs || [];
+  STATE.checkDraft = null;
 }
 
 async function loadCoachData(pin, rememberDevice) {
@@ -874,6 +990,9 @@ async function loadCoachData(pin, rememberDevice) {
   STATE.logs = data.logs || [];
   STATE.kpis = data.kpis || [];
   STATE.photos = data.photos || [];
+  STATE.checklistTemplates = data.checklist_templates || [];
+  STATE.checklistLogs = data.checklist_logs || [];
+  STATE.checkDraft = null;
 }
 
 async function refreshCurrentData() {
@@ -908,21 +1027,25 @@ function renderError(msg) {
 
 function render() {
   destroyCharts();
+  if (typeof destroyAvatar3D === 'function') destroyAvatar3D();
   const app = document.getElementById('app');
   if (STATE.mode === 'coach_login') {
     app.innerHTML = renderCoachLogin();
   } else if (STATE.mode === 'client') {
     app.innerHTML = renderClientWorkspace(true);
     if (STATE.activeTab === 'charts') setTimeout(() => initCharts(true), 30);
+    if (STATE.activeTab === 'avatar') setTimeout(() => initAvatar3D(true), 30);
   } else if (STATE.mode === 'coach') {
     if (!STATE.selectedClientId) {
       app.innerHTML = renderCoachDashboard();
     } else if (STATE.previewingClient) {
       app.innerHTML = renderClientWorkspace(true, true);
       if (STATE.activeTab === 'charts') setTimeout(() => initCharts(true), 30);
+      if (STATE.activeTab === 'avatar') setTimeout(() => initAvatar3D(true), 30);
     } else {
       app.innerHTML = renderClientWorkspace(false);
       if (STATE.activeTab === 'charts') setTimeout(() => initCharts(false), 30);
+      if (STATE.activeTab === 'avatar') setTimeout(() => initAvatar3D(false), 30);
     }
   }
 }
@@ -939,23 +1062,23 @@ function renderCoachLogin() {
     : `<p class="mt-4 text-xs text-slate-400">รหัสเริ่มต้นคือ 1234 (เปลี่ยนได้ในเมนูตั้งค่า)</p>`;
 
   return `
-    <div class="min-h-screen flex items-center justify-center p-5 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950">
-      <div class="bg-white rounded-3xl shadow-2xl p-7 sm:p-9 max-w-sm w-full text-center animate-fade-up">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/25 mb-4">🏃</div>
-        <h1 class="text-2xl font-extrabold text-slate-900 font-display">${esc(STATE.brand.coach_name || 'CoachHub')}</h1>
-        <p class="text-xs text-slate-500 mt-1 mb-6">${esc(STATE.brand.brand_tagline || 'Personal Training • Running • Weight • Sport Massage')}</p>
+    <div class="min-h-screen flex items-center justify-center p-5 bg-gradient-to-br from-[#0B1F3A] via-[#102A4F] to-[#0D3B75]">
+      <div class="bg-white rounded-[28px] shadow-2xl p-7 sm:p-9 max-w-sm w-full text-center animate-fade-up border border-white/10">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0B1F3A] text-white flex items-center justify-center text-2xl font-extrabold font-display shadow-lg shadow-[#0D7DF2]/25 mb-4 tracking-tight">B</div>
+        <h1 class="text-2xl font-extrabold text-[#0B1F3A] font-display tracking-tight">${esc(STATE.brand.coach_name || 'Coach BAY')}</h1>
+        <p class="text-[11px] font-semibold tracking-wider uppercase text-[#6B7C93] mt-1 mb-6">${esc(STATE.brand.brand_tagline || 'TRAIN • RECOVER • LEARN')}</p>
 
         <form onsubmit="handleCoachLogin(event)" class="space-y-4">
           <div class="text-left">
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">รหัส PIN สำหรับโค้ช</label>
+            <label class="block text-xs font-semibold text-[#3B4D66] mb-1.5">รหัส PIN สำหรับโค้ช</label>
             <input id="pin-input" type="password" inputmode="numeric" placeholder="กรอกรหัส PIN" autofocus
-              class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-center text-xl tracking-[0.4em] font-bold num focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+              class="w-full px-4 py-3.5 rounded-2xl border border-[#0B1F3A]/15 bg-[#F7F9FC] text-center text-xl tracking-[0.4em] font-bold num focus:outline-none focus:ring-2 focus:ring-[#0D7DF2] focus:bg-white" />
           </div>
-          <label class="flex items-center justify-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-            <input id="remember-pin" type="checkbox" checked class="rounded text-emerald-600" />
+          <label class="flex items-center justify-center gap-2 text-xs text-[#6B7C93] cursor-pointer select-none">
+            <input id="remember-pin" type="checkbox" checked class="rounded text-[#0D7DF2]" />
             <span>จำการเข้าสู่ระบบบนเครื่องนี้ (เปิดแอพแล้วเข้าได้เลย)</span>
           </label>
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm transition shadow-lg shadow-slate-900/15">
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#0D7DF2] hover:bg-[#0962C2] active:scale-[0.99] text-white font-bold text-sm transition shadow-lg shadow-[#0D7DF2]/25">
             เข้าสู่ระบบจัดการลูกค้า
           </button>
         </form>
@@ -1089,13 +1212,13 @@ function renderCoachDashboard() {
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2">
-          <button onclick="openClientWorkspace('${esc(c.client_id)}')" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+          <button onclick="openClientWorkspace('${esc(c.client_id)}')" class="py-2 px-2 rounded-xl bg-[#0B1F3A] hover:bg-[#102A4F] text-white text-xs font-bold transition">
             เปิดดูข้อมูล
           </button>
-          <button onclick="openLogModal('${esc(c.client_id)}', null, false)" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+          <button onclick="openLogModal('${esc(c.client_id)}', null, false)" class="py-2 px-2 rounded-xl bg-[#EBF4FF] hover:bg-[#dbeafe] text-[#0D7DF2] text-xs font-bold transition">
             + บันทึกวันนี้
           </button>
-          <button onclick="copyText(getShareUrl('${esc(c.share_token)}'))" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          <button onclick="copyText(getShareUrl('${esc(c.share_token)}'))" class="py-2 px-2 rounded-xl bg-[#F1F5FA] hover:bg-slate-200 text-[#3B4D66] text-xs font-semibold transition">
             🔗 ลิงก์ลูกค้า
           </button>
         </div>
@@ -1104,21 +1227,21 @@ function renderCoachDashboard() {
   }).join('');
 
   return `
-    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80 safe-top">
+    <header class="sticky top-0 z-30 glass-header border-b safe-top">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-xl shadow-sm shrink-0">🏃</div>
+          <div class="w-10 h-10 rounded-xl bg-[#0B1F3A] text-white flex items-center justify-center text-lg font-extrabold font-display shadow-sm shrink-0">B</div>
           <div class="min-w-0">
-            <h1 class="text-base font-extrabold text-slate-900 truncate font-display">${esc(STATE.settings.coach_name || 'CoachHub')}</h1>
-            <p class="text-[11px] text-slate-500 truncate">ศูนย์รวมจัดการลูกค้าทุกประเภท</p>
+            <h1 class="text-base font-extrabold text-[#0B1F3A] truncate font-display tracking-tight">${esc(STATE.settings.coach_name || 'Coach BAY')}</h1>
+            <p class="text-[11px] text-[#6B7C93] truncate">BAYTIS LAB • ศูนย์จัดการลูกค้า</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openClientModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+          <button onclick="openClientModal(null)" class="px-3.5 py-2 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-sm transition">
             + เพิ่มลูกค้า
           </button>
-          <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm" title="ตั้งค่าระบบ">⚙️</button>
-          <button onclick="handleCoachLogout()" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 text-xs font-semibold" title="ออกจากระบบ">ออก</button>
+          <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#0B1F3A] text-sm" title="ตั้งค่าระบบ">⚙️</button>
+          <button onclick="handleCoachLogout()" class="px-2.5 py-2 rounded-xl bg-[#F1F5FA] hover:bg-rose-50 hover:text-rose-600 text-[#6B7C93] text-xs font-semibold" title="ออกจากระบบ">ออก</button>
         </div>
       </div>
     </header>
@@ -1171,7 +1294,7 @@ function renderCoachDashboard() {
           <span class="text-[10px] font-bold mt-1">ลูกค้าทั้งหมด</span>
         </button>
         <div class="flex justify-center -mt-5">
-          <button onclick="openClientModal(null)" class="flex items-center gap-1 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-extrabold shadow-lg shadow-emerald-500/30 border-4 border-white">
+          <button onclick="openClientModal(null)" class="flex items-center gap-1 px-4 py-2.5 rounded-full bg-[#0D7DF2] hover:bg-[#0962C2] active:scale-95 text-white text-xs font-extrabold shadow-lg shadow-[#0D7DF2]/30 border-4 border-white">
             <span>＋</span><span>เพิ่มลูกค้า</span>
           </button>
         </div>
@@ -1187,7 +1310,10 @@ function renderCoachDashboard() {
 function openClientWorkspace(clientId) {
   STATE.selectedClientId = clientId;
   STATE.previewingClient = false;
-  STATE.activeTab = 'logs';
+  STATE.activeTab = 'checklist';
+  STATE.checkDate = todayISO();
+  STATE.checkMonth = todayISO().slice(0, 7);
+  STATE.checkDraft = null;
   STATE.logFilterMonth = 'ALL';
   STATE.logFilterType = 'ALL';
   STATE.logFilterActivity = 'ALL';
@@ -1201,159 +1327,207 @@ function openClientWorkspace(clientId) {
  * ========================================================================== */
 function getActiveWorkspaceData(isClientView) {
   if (STATE.mode === 'client') {
-    return { client: STATE.portalClient, packages: STATE.portalPackages, logs: STATE.portalLogs, kpis: STATE.portalKpis, photos: STATE.portalPhotos };
+    return {
+      client: STATE.portalClient,
+      packages: STATE.portalPackages,
+      logs: STATE.portalLogs,
+      kpis: STATE.portalKpis,
+      photos: STATE.portalPhotos,
+      checkTemplates: STATE.portalCheckTemplates,
+      checkLogs: STATE.portalCheckLogs
+    };
   }
   const client = STATE.clients.find(c => c.client_id === STATE.selectedClientId);
   const packages = STATE.packages.filter(p => p.client_id === STATE.selectedClientId);
   const logs = STATE.logs.filter(l => l.client_id === STATE.selectedClientId);
   const kpis = STATE.kpis.filter(k => k.client_id === STATE.selectedClientId);
   const photos = STATE.photos.filter(ph => ph.client_id === STATE.selectedClientId);
-  return { client, packages, logs, kpis, photos };
+  const checkTemplates = STATE.checklistTemplates.filter(t => t.client_id === STATE.selectedClientId);
+  const checkLogs = STATE.checklistLogs.filter(cl => cl.client_id === STATE.selectedClientId);
+  return { client, packages, logs, kpis, photos, checkTemplates, checkLogs };
+}
+
+function getClientChecklistItems(templates) {
+  const active = (templates || []).filter(t => String(t.active || 'TRUE').toUpperCase() !== 'FALSE')
+    .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+  return active.length > 0 ? active : DEFAULT_CHECKLIST_ITEMS;
 }
 
 function renderClientWorkspace(isClientView, isCoachPreview = false) {
-  const { client, packages, logs, kpis, photos } = getActiveWorkspaceData(isClientView);
+  const { client, packages, logs, kpis, photos, checkTemplates, checkLogs } = getActiveWorkspaceData(isClientView);
   if (!client) return `<div class="p-8 text-center">ไม่พบข้อมูลลูกค้า</div>`;
 
   const activePkg = packages.filter(p => p.status === 'Active').slice(-1)[0] || packages.slice(-1)[0] || null;
   const pct = activePkg && activePkg.total_hours > 0 ? Math.min(100, Math.round((activePkg.used_hours / activePkg.total_hours) * 100)) : 0;
   const groups = String(client.client_types || client.primary_type || '').split(',').map(s => s.trim()).filter(Boolean);
+  const totalCheckPoints = (checkLogs || []).reduce((s, r) => s + (Number(r.points_earned) || 0), 0);
 
   // Header
   const previewBanner = isCoachPreview ? `
-    <div class="bg-amber-500 text-white px-4 py-2 text-xs font-semibold flex items-center justify-between">
-      <span>👁️ คุณกำลังดูตัวอย่างมุมมองที่ลูกค้าจะเห็น (Client View Preview)</span>
-      <button onclick="STATE.previewingClient=false;render()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs">กลับโหมดโค้ช</button>
+    <div class="bg-[#0D7DF2] text-white px-4 py-2 text-xs font-semibold flex items-center justify-between safe-top">
+      <span>👁️ มุมมองฝั่งลูกค้า (Client View Preview)</span>
+      <button onclick="STATE.previewingClient=false;render()" class="px-3 py-1 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">กลับโหมดโค้ช</button>
     </div>` : '';
 
   const headerHtml = isClientView ? `
     ${previewBanner}
-    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80 safe-top">
-      <div class="max-w-4xl mx-auto px-4 h-15 py-3 flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-30 glass-header border-b ${isCoachPreview ? '' : 'safe-top'}">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          ${renderClientAvatar(client, 'w-9 h-9 text-sm', 'ring-2 ring-emerald-500/20')}
+          ${renderClientAvatar(client, 'w-9 h-9 text-sm', 'ring-2 ring-[#0D7DF2]/20')}
           <div class="min-w-0">
-            <div class="text-sm font-extrabold text-slate-900 truncate font-display">${esc(STATE.brand.coach_name || 'CoachHub')}</div>
-            <div class="text-[11px] text-slate-500 truncate">สมุดบันทึกส่วนตัวของ ${esc(client.name)}</div>
+            <div class="text-sm font-extrabold text-[#0B1F3A] truncate font-display tracking-tight">${esc(STATE.brand.coach_name || 'Coach BAY')}</div>
+            <div class="text-[11px] text-[#6B7C93] truncate">พอร์ทัลส่วนตัวของ ${esc(client.name)}</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          ${!IS_STANDALONE_PWA ? `<button onclick="openInstallAppModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">📲 ลงแอพ</button>` : ''}
-          <button onclick="refreshCurrentData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
+          ${!IS_STANDALONE_PWA ? `<button onclick="openInstallAppModal()" class="px-2.5 py-1.5 rounded-xl bg-[#EBF4FF] text-[#0D7DF2] border border-[#0D7DF2]/20 text-xs font-bold">📲 ลงแอพ</button>` : ''}
+          <button onclick="refreshCurrentData()" class="px-3 py-1.5 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#3B4D66] text-xs font-semibold">🔄</button>
         </div>
       </div>
     </header>
   ` : `
-    <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80 safe-top">
+    <header class="sticky top-0 z-30 glass-header border-b safe-top">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <button onclick="STATE.selectedClientId=null;render()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">← ทั้งหมด</button>
-          <select onchange="openClientWorkspace(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 max-w-[170px] sm:max-w-[240px]">
+          <button onclick="STATE.selectedClientId=null;render()" class="px-3 py-1.5 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#0B1F3A] text-xs font-bold shrink-0">← ทั้งหมด</button>
+          <select onchange="openClientWorkspace(this.value)" class="px-3 py-1.5 rounded-xl border border-[#0B1F3A]/10 bg-white text-xs font-bold text-[#0B1F3A] max-w-[170px] sm:max-w-[240px]">
             ${STATE.clients.map(c => `<option value="${esc(c.client_id)}" ${c.client_id === client.client_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
           </select>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button onclick="openClientSummaryLineShare('${esc(client.client_id)}')" class="px-3 py-1.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold shadow-sm">💬 ส่งเข้า LINE</button>
-          <button onclick="copyText(getShareUrl('${esc(client.share_token)}'))" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold border border-emerald-200">🔗 คัดลอกลิงก์</button>
-          <button onclick="STATE.previewingClient=true;STATE.activeTab='logs';render()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">👁️ มุมมองลูกค้า</button>
-          <button onclick="openClientModal('${esc(client.client_id)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">✏️ แก้ไข</button>
+          <button onclick="openClientSummaryLineShare('${esc(client.client_id)}')" class="px-3 py-1.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold shadow-sm">💬 LINE</button>
+          <button onclick="copyText(getShareUrl('${esc(client.share_token)}'))" class="px-3 py-1.5 rounded-xl bg-[#EBF4FF] hover:bg-[#dbeafe] text-[#0D7DF2] text-xs font-bold border border-[#0D7DF2]/20">🔗 ลิงก์</button>
+          <button onclick="STATE.previewingClient=true;STATE.activeTab='checklist';render()" class="px-3 py-1.5 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#3B4D66] text-xs font-semibold">👁️ มุมมองลูกค้า</button>
+          <button onclick="openClientModal('${esc(client.client_id)}')" class="px-3 py-1.5 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#3B4D66] text-xs font-semibold">✏️ แก้ไข</button>
         </div>
       </div>
     </header>
   `;
 
-  // Hero Package & Client Card
+  // Hero Package & Client Card — Refined BAYTIS LAB Navy & Sport Blue
   const heroHtml = `
-    <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
+    <div class="bg-gradient-to-br from-[#0B1F3A] via-[#102A4F] to-[#0D3B75] text-white rounded-[26px] p-5 sm:p-6 shadow-[0_14px_36px_rgba(11,31,58,0.16)] relative overflow-hidden">
       <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-start gap-3.5 min-w-0">
-          ${renderClientAvatar(client, 'w-16 h-16 text-2xl', 'ring-2 ring-white/25 shadow-lg', true)}
+        <div class="flex items-center gap-3.5 min-w-0">
+          ${renderClientAvatar(client, 'w-14 h-14 sm:w-16 sm:h-16 text-2xl', 'ring-2 ring-white/25 shadow-lg', true)}
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-xl sm:text-2xl font-extrabold font-display">${isClientView ? 'สวัสดีคุณ ' : ''}${esc(client.name)}</h2>
-              ${client.nickname ? `<span class="text-xs px-2 py-0.5 rounded-full bg-white/15 text-slate-200">${esc(client.nickname)}</span>` : ''}
+              <h2 class="text-lg sm:text-2xl font-extrabold font-display tracking-tight">${isClientView ? 'สวัสดีคุณ ' : ''}${esc(client.name)}</h2>
+              ${totalCheckPoints > 0 ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#0D7DF2]/30 border border-[#60A5FA]/30 text-[#BAE6FD] font-bold num">🏆 ${totalCheckPoints} แต้ม</span>` : ''}
             </div>
-            ${client.goal ? `<p class="text-xs sm:text-sm text-emerald-300 mt-1">🎯 เป้าหมาย: ${esc(client.goal)}</p>` : ''}
-            <div class="flex flex-wrap gap-1.5 mt-2.5">
-              ${groups.map(g => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-slate-200 border border-white/15">${esc(g)}</span>`).join('')}
-            </div>
+            ${client.goal ? `<p class="text-xs sm:text-sm text-[#BAE6FD] mt-1 line-clamp-2">🎯 ${esc(client.goal)}</p>` : ''}
+            ${!isClientView ? `
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                ${groups.map(g => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/10 text-slate-200 border border-white/15">${esc(g)}</span>`).join('')}
+              </div>
+            ` : ''}
           </div>
         </div>
 
         ${activePkg ? `
-          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 min-w-[230px] border border-white/15">
-            <div class="flex items-center justify-between text-xs text-slate-300">
-              <span>${esc(activePkg.package_name)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${activePkg.remaining_hours <= 3 ? 'bg-rose-500 text-white' : 'bg-emerald-500/25 text-emerald-300'}">${activePkg.status}</span>
+          <div class="bg-white/[0.09] backdrop-blur rounded-2xl p-4 min-w-[225px] border border-white/15">
+            <div class="flex items-center justify-between text-[11px] text-slate-200/90">
+              <span class="truncate pr-2">${esc(activePkg.package_name)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${activePkg.remaining_hours <= 3 ? 'bg-rose-500 text-white' : 'bg-[#0D7DF2]/35 text-[#BAE6FD]'}">${activePkg.status}</span>
             </div>
             <div class="mt-1.5 flex items-baseline gap-2">
               <span class="text-3xl font-extrabold num text-white">${activePkg.remaining_hours}</span>
               <span class="text-xs text-slate-300">ชม. คงเหลือ</span>
-              <span class="ml-auto text-xs num text-emerald-300 font-semibold">${activePkg.used_hours}/${activePkg.total_hours}</span>
+              <span class="ml-auto text-xs num text-[#93C5FD] font-bold">${activePkg.used_hours}/${activePkg.total_hours}</span>
             </div>
             <div class="w-full h-2 rounded-full bg-white/15 mt-2 overflow-hidden">
-              <div class="h-full rounded-full ${activePkg.remaining_hours <= 3 ? 'bg-rose-400' : 'bg-emerald-400'}" style="width:${pct}%"></div>
+              <div class="h-full rounded-full ${activePkg.remaining_hours <= 3 ? 'bg-rose-400' : 'bg-[#38BDF8]'}" style="width:${pct}%"></div>
             </div>
-            ${!isClientView ? `<button onclick="openPackageModal('${esc(client.client_id)}', null)" class="mt-2.5 w-full py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white transition">+ ต่อแพ็กเกจใหม่</button>` : ''}
+            ${!isClientView ? `<button onclick="openPackageModal('${esc(client.client_id)}', null)" class="mt-2.5 w-full py-1.5 rounded-xl bg-white/12 hover:bg-white/20 text-[11px] font-semibold text-white transition">+ ต่อแพ็กเกจใหม่</button>` : ''}
           </div>
         ` : (!isClientView ? `
-          <button onclick="openPackageModal('${esc(client.client_id)}', null)" class="px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg">
+          <button onclick="openPackageModal('${esc(client.client_id)}', null)" class="px-4 py-3 rounded-2xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white font-bold text-xs shadow-lg">
             + สร้างแพ็กเกจ PT แรก
           </button>` : '')}
       </div>
 
-      <!-- Quick Action Bar -->
+      <!-- Clean, Uncluttered Quick Action Bar -->
       <div class="relative z-10 mt-5 pt-4 border-t border-white/10 grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
         ${isClientView ? `
-          <button onclick="openLogModal('${esc(client.client_id)}', null, true)" class="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
-            ${canClientCoEdit(client) ? '+ บันทึกเทรน / หักชั่วโมง / การบ้าน' : '+ ส่งการบ้าน / แนบรูปวิ่ง'}
+          <button onclick="STATE.activeTab='checklist';STATE.checkDate=todayISO();STATE.checkMonth=todayISO().slice(0,7);render()" class="px-4 py-2.5 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-md shadow-[#0D7DF2]/25 transition">
+            ✅ เช็กลิสต์วันนี้
           </button>
-          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', true)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
-            📸 รูปเปลี่ยนแปลง
-          </button>
-          <button onclick="openKpiModal('${esc(client.client_id)}', null, true)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
-            ⚖️ อัปเดตน้ำหนัก
+          <button onclick="openLogModal('${esc(client.client_id)}', null, true)" class="px-4 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-bold transition">
+            ${canClientCoEdit(client) ? '+ บันทึกเทรน / การบ้าน' : '+ ส่งการบ้าน / รูปวิ่ง'}
           </button>
         ` : `
-          <button onclick="openLogModal('${esc(client.client_id)}', null, false)" class="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition">
+          <button onclick="openLogModal('${esc(client.client_id)}', null, false)" class="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-md transition">
             + บันทึกเทรน / วิ่ง / เวท / นวด
           </button>
-          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', false)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
-            📸 เพิ่มรูปเปลี่ยนแปลง
+          <button onclick="STATE.activeTab='checklist';render()" class="px-3 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-semibold transition">
+            ✅ เช็กลิสต์ & คะแนน
           </button>
-          <button onclick="openKpiModal('${esc(client.client_id)}', null, false)" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
-            ⚖️ น้ำหนัก / KPI
+          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', false)" class="px-3 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-semibold transition">
+            📸 รูป / InBody
           </button>
-          <button onclick="openPackageModal('${esc(client.client_id)}', null)" class="col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
-            📦 จัดการแพ็กเกจ
+          <button onclick="openPackageModal('${esc(client.client_id)}', null)" class="col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-semibold transition">
+            📦 แพ็กเกจ
           </button>
         `}
       </div>
     </div>
   `;
 
-  // Sub-tabs
+  // Clean Collapsible Menu Bar (Uncluttered BAYTIS LAB style — tap to expand!)
   const tabs = [
-    { id: 'logs', label: `📋 ประวัติฝึก & นวด (${logs.length})` },
-    { id: 'photos', label: `📸 รูปการเปลี่ยนแปลง (${photos.length})` },
-    { id: 'charts', label: '📊 กราฟพัฒนาการ' },
-    { id: 'kpi', label: `🎯 น้ำหนัก & KPI (${kpis.length})` }
+    { id: 'avatar', icon: '🧍', label: 'ตัวละคร 3D', sub: 'ห้องและหุ่นตามน้ำหนักจริง' },
+    { id: 'checklist', icon: '✅', label: 'เช็กลิสต์ & คะแนน', sub: 'ปฏิทินการบ้านรายวัน' },
+    { id: 'logs', icon: '📋', label: `ประวัติฝึก (${logs.length})`, sub: 'วิ่ง เวท นวด และการบ้าน' },
+    { id: 'charts', icon: '📊', label: 'กราฟพัฒนาการ', sub: 'ระยะทาง Pace HR & น้ำหนัก' },
+    { id: 'photos', icon: '📸', label: `รูป & InBody (${photos.length})`, sub: 'เทียบสูงสุด 4 ช่วงเวลา' },
+    { id: 'kpi', icon: '🎯', label: `น้ำหนัก & KPI (${kpis.length})`, sub: 'เป้าหมาย & เทียบ 4 ช่วง' }
   ];
-  if (!isClientView) tabs.push({ id: 'packages', label: `📦 แพ็กเกจ (${packages.length})` });
+  if (!isClientView) tabs.push({ id: 'packages', icon: '📦', label: `แพ็กเกจ (${packages.length})`, sub: 'จัดการชั่วโมง PT' });
+
+  const currentTabObj = tabs.find(t => t.id === STATE.activeTab) || tabs[0];
 
   const tabBar = `
-    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-      ${tabs.map(t => `
-        <button onclick="STATE.activeTab='${t.id}';render()"
-          class="shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold border transition ${STATE.activeTab === t.id ? 'pill-active shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-          ${t.label}
-        </button>
-      `).join('')}
+    <div class="relative z-20">
+      <button type="button" onclick="STATE.tabMenuOpen=!STATE.tabMenuOpen;render()"
+        class="w-full bg-white hover:bg-[#F7F9FC] border border-[#0B1F3A]/10 rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#EBF4FF] text-[#0D7DF2] flex items-center justify-center text-lg shrink-0">${currentTabObj.icon}</div>
+          <div class="text-left min-w-0">
+            <div class="text-sm font-extrabold text-[#0B1F3A] truncate">${currentTabObj.label}</div>
+            <div class="text-[11px] text-[#6B7C93] truncate">${currentTabObj.sub}</div>
+          </div>
+        </div>
+        <div class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${STATE.tabMenuOpen ? 'bg-[#0B1F3A] text-white' : 'bg-[#F1F5FA] text-[#0B1F3A]'}">
+          <span>${STATE.tabMenuOpen ? '✕ ปิดเมนู' : '☰ เมนูทั้งหมด'}</span>
+          <span class="text-[10px]">${STATE.tabMenuOpen ? '▴' : '▾'}</span>
+        </div>
+      </button>
+
+      ${STATE.tabMenuOpen ? `
+        <div class="mt-2 bg-white border border-[#0B1F3A]/10 rounded-3xl p-2.5 shadow-xl grid grid-cols-2 sm:grid-cols-3 gap-2 animate-fade-up">
+          ${tabs.map(t => {
+            const active = STATE.activeTab === t.id;
+            return `
+              <button type="button" onclick="STATE.activeTab='${t.id}';STATE.tabMenuOpen=false;render()"
+                class="p-3 rounded-2xl border text-left transition flex items-start gap-2.5 ${active ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-md' : 'bg-[#F7F9FC] hover:bg-[#EBF4FF] text-[#0B1F3A] border-transparent'}">
+                <span class="text-lg leading-none mt-0.5">${t.icon}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold truncate">${t.label}</div>
+                  <div class="text-[10px] truncate mt-0.5 ${active ? 'text-white/70' : 'text-[#6B7C93]'}">${t.sub}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
     </div>
   `;
 
   let tabContent = '';
-  if (STATE.activeTab === 'logs') tabContent = renderLogsTab(client, logs, isClientView);
+  if (STATE.activeTab === 'checklist') tabContent = renderChecklistTab(client, checkTemplates, checkLogs, isClientView);
+  else if (STATE.activeTab === 'avatar') tabContent = renderAvatarTab(client, kpis, photos, checkLogs, logs, isClientView);
+  else if (STATE.activeTab === 'logs') tabContent = renderLogsTab(client, logs, isClientView);
   else if (STATE.activeTab === 'photos') tabContent = renderPhotosTab(client, photos, isClientView);
   else if (STATE.activeTab === 'charts') tabContent = renderChartsTab(logs, kpis);
   else if (STATE.activeTab === 'kpi') tabContent = renderKpiTab(client, kpis, isClientView);
@@ -1367,41 +1541,1952 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
       ${tabContent}
     </main>
 
-    <!-- Mobile Bottom App Bar (Thumb-Friendly Navigation + Center Quick-Log FAB) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav border-t border-slate-200/90 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+    <!-- Mobile Bottom App Bar (BAYTIS LAB Sport Blue FAB + Clean Navigation) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav border-t border-[#0B1F3A]/10 safe-bottom shadow-[0_-4px_20px_rgba(11,31,58,0.06)]">
       <div class="grid grid-cols-5 items-center max-w-lg mx-auto px-1 pt-1.5 pb-1">
         ${!isClientView ? `
-          <button onclick="STATE.selectedClientId=null;render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 text-slate-600 hover:text-slate-900">
+          <button onclick="STATE.selectedClientId=null;render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 text-[#6B7C93]">
             <span class="text-lg leading-none">🏠</span>
             <span class="text-[10px] font-bold mt-1">หน้าหลัก</span>
           </button>
         ` : `
-          <button onclick="STATE.activeTab='logs';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='logs'?'text-slate-900 font-extrabold':'text-slate-400'}">
-            <span class="text-lg leading-none">📋</span>
-            <span class="text-[10px] mt-1">ประวัติ</span>
+          <button onclick="STATE.activeTab='checklist';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='checklist'?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
+            <span class="text-lg leading-none">✅</span>
+            <span class="text-[10px] mt-1">เช็กลิสต์</span>
           </button>
         `}
-        <button onclick="STATE.activeTab='photos';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='photos'?'text-slate-900 font-extrabold':'text-slate-400'}">
-          <span class="text-lg leading-none">📸</span>
-          <span class="text-[10px] mt-1">รูปภาพ</span>
+        <button onclick="STATE.activeTab='${!isClientView ? 'checklist' : 'avatar'}';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab===(!isClientView ? 'checklist' : 'avatar')?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
+          <span class="text-lg leading-none">${!isClientView ? '✅' : '🧍'}</span>
+          <span class="text-[10px] mt-1">${!isClientView ? 'เช็กลิสต์' : 'ตัวละคร'}</span>
         </button>
         <div class="flex justify-center -mt-6">
           <button onclick="openLogModal('${esc(client.client_id)}', null, ${isClientView})" aria-label="บันทึกกิจกรรม"
-            class="w-13 h-13 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xl font-extrabold shadow-lg shadow-emerald-500/35 border-4 border-white flex items-center justify-center">
+            class="w-13 h-13 px-4 py-3 rounded-full bg-[#0D7DF2] hover:bg-[#0962C2] active:scale-95 text-white text-xl font-extrabold shadow-lg shadow-[#0D7DF2]/35 border-4 border-white flex items-center justify-center">
             ＋
           </button>
         </div>
-        <button onclick="STATE.activeTab='charts';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='charts'?'text-slate-900 font-extrabold':'text-slate-400'}">
+        <button onclick="STATE.activeTab='charts';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='charts'?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
           <span class="text-lg leading-none">📊</span>
           <span class="text-[10px] mt-1">กราฟ</span>
         </button>
-        <button onclick="STATE.activeTab='kpi';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='kpi'?'text-slate-900 font-extrabold':'text-slate-400'}">
-          <span class="text-lg leading-none">🎯</span>
-          <span class="text-[10px] mt-1">น้ำหนัก</span>
+        <button onclick="STATE.activeTab='photos';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='photos'?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
+          <span class="text-lg leading-none">📸</span>
+          <span class="text-[10px] mt-1">รูปภาพ</span>
         </button>
       </div>
     </nav>
   `;
+}
+
+/* ============================================================================
+ * TAB 0: DAILY HABIT CHECKLIST + MONTHLY CALENDAR + SCOREBOARD
+ * ========================================================================== */
+function calcChecklistStreak(checkLogs) {
+  const byDate = {};
+  (checkLogs || []).forEach(r => {
+    if (Number(r.done_count) > 0) byDate[String(r.date).slice(0, 10)] = true;
+  });
+  let streak = 0;
+  let cur = todayISO();
+  if (!byDate[cur]) cur = shiftDateISO(cur, -1);
+  while (byDate[cur]) {
+    streak++;
+    cur = shiftDateISO(cur, -1);
+  }
+  return streak;
+}
+
+function getOrInitCheckDraft(clientId, dateISO, checkLogs) {
+  const key = clientId + '_' + dateISO;
+  if (STATE.checkDraft && STATE.checkDraft.key === key) return STATE.checkDraft;
+  const existing = (checkLogs || []).find(r => String(r.date).slice(0, 10) === dateISO);
+  STATE.checkDraft = {
+    key,
+    items: existing ? parseCheckItemsJson(existing.items_json) : {},
+    note: existing ? String(existing.note || '') : ''
+  };
+  return STATE.checkDraft;
+}
+
+function renderChecklistTab(client, templates, checkLogs, isClientView) {
+  const items = getClientChecklistItems(templates);
+  const selectedDate = STATE.checkDate || todayISO();
+  const ym = STATE.checkMonth || selectedDate.slice(0, 7);
+  const [yr, mo] = ym.split('-').map(n => parseInt(n, 10));
+
+  const draft = getOrInitCheckDraft(client.client_id, selectedDate, checkLogs);
+
+  // Scoreboard stats
+  const totalPoints = (checkLogs || []).reduce((s, r) => s + (Number(r.points_earned) || 0), 0);
+  const monthLogs = (checkLogs || []).filter(r => String(r.date || '').startsWith(ym));
+  const avgMonthPct = monthLogs.length ? Math.round(monthLogs.reduce((s, r) => s + (Number(r.score_pct) || 0), 0) / monthLogs.length) : 0;
+  const perfectDays = (checkLogs || []).filter(r => Number(r.score_pct) >= 100 && Number(r.total_count) > 0).length;
+  const streak = calcChecklistStreak(checkLogs);
+
+  // Daily draft score calculation
+  let doneCnt = 0, failCnt = 0, dayPoints = 0;
+  items.forEach(it => {
+    const st = draft.items[it.template_id];
+    if (st === 'done') { doneCnt++; dayPoints += Number(it.points || 10); }
+    else if (st === 'fail') failCnt++;
+  });
+  const totalCnt = items.length;
+  const dayPct = totalCnt > 0 ? Math.round((doneCnt / totalCnt) * 100) : 0;
+
+  // Build Calendar Grid for ym
+  const firstDow = new Date(yr, mo - 1, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const logMap = {};
+  (checkLogs || []).forEach(r => { logMap[String(r.date).slice(0, 10)] = r; });
+  const todayStr = todayISO();
+
+  let calCells = '';
+  for (let b = 0; b < firstDow; b++) calCells += `<div></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${yr}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const rec = logMap[iso];
+    const isSel = iso === selectedDate;
+    const isToday = iso === todayStr;
+    let cellStyle = 'bg-[#F7F9FC] text-[#3B4D66] border-transparent hover:bg-[#EBF4FF]';
+    let subBadge = '';
+    if (rec && Number(rec.total_count) > 0) {
+      const pct = Number(rec.score_pct || 0);
+      if (pct >= 100) {
+        cellStyle = 'bg-[#0D7DF2] text-white border-[#0D7DF2] shadow-sm';
+        subBadge = '<span class="text-[9px] font-extrabold leading-none">✓ ครบ</span>';
+      } else if (pct >= 50) {
+        cellStyle = 'bg-[#EBF4FF] text-[#0D7DF2] border-[#0D7DF2]/25';
+        subBadge = `<span class="text-[9px] font-bold num leading-none">${rec.done_count}/${rec.total_count}</span>`;
+      } else if (Number(rec.done_count) > 0) {
+        cellStyle = 'bg-amber-50 text-amber-700 border-amber-200';
+        subBadge = `<span class="text-[9px] font-bold num leading-none">${rec.done_count}/${rec.total_count}</span>`;
+      } else {
+        cellStyle = 'bg-rose-50 text-rose-600 border-rose-200';
+        subBadge = '<span class="text-[9px] font-bold leading-none">0</span>';
+      }
+    }
+    const selRing = isSel ? 'ring-2 ring-[#0B1F3A] ring-offset-1 scale-[1.03]' : (isToday ? 'ring-1 ring-[#0D7DF2]' : '');
+    calCells += `
+      <button type="button" onclick="selectCheckDate('${iso}')"
+        class="h-12 sm:h-13 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition ${cellStyle} ${selRing}">
+        <span class="text-xs font-bold num leading-none">${d}</span>
+        ${subBadge || (isToday ? '<span class="text-[8px] font-bold opacity-70">วันนี้</span>' : '')}
+      </button>
+    `;
+  }
+
+  // Group items by category cleanly
+  const grouped = {};
+  items.forEach(it => {
+    const cat = it.category || 'การออกกำลังกาย';
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(it);
+  });
+
+  const orderedCats = [
+    ...CHECKLIST_CATEGORIES.map(c => c.id).filter(id => grouped[id]),
+    ...Object.keys(grouped).filter(k => !CHECKLIST_CATEGORIES.some(c => c.id === k))
+  ];
+
+  const categoriesHtml = orderedCats.map(catId => {
+    const catMeta = CHECKLIST_CATEGORIES.find(c => c.id === catId) || { icon: '🎯', label: catId };
+    const catItems = grouped[catId];
+    return `
+      <div class="space-y-2">
+        <div class="flex items-center gap-1.5 px-1">
+          <span class="text-sm">${catMeta.icon}</span>
+          <h4 class="text-xs font-extrabold text-[#0B1F3A] tracking-tight">${esc(catMeta.label)}</h4>
+          <span class="text-[11px] text-[#6B7C93] num">(${catItems.filter(x => draft.items[x.template_id]==='done').length}/${catItems.length})</span>
+        </div>
+        <div class="space-y-2">
+          ${catItems.map(it => {
+            const st = draft.items[it.template_id] || '';
+            const rowBg = st === 'done'
+              ? 'bg-[#EBF4FF]/80 border-[#0D7DF2]/30'
+              : (st === 'fail' ? 'bg-rose-50/70 border-rose-200' : 'bg-[#F7F9FC] border-[#0B1F3A]/[0.07]');
+            return `
+              <div class="rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-2.5 transition ${rowBg}">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs sm:text-sm font-bold ${st==='done' ? 'text-[#0B1F3A]' : (st==='fail' ? 'text-rose-800' : 'text-[#3B4D66]')} leading-snug">${esc(it.title)}</div>
+                  <div class="text-[10px] font-semibold text-[#6B7C93] num mt-0.5">+${Number(it.points || 10)} แต้ม</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="toggleCheckItem('${esc(it.template_id)}', 'done')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${st==='done' ? 'bg-[#0D7DF2] text-white border-[#0D7DF2] shadow-sm' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">
+                    ✅ ทำแล้ว
+                  </button>
+                  <button type="button" onclick="toggleCheckItem('${esc(it.template_id)}', 'fail')"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${st==='fail' ? 'bg-rose-500 text-white border-rose-500 shadow-sm' : 'bg-white text-[#6B7C93] border-[#0B1F3A]/10 hover:bg-rose-50'}">
+                    ❌
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="space-y-4 animate-fade-up">
+      <!-- 1. Scoreboard Dashboard (4 Clean Cards) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bl-card rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-[#6B7C93]">🏆 แต้มสะสมรวม</div>
+          <div class="text-2xl font-extrabold text-[#0D7DF2] num mt-1">${totalPoints} <span class="text-xs font-medium text-[#6B7C93]">แต้ม</span></div>
+        </div>
+        <div class="bl-card rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-[#6B7C93]">📊 วินัยเดือนนี้</div>
+          <div class="text-2xl font-extrabold text-[#0B1F3A] num mt-1">${avgMonthPct}<span class="text-sm font-bold text-[#6B7C93]">%</span></div>
+        </div>
+        <div class="bl-card rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-[#6B7C93]">⭐ ทำครบ 100%</div>
+          <div class="text-2xl font-extrabold text-emerald-600 num mt-1">${perfectDays} <span class="text-xs font-medium text-[#6B7C93]">วัน</span></div>
+        </div>
+        <div class="bl-card rounded-2xl p-4">
+          <div class="text-[11px] font-semibold text-[#6B7C93]">🔥 ต่อเนื่อง</div>
+          <div class="text-2xl font-extrabold text-amber-500 num mt-1">${streak} <span class="text-xs font-medium text-[#6B7C93]">วันติด</span></div>
+        </div>
+      </div>
+
+      <!-- 2. Interactive Monthly Habit Calendar -->
+      <div class="bl-card rounded-[24px] p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-[#0B1F3A]">📅 ปฏิทินเช็กลิสต์รายเดือน</h3>
+            <p class="text-[11px] text-[#6B7C93]">แตะวันที่บนปฏิทินเพื่อดูหรือติ๊กเช็กลิสต์ของวันนั้น</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="shiftCheckMonth(-1)" class="w-8 h-8 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#0B1F3A] font-bold text-xs">◀</button>
+            <span class="px-2.5 text-xs font-extrabold text-[#0B1F3A] min-w-[78px] text-center">${formatMonthYearLabel(ym)}</span>
+            <button type="button" onclick="shiftCheckMonth(1)" class="w-8 h-8 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#0B1F3A] font-bold text-xs">▶</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-[#6B7C93]">
+          <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5">${calCells}</div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-[#0B1F3A]/[0.06] text-[10px] font-semibold text-[#6B7C93]">
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#0D7DF2]"></span> ครบ 100%</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#EBF4FF] border border-[#0D7DF2]/30"></span> 50–99%</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300"></span> 1–49%</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#F7F9FC] border border-slate-200"></span> ยังไม่บันทึก</span>
+          <button type="button" onclick="selectCheckDate(todayISO())" class="ml-auto text-[#0D7DF2] font-bold hover:underline">กลับไปวันนี้</button>
+        </div>
+      </div>
+
+      <!-- 3. Daily Checklist Card for Selected Date -->
+      <div class="bl-card rounded-[24px] p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#0B1F3A]/[0.06]">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#0B1F3A]">📋 เช็กลิสต์วันที่ ${formatThaiDate(selectedDate)}</h3>
+              ${selectedDate === todayStr ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBF4FF] text-[#0D7DF2]">วันนี้</span>' : ''}
+            </div>
+            <p class="text-xs text-[#6B7C93] mt-0.5">ทำสำเร็จ <strong class="text-[#0D7DF2] num">${doneCnt}/${totalCnt}</strong> ข้อ (${dayPct}%) • ได้รับ <strong class="text-[#0B1F3A] num">+${dayPoints} แต้ม</strong></p>
+          </div>
+          ${!isClientView ? `
+            <button type="button" onclick="openChecklistTemplateModal('${esc(client.client_id)}')" class="px-3 py-1.5 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#0B1F3A] text-xs font-bold">
+              ⚙️ ปรับรายการเช็กลิสต์
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- Daily Progress Bar -->
+        <div class="w-full h-2.5 rounded-full bg-[#F1F5FA] overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-300 ${dayPct >= 100 ? 'bg-emerald-500' : 'bg-[#0D7DF2]'}" style="width:${dayPct}%"></div>
+        </div>
+
+        <!-- Grouped Categories -->
+        <div class="space-y-4">${categoriesHtml}</div>
+
+        <!-- Daily Note -->
+        <div>
+          <label class="block text-xs font-semibold text-[#6B7C93] mb-1">บันทึกเพิ่มเติมของวันนี้ (ถ้ามี)</label>
+          <input type="text" value="${esc(draft.note)}" oninput="if(STATE.checkDraft)STATE.checkDraft.note=this.value"
+            placeholder="เช่น วันนี้กินครบทุกมื้อ แต่นอนดึกนิดหน่อย..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#0B1F3A]/10 bg-[#F7F9FC] text-xs focus:outline-none focus:ring-2 focus:ring-[#0D7DF2] focus:bg-white" />
+        </div>
+
+        <!-- Save & Share LINE Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="saveDailyChecklist('${esc(client.client_id)}', ${isClientView})"
+            class="py-3 rounded-2xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#0D7DF2]/20 transition">
+            💾 บันทึกเช็กลิสต์วันที่ ${formatThaiDate(selectedDate)}
+          </button>
+          <button type="button" onclick="openChecklistLineShare('${esc(client.client_id)}', ${isClientView})"
+            class="py-3 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-extrabold shadow-md transition">
+            📤 ส่งสรุปเช็กลิสต์เข้า LINE
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectCheckDate(iso) {
+  STATE.checkDate = iso;
+  STATE.checkMonth = iso.slice(0, 7);
+  STATE.checkDraft = null;
+  render();
+}
+
+function shiftCheckMonth(delta) {
+  const ym = STATE.checkMonth || todayISO().slice(0, 7);
+  const [y, m] = ym.split('-').map(n => parseInt(n, 10));
+  const d = new Date(y, m - 1 + delta, 1);
+  STATE.checkMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  render();
+}
+
+function toggleCheckItem(templateId, statusVal) {
+  if (!STATE.checkDraft) return;
+  if (STATE.checkDraft.items[templateId] === statusVal) {
+    delete STATE.checkDraft.items[templateId];
+  } else {
+    STATE.checkDraft.items[templateId] = statusVal;
+  }
+  render();
+}
+
+async function saveDailyChecklist(clientId, isClientView) {
+  const { checkTemplates } = getActiveWorkspaceData(isClientView);
+  const items = getClientChecklistItems(checkTemplates);
+  const dateISO = STATE.checkDate || todayISO();
+  const draft = STATE.checkDraft || { items: {}, note: '' };
+
+  let doneCnt = 0, pointsEarned = 0;
+  items.forEach(it => {
+    if (draft.items[it.template_id] === 'done') {
+      doneCnt++;
+      pointsEarned += Number(it.points || 10);
+    }
+  });
+  const totalCnt = items.length;
+  const scorePct = totalCnt > 0 ? Math.round((doneCnt / totalCnt) * 100) : 0;
+
+  const payload = {
+    client_id: clientId,
+    date: dateISO,
+    items_json: JSON.stringify(draft.items || {}),
+    done_count: doneCnt,
+    total_count: totalCnt,
+    score_pct: scorePct,
+    points_earned: pointsEarned,
+    note: (draft.note || '').trim()
+  };
+
+  setLoading(true, 'กำลังบันทึกเช็กลิสต์ลงระบบ...');
+  try {
+    if (isClientView && STATE.mode === 'client') {
+      await API.clientSaveChecklist(STATE.clientToken, payload);
+    } else {
+      await API.coachSaveChecklist(STATE.coachPin, payload);
+    }
+    await refreshCurrentData();
+    showToast(`บันทึกเช็กลิสต์เรียบร้อย! ได้รับ +${pointsEarned} แต้ม (${scorePct}%) ✅`);
+  } catch (err) {
+    setLoading(false);
+    showToast('บันทึกไม่สำเร็จ: ' + err.message);
+  }
+}
+
+function openChecklistLineShare(clientId, isClientView) {
+  const { client, checkTemplates, checkLogs } = getActiveWorkspaceData(isClientView);
+  if (!client) return;
+  const items = getClientChecklistItems(checkTemplates);
+  const dateISO = STATE.checkDate || todayISO();
+  const draft = getOrInitCheckDraft(client.client_id, dateISO, checkLogs);
+  let doneCnt = 0, pts = 0;
+  const itemLines = items.map(it => {
+    const st = draft.items[it.template_id];
+    if (st === 'done') { doneCnt++; pts += Number(it.points || 10); return `🎯 ${it.title} ✅`; }
+    if (st === 'fail') return `🎯 ${it.title} ❌`;
+    return `🎯 ${it.title} ⬜`;
+  });
+  const pct = items.length ? Math.round((doneCnt / items.length) * 100) : 0;
+  const shareToken = client.share_token || STATE.clientToken || '';
+  const link = shareToken ? getShareUrl(shareToken) : '';
+
+  const lines = [
+    `📋 เช็กลิสต์ประจำวัน — ${client.name}`,
+    `📅 วันที่ ${formatThaiDate(dateISO)}`,
+    ``,
+    ...itemLines,
+    ``,
+    `📊 สรุป: ทำได้ ${doneCnt}/${items.length} ข้อ (${pct}%) • +${pts} แต้ม`
+  ];
+  if (draft.note) lines.push(`📝 โน้ต: ${draft.note}`);
+  if (link) lines.push(`🔗 ดูปฏิทิน & คะแนนสะสม:\n${link}`);
+  openLineShareModal(lines.join('\n'), 'ส่งสรุปเช็กลิสต์เข้า LINE');
+}
+
+function openChecklistTemplateModal(clientId) {
+  const currentTemplates = STATE.checklistTemplates.filter(t => t.client_id === clientId);
+  window._tplEditList = getClientChecklistItems(currentTemplates).map(it => ({
+    template_id: it.template_id,
+    title: it.title,
+    category: it.category || 'การออกกำลังกาย',
+    points: Number(it.points || 10)
+  }));
+  window._tplEditClientId = clientId;
+  renderChecklistTemplateModal();
+}
+
+function renderChecklistTemplateModal() {
+  const list = window._tplEditList || [];
+  document.getElementById('modal-root').innerHTML = `
+    <div class="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeModal()">
+      <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl animate-fade-up">
+        <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-[#0B1F3A]">⚙️ ปรับรายการเช็กลิสต์ของลูกค้า</h3>
+            <p class="text-[11px] text-[#6B7C93]">เพิ่ม ลบ หรือแก้ชื่อรายการและคะแนนให้เหมาะกับลูกค้าคนนี้ได้อิสระ</p>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-3">
+          <div class="flex justify-between items-center gap-2">
+            <button type="button" onclick="window._tplEditList=DEFAULT_CHECKLIST_ITEMS.map(x=>({...x}));renderChecklistTemplateModal()" class="px-3 py-1.5 rounded-xl bg-[#EBF4FF] text-[#0D7DF2] text-xs font-bold">↺ โหลดชุดมาตรฐาน 10 ข้อ</button>
+            <button type="button" onclick="window._tplEditList.push({template_id:'CHK-'+Date.now(),title:'',category:'การออกกำลังกาย',points:10});renderChecklistTemplateModal()" class="px-3 py-1.5 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold">+ เพิ่มหัวข้อใหม่</button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${list.map((it, idx) => `
+              <div class="p-3 rounded-2xl bg-[#F7F9FC] border border-[#0B1F3A]/10 space-y-2">
+                <div class="flex gap-2">
+                  <input type="text" value="${esc(it.title)}" oninput="window._tplEditList[${idx}].title=this.value" placeholder="ชื่อรายการ เช่น เดิน 45 นาที"
+                    class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+                  <button type="button" onclick="window._tplEditList.splice(${idx},1);renderChecklistTemplateModal()" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">🗑️</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <select onchange="window._tplEditList[${idx}].category=this.value" class="col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs">
+                    ${CHECKLIST_CATEGORIES.map(c => `<option value="${c.id}" ${it.category===c.id?'selected':''}>${c.icon} ${c.id}</option>`).join('')}
+                  </select>
+                  <input type="number" min="1" step="5" value="${it.points}" oninput="window._tplEditList[${idx}].points=Number(this.value)||10" placeholder="แต้ม"
+                    class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-center num" />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">ยกเลิก</button>
+            <button type="button" onclick="saveChecklistTemplates()" class="flex-[2] py-3 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-sm font-bold shadow-lg">💾 บันทึกรายการเช็กลิสต์</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function saveChecklistTemplates() {
+  const cleaned = (window._tplEditList || []).filter(x => String(x.title || '').trim());
+  if (!cleaned.length) return showToast('กรุณามีอย่างน้อย 1 รายการครับ');
+  setLoading(true, 'กำลังบันทึกรายการเช็กลิสต์...');
+  try {
+    await API.coachSaveChecklistTemplates(STATE.coachPin, window._tplEditClientId, cleaned);
+    closeModal();
+    await refreshCurrentData();
+    showToast('บันทึกรายการเช็กลิสต์เรียบร้อย! ✅');
+  } catch (err) {
+    setLoading(false);
+    showToast(err.message);
+  }
+}
+
+/* ============================================================================
+ * TAB 0.5: INTERACTIVE 3D CHARACTER & CUSTOMIZABLE ROOM (Three.js WebGL)
+ * - Supports Muslim Female (Sport Hijab + Modest Tunic), Muslim Male (Kufi/Sport + Modest Pants),
+ *   Standard Female & Standard Male modest athletic styles
+ * - Dynamic Body Morph synced with real weight progress (+ Before / Now / Goal Time Machine)
+ * - Halal-friendly 3D Pet Companions (Cat, Rabbit, Bird, Turtle, Mini Panda, None — NO dogs)
+ * - 5 Customizable 3D Rooms, Equipment Decor & Time-of-Day Lighting
+ * ========================================================================== */
+const DEFAULT_AVATAR_CONFIG = {
+  archetype: 'muslim_f', // 'muslim_f' | 'muslim_m' | 'general_f' | 'general_m'
+  skinTone: '#F1C7A8',
+  headStyle: 'hijab_sport', // depends on archetype
+  headColor: '#0B1F3A',
+  expression: 'smile', // 'smile' | 'happy' | 'determined' | 'wink'
+  glasses: false,
+  beard: false,
+  outfitStyle: 'modest_long', // 'modest_long' | 'tunic_sport' | 'tracksuit' | 'sport_tee'
+  topColor: '#0D7DF2',
+  pantsColor: '#1E293B',
+  shoeColor: '#FFFFFF',
+  petType: 'cat', // 'cat' | 'rabbit' | 'bird' | 'turtle' | 'panda' | 'none'
+  petColor: '#F59E0B',
+  petName: 'น้องมีมี่',
+  roomTheme: 'cozy_gym', // 'cozy_gym' | 'morning_park' | 'beach_sunrise' | 'baytis_studio' | 'moroccan_minimal'
+  roomDecor: 'dumbbells', // 'dumbbells' | 'yoga_mat' | 'trophy' | 'minimal'
+  roomLighting: 'morning', // 'morning' | 'warm' | 'sunset' | 'night'
+  matColor: '#0D7DF2',
+  heightCm: '',
+  targetWeightKg: ''
+};
+
+const AVATAR_SKIN_TONES = [
+  { id: '#FCE0C8', label: 'ขาวอมชมพู' },
+  { id: '#F1C7A8', label: 'ขาวเหลือง' },
+  { id: '#DDA57A', label: 'สองสีอบอุ่น' },
+  { id: '#B67B52', label: 'น้ำผึ้งแทน' },
+  { id: '#7D4E34', label: 'เข้มสุขภาพดี' }
+];
+
+const AVATAR_COLORS = [
+  { id: '#0B1F3A', label: 'Deep Navy' },
+  { id: '#0D7DF2', label: 'Sport Blue' },
+  { id: '#059669', label: 'Emerald' },
+  { id: '#334155', label: 'Charcoal' },
+  { id: '#E11D48', label: 'Rose Sport' },
+  { id: '#7C3AED', label: 'Lavender' },
+  { id: '#D97706', label: 'Sand Amber' },
+  { id: '#F8FAFC', label: 'Pure White' },
+  { id: '#C8A98E', label: 'Warm Beige' },
+  { id: '#111827', label: 'Jet Black' }
+];
+
+const PET_COLORS = [
+  { id: '#F59E0B', label: 'ส้มทอง' },
+  { id: '#F8FAFC', label: 'ขาวนุ่ม' },
+  { id: '#94A3B8', label: 'เทาบริติช' },
+  { id: '#D6B896', label: 'ครีมลาเต้' },
+  { id: '#334155', label: 'เทาดำ' }
+];
+
+function parseAvatarConfig(client) {
+  let parsed = {};
+  if (client && client.avatar_config) {
+    try {
+      parsed = typeof client.avatar_config === 'string' ? JSON.parse(client.avatar_config) : client.avatar_config;
+    } catch (e) { parsed = {}; }
+  }
+  return { ...DEFAULT_AVATAR_CONFIG, ...(parsed || {}) };
+}
+
+function getOrInitAvatarDraft(client) {
+  if (STATE.avatarDraft && STATE.avatarDraft.clientId === client.client_id) {
+    return STATE.avatarDraft.cfg;
+  }
+  const cfg = parseAvatarConfig(client);
+  STATE.avatarDraft = { clientId: client.client_id, cfg };
+  return cfg;
+}
+
+function computeBodyMetrics(client, kpis, photos, cfg) {
+  const entries = [];
+  (kpis || []).forEach(k => {
+    const w = Number(k.weight_kg || 0);
+    if (w > 20 && w < 250) entries.push({ date: String(k.date || ''), w, src: 'KPI' });
+  });
+  (photos || []).forEach(p => {
+    const w = Number(p.weight_kg || 0);
+    if (w > 20 && w < 250) entries.push({ date: String(p.date || ''), w, src: 'Photo' });
+  });
+  entries.sort((a, b) => a.date.localeCompare(b.date));
+
+  const startW = entries.length ? entries[0].w : null;
+  const currentW = entries.length ? entries[entries.length - 1].w : null;
+  const heightCm = Number(cfg.heightCm || 0);
+  const targetW = Number(cfg.targetWeightKg || 0) || (startW ? Math.max(45, Math.round((startW - 7) * 10) / 10) : null);
+  const hasComparison = entries.length >= 2 || (currentW !== null && (heightCm > 100 || Number(cfg.targetWeightKg || 0) > 25));
+
+  const clampMorph = (v) => Math.max(-0.28, Math.min(0.58, v));
+  const morphForWeight = (w) => {
+    if (!w || !hasComparison) return 0;
+    if (heightCm >= 120 && heightCm <= 220) {
+      const bmi = w / Math.pow(heightCm / 100, 2);
+      return clampMorph((bmi - 21.5) * 0.048);
+    }
+    if (targetW && targetW > 25) {
+      return clampMorph((w - targetW) * 0.036);
+    }
+    // Fallback relative to start weight
+    const diffFromStart = w - startW;
+    return clampMorph(0.24 + diffFromStart * 0.04);
+  };
+
+  const startMorph = hasComparison ? morphForWeight(startW) : 0;
+  const currentMorph = hasComparison ? morphForWeight(currentW) : 0;
+  const goalMorph = hasComparison ? morphForWeight(targetW) : -0.1;
+  const deltaW = (startW !== null && currentW !== null && entries.length >= 2) ? Number((currentW - startW).toFixed(2)) : null;
+
+  let activeMorph = currentMorph;
+  let activeWeightLabel = currentW ? currentW + ' kg' : 'มาตรฐาน';
+  if (STATE.avatarBodyPreview === 'start' && hasComparison) {
+    activeMorph = startMorph;
+    activeWeightLabel = startW + ' kg (วันแรก)';
+  } else if (STATE.avatarBodyPreview === 'goal' && hasComparison) {
+    activeMorph = goalMorph;
+    activeWeightLabel = targetW + ' kg (เป้าหมาย)';
+  }
+
+  let bodyStageText = 'หุ่นมาตรฐาน';
+  if (!hasComparison) bodyStageText = 'หุ่นมาตรฐาน (รอข้อมูลเปรียบเทียบ)';
+  else if (activeMorph >= 0.34) bodyStageText = 'ช่วงเริ่มต้นสร้างวินัย';
+  else if (activeMorph >= 0.14) bodyStageText = 'กำลังปั้นหุ่นต่อเนื่อง';
+  else if (activeMorph >= -0.06) bodyStageText = 'หุ่นสมส่วนฟิตแอนด์เฟิร์ม';
+  else bodyStageText = 'หุ่นลีนแข็งแรงระดับนักกีฬา';
+
+  return {
+    entriesCount: entries.length,
+    hasComparison,
+    startW,
+    currentW,
+    targetW,
+    deltaW,
+    heightCm,
+    startMorph,
+    currentMorph,
+    goalMorph,
+    activeMorph,
+    activeWeightLabel,
+    bodyStageText
+  };
+}
+
+function updateAvatarField(field, value, needsFullRender) {
+  const ctx = getCurrentWorkspaceContext();
+  if (!ctx) return;
+  const cfg = getOrInitAvatarDraft(ctx.client);
+  cfg[field] = value;
+  // Auto-select sensible default headStyle & outfit when switching archetype
+  if (field === 'archetype') {
+    if (value === 'muslim_f') {
+      cfg.headStyle = 'hijab_sport';
+      cfg.outfitStyle = 'tunic_sport';
+      cfg.beard = false;
+    } else if (value === 'muslim_m') {
+      cfg.headStyle = 'kufi';
+      cfg.outfitStyle = 'modest_long';
+    } else if (value === 'general_f') {
+      cfg.headStyle = 'ponytail';
+      cfg.outfitStyle = 'modest_long';
+      cfg.beard = false;
+    } else {
+      cfg.headStyle = 'short_sport';
+      cfg.outfitStyle = 'sport_tee';
+    }
+    needsFullRender = true;
+  }
+  if (needsFullRender) {
+    render();
+  } else {
+    if (window._avatar3d && typeof window._avatar3d.rebuild === 'function') {
+      const m = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
+      window._avatar3d.rebuild(cfg, m.activeMorph);
+      updateAvatarHudLabels(cfg, m);
+    } else {
+      render();
+    }
+  }
+}
+
+function setAvatarBodyPreviewMode(mode) {
+  STATE.avatarBodyPreview = mode;
+  const ctx = getCurrentWorkspaceContext();
+  if (!ctx) return;
+  const cfg = getOrInitAvatarDraft(ctx.client);
+  const m = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
+  if (window._avatar3d && typeof window._avatar3d.setTargetMorph === 'function') {
+    window._avatar3d.setTargetMorph(m.activeMorph);
+    updateAvatarHudLabels(cfg, m);
+    ['start', 'current', 'goal'].forEach(id => {
+      const btn = document.getElementById('av-tm-' + id);
+      if (!btn) return;
+      btn.className = mode === id
+        ? 'flex-1 py-2 px-2 rounded-xl text-[11px] font-bold bg-[#0D7DF2] text-white shadow transition'
+        : 'flex-1 py-2 px-2 rounded-xl text-[11px] font-bold bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF] transition';
+    });
+  } else {
+    render();
+  }
+}
+
+function setAvatarPoseMode(pose) {
+  STATE.avatarPose = pose;
+  if (window._avatar3d) window._avatar3d.pose = pose;
+  ['idle', 'workout', 'run', 'cheer'].forEach(p => {
+    const btn = document.getElementById('av-pose-' + p);
+    if (!btn) return;
+    btn.className = pose === p
+      ? 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#0D7DF2] text-white shadow transition'
+      : 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/85 text-[#0B1F3A] hover:bg-white transition';
+  });
+}
+
+function updateAvatarHudLabels(cfg, m) {
+  const stageEl = document.getElementById('av-stage-label');
+  const weightEl = document.getElementById('av-weight-label');
+  const petBadge = document.getElementById('av-pet-badge');
+  if (stageEl) stageEl.textContent = m.bodyStageText;
+  if (weightEl) weightEl.textContent = m.activeWeightLabel;
+  if (petBadge) {
+    if (cfg.petType === 'none') petBadge.classList.add('hidden');
+    else {
+      petBadge.classList.remove('hidden');
+      const icons = { cat: '🐱', rabbit: '🐇', bird: '🐦', turtle: '🐢', panda: '🐼' };
+      petBadge.textContent = (icons[cfg.petType] || '🐾') + ' ' + (cfg.petName || 'เพื่อนคู่ใจ');
+    }
+  }
+}
+
+function getCurrentWorkspaceContext() {
+  const isClientView = STATE.mode === 'client' || STATE.previewingClient;
+  if (STATE.mode === 'client' && !STATE.previewingClient) {
+    return {
+      isClientView: true,
+      client: STATE.portalClient,
+      kpis: STATE.portalKpis,
+      photos: STATE.portalPhotos,
+      checkLogs: STATE.portalCheckLogs,
+      logs: STATE.portalLogs
+    };
+  }
+  const client = STATE.clients.find(c => c.client_id === STATE.selectedClientId);
+  if (!client) return null;
+  return {
+    isClientView,
+    client,
+    kpis: STATE.kpis.filter(k => k.client_id === client.client_id),
+    photos: STATE.photos.filter(p => p.client_id === client.client_id),
+    checkLogs: STATE.checklistLogs.filter(r => r.client_id === client.client_id),
+    logs: STATE.logs.filter(l => l.client_id === client.client_id)
+  };
+}
+
+async function handleSaveAvatar(isClientView) {
+  const ctx = getCurrentWorkspaceContext();
+  if (!ctx) return;
+  const cfg = getOrInitAvatarDraft(ctx.client);
+  setLoading(true, 'กำลังบันทึกตัวละคร 3D และห้องของคุณ...');
+  try {
+    if (isClientView && STATE.mode === 'client' && !STATE.previewingClient) {
+      await API.clientSaveAvatar(STATE.clientToken, cfg);
+    } else {
+      await API.coachSaveAvatar(STATE.coachPin, ctx.client.client_id, cfg);
+    }
+    ctx.client.avatar_config = JSON.stringify(cfg);
+    setLoading(false);
+    showToast('บันทึกตัวละคร 3D และห้องเรียบร้อย! ✨');
+  } catch (err) {
+    setLoading(false);
+    showToast('บันทึกไม่สำเร็จ: ' + err.message);
+  }
+}
+
+function renderAvatarTab(client, kpis, photos, checkLogs, logs, isClientView) {
+  const cfg = getOrInitAvatarDraft(client);
+  const metrics = computeBodyMetrics(client, kpis, photos, cfg);
+  const totalPts = (checkLogs || []).reduce((s, r) => s + (Number(r.points_earned) || 0), 0);
+  const streak = calcChecklistStreak(checkLogs);
+  const level = Math.max(1, Math.floor(totalPts / 200) + 1);
+  const nextLvPct = Math.min(100, Math.round(((totalPts % 200) / 200) * 100));
+
+  const petIcons = { cat: '🐱', rabbit: '🐇', bird: '🐦', turtle: '🐢', panda: '🐼' };
+  const headOptionsByArch = {
+    muslim_f: [
+      { id: 'hijab_sport', label: '🧕 ฮิญาบสปอร์ต (คลุมกระชับ)' },
+      { id: 'hijab_drape', label: '🧕 ฮิญาบคลุมยาวสุภาพ' },
+      { id: 'hijab_visor', label: '🧢 ฮิญาบ + หมวกวิ่งบังแดด' }
+    ],
+    muslim_m: [
+      { id: 'kufi', label: '🕌 หมวกกูปียะห์สุภาพ' },
+      { id: 'cap', label: '🧢 หมวกแก๊ปสปอร์ต' },
+      { id: 'short_sport', label: '💇‍♂️ ผมสั้นเรียบร้อย' },
+      { id: 'wavy_neat', label: '💇‍♂️ ผมหยักศกสุภาพ' }
+    ],
+    general_f: [
+      { id: 'ponytail', label: '👱‍♀️ มัดหางม้าสปอร์ต' },
+      { id: 'bun', label: '👩 มวยผมออกกำลังกาย' },
+      { id: 'bob', label: '👩 ผมบ๊อบสั้น' },
+      { id: 'cap', label: '🧢 หมวกแก๊ปสปอร์ต' }
+    ],
+    general_m: [
+      { id: 'short_sport', label: '💇‍♂️ ผมสั้นสปอร์ต' },
+      { id: 'wavy_neat', label: '💇‍♂️ ผมรองทรง' },
+      { id: 'cap', label: '🧢 หมวกแก๊ปสปอร์ต' },
+      { id: 'headband', label: '🏃 ผ้าคาดหัววิ่ง' }
+    ]
+  };
+  const curHeadOpts = headOptionsByArch[cfg.archetype] || headOptionsByArch.muslim_f;
+
+  const subTabs = [
+    { id: 'character', label: '👤 ตัวละคร & หุ่น' },
+    { id: 'outfit', label: '👕 ชุดกีฬา' },
+    { id: 'pet', label: '🐱 เพื่อนสัตว์เลี้ยง' },
+    { id: 'room', label: '🏡 ห้อง & พื้นหลัง' }
+  ];
+
+  const colorSwatches = (field, palette, currentVal) => `
+    <div class="flex flex-wrap gap-2">
+      ${palette.map(c => `
+        <button type="button" onclick="updateAvatarField('${field}','${c.id}',true)" title="${esc(c.label)}"
+          class="w-8 h-8 rounded-full border-2 transition transform ${currentVal === c.id ? 'border-[#0D7DF2] scale-110 ring-2 ring-[#0D7DF2]/30' : 'border-slate-200 hover:scale-105'}"
+          style="background-color:${c.id}"></button>
+      `).join('')}
+    </div>
+  `;
+
+  let customizerHtml = '';
+  if (STATE.avatarSubTab === 'character') {
+    customizerHtml = `
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">รูปแบบตัวละคร (ชุดกีฬาเรียบร้อยทุกแบบ)</label>
+          <div class="grid grid-cols-2 gap-2">
+            ${[
+              { id: 'muslim_f', icon: '🧕', title: 'หญิงมุสลิม', sub: 'ฮิญาบสปอร์ต + ชุดคลุมสุภาพ' },
+              { id: 'muslim_m', icon: '🕌', title: 'ชายมุสลิม', sub: 'สุภาพสปอร์ต + ขายาวคลุมเข่า' },
+              { id: 'general_f', icon: '👩', title: 'หญิงทั่วไป', sub: 'ชุดกีฬาเรียบร้อยสบายตัว' },
+              { id: 'general_m', icon: '👨', title: 'ชายทั่วไป', sub: 'ชุดวิ่ง/เวทสปอร์ตเรียบร้อย' }
+            ].map(a => `
+              <button type="button" onclick="updateAvatarField('archetype','${a.id}',true)"
+                class="p-2.5 rounded-2xl border text-left transition ${cfg.archetype === a.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
+                <div class="text-sm font-extrabold text-[#0B1F3A]">${a.icon} ${a.title}</div>
+                <div class="text-[10px] text-[#6B7C93] mt-0.5">${a.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีผิวตัวละคร</label>
+            ${colorSwatches('skinTone', AVATAR_SKIN_TONES, cfg.skinTone)}
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">${cfg.archetype === 'muslim_f' ? 'สีผ้าฮิญาบสปอร์ต' : 'สีผม / หมวก'}</label>
+            ${colorSwatches('headColor', AVATAR_COLORS, cfg.headColor)}
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">${cfg.archetype === 'muslim_f' ? 'ทรงฮิญาบสปอร์ต' : 'ทรงผม / หมวก'}</label>
+          <div class="flex flex-wrap gap-1.5">
+            ${curHeadOpts.map(h => `
+              <button type="button" onclick="updateAvatarField('headStyle','${h.id}',true)"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.headStyle === h.id ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">${h.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีหน้า / อารมณ์</label>
+            <div class="flex flex-wrap gap-1.5">
+              ${[
+                { id: 'smile', label: '😊 ยิ้มสดใส' },
+                { id: 'happy', label: '😄 ดีใจสุดๆ' },
+                { id: 'determined', label: '😤 มุ่งมั่น' },
+                { id: 'wink', label: '😉 ขยิบตา' }
+              ].map(ex => `
+                <button type="button" onclick="updateAvatarField('expression','${ex.id}',true)"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.expression === ex.id ? 'bg-[#0D7DF2] text-white border-[#0D7DF2]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">${ex.label}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">รายละเอียดใบหน้า</label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="updateAvatarField('glasses',${!cfg.glasses},true)"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.glasses ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">👓 แว่นตา ${cfg.glasses ? '✓' : ''}</button>
+              ${(cfg.archetype === 'muslim_m' || cfg.archetype === 'general_m') ? `
+                <button type="button" onclick="updateAvatarField('beard',${!cfg.beard},true)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.beard ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">🧔 เคราเรียบร้อย ${cfg.beard ? '✓' : ''}</button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Weight Sync Settings -->
+        <div class="p-3.5 rounded-2xl bg-[#F7F9FC] border border-[#0B1F3A]/8 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-[#0B1F3A]">⚖️ ตั้งค่าซิงก์หุ่นตามน้ำหนักตัวจริง</div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${metrics.hasComparison ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+              ${metrics.hasComparison ? 'ซิงก์อัตโนมัติแล้ว' : 'โหมดหุ่นมาตรฐาน'}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-semibold text-[#6B7C93] mb-1">ส่วนสูง (ซม.) — ช่วยคำนวณสัดส่วน</label>
+              <input type="number" step="1" min="120" max="220" value="${esc(cfg.heightCm || '')}" placeholder="เช่น 162"
+                onchange="updateAvatarField('heightCm', this.value, true)"
+                class="w-full px-3 py-2 rounded-xl border border-[#0B1F3A]/12 bg-white text-xs font-bold num" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-[#6B7C93] mb-1">น้ำหนักเป้าหมาย (kg)</label>
+              <input type="number" step="0.5" min="35" max="150" value="${esc(cfg.targetWeightKg || '')}" placeholder="เช่น 58"
+                onchange="updateAvatarField('targetWeightKg', this.value, true)"
+                class="w-full px-3 py-2 rounded-xl border border-[#0B1F3A]/12 bg-white text-xs font-bold num" />
+            </div>
+          </div>
+          <p class="text-[10px] text-[#6B7C93]">* หากยังไม่มีข้อมูลน้ำหนักเปรียบเทียบ ระบบจะแสดงหุ่นระดับมาตรฐานก่อน และเมื่อบันทึกน้ำหนักในแท็บ KPI หรือ InBody หุ่น 3D จะปรับผอม/กระชับตามจริงอัตโนมัติ</p>
+        </div>
+      </div>
+    `;
+  } else if (STATE.avatarSubTab === 'outfit') {
+    customizerHtml = `
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สไตล์ชุดออกกำลังกายเรียบร้อย</label>
+          <div class="grid grid-cols-2 gap-2">
+            ${[
+              { id: 'tunic_sport', label: '🧥 เสื้อสปอร์ตคลุมสะโพก', sub: 'มิดชิด คล่องตัว เหมาะกับทุกท่า' },
+              { id: 'modest_long', label: '👕 แขนยาวสปอร์ตสุภาพ', sub: 'ระบายอากาศดี กันแดด' },
+              { id: 'tracksuit', label: '🏃 แทร็กสูทแขนยาว', sub: 'ทรงสปอร์ตแถบข้างเท่ๆ' },
+              { id: 'sport_tee', label: '🎽 เสื้อวิ่งโอเวอร์ไซส์', sub: 'ทรงหลวมสบาย + กางเกงขายาว' }
+            ].map(o => `
+              <button type="button" onclick="updateAvatarField('outfitStyle','${o.id}',true)"
+                class="p-2.5 rounded-2xl border text-left transition ${cfg.outfitStyle === o.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
+                <div class="text-xs font-extrabold text-[#0B1F3A]">${o.label}</div>
+                <div class="text-[10px] text-[#6B7C93] mt-0.5">${o.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีเสื้อกีฬา</label>
+          ${colorSwatches('topColor', AVATAR_COLORS, cfg.topColor)}
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีกางเกงวอร์มขายาว</label>
+          ${colorSwatches('pantsColor', AVATAR_COLORS, cfg.pantsColor)}
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีรองเท้าวิ่ง</label>
+          ${colorSwatches('shoeColor', AVATAR_COLORS, cfg.shoeColor)}
+        </div>
+      </div>
+    `;
+  } else if (STATE.avatarSubTab === 'pet') {
+    customizerHtml = `
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-1">เพื่อนสัตว์เลี้ยงคู่ใจ (มุสลิมเลี้ยงได้สบายใจ 100%)</label>
+          <p class="text-[11px] text-[#6B7C93] mb-2.5">น้องจะคอยอยู่เชียร์ข้างๆ ในห้อง และกระโดดดีใจเวลาคุณทำเช็กลิสต์ครบ!</p>
+          <div class="grid grid-cols-3 gap-2">
+            ${[
+              { id: 'cat', icon: '🐱', label: 'น้องแมว', sub: 'น่ารักขี้อ้อน' },
+              { id: 'rabbit', icon: '🐇', label: 'น้องกระต่าย', sub: 'หูยาวดุ๊กดิ๊ก' },
+              { id: 'bird', icon: '🐦', label: 'นกน้อย', sub: 'เกาะคอนสดใส' },
+              { id: 'turtle', icon: '🐢', label: 'น้องเต่า', sub: 'สม่ำเสมอไม่ยอมแพ้' },
+              { id: 'panda', icon: '🐼', label: 'หมีแพนด้า', sub: 'บัดดี้สายฟิต' },
+              { id: 'none', icon: '✨', label: 'ไม่แสดง', sub: 'อยู่คนเดียวชิลๆ' }
+            ].map(p => `
+              <button type="button" onclick="updateAvatarField('petType','${p.id}',true)"
+                class="p-2.5 rounded-2xl border text-center transition ${cfg.petType === p.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
+                <div class="text-2xl leading-none mb-1">${p.icon}</div>
+                <div class="text-xs font-extrabold text-[#0B1F3A]">${p.label}</div>
+                <div class="text-[10px] text-[#6B7C93]">${p.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        ${cfg.petType !== 'none' ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีขน / สีน้องสัตว์เลี้ยง</label>
+              ${colorSwatches('petColor', PET_COLORS, cfg.petColor)}
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#0B1F3A] mb-2">ตั้งชื่อเพื่อนสัตว์เลี้ยง</label>
+              <input type="text" maxlength="20" value="${esc(cfg.petName || '')}" placeholder="เช่น น้องมีมี่, น้องส้ม"
+                onchange="updateAvatarField('petName', this.value, false)"
+                class="w-full px-3 py-2 rounded-xl border border-[#0B1F3A]/15 bg-[#F7F9FC] text-xs font-bold" />
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  } else {
+    customizerHtml = `
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">เลือกธีมห้อง & พื้นหลัง 3D</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${[
+              { id: 'cozy_gym', icon: '🏠', title: 'ห้องฟิตเนสโคซี่', sub: 'พื้นไม้ หน้าต่างสว่าง ต้นไม้' },
+              { id: 'baytis_studio', icon: '🏋️', title: 'BAYTIS LAB Studio', sub: 'สตูดิโอเนวี-ฟ้า สปอร์ตพรีเมียม' },
+              { id: 'morning_park', icon: '🌤️', title: 'สวนสาธารณะวิ่งเช้า', sub: 'สนามหญ้า ลู่วิ่ง ต้นไม้สีเขียว' },
+              { id: 'beach_sunrise', icon: '🌊', title: 'ริมทะเลสดใส', sub: 'หาดทราย ต้นมะพร้าว น้ำทะเลฟ้า' },
+              { id: 'moroccan_minimal', icon: '🌙', title: 'ห้องมินิมอลอบอุ่น', sub: 'หน้าต่างโค้ง โคมไฟ พรมทออบอุ่น' }
+            ].map(r => `
+              <button type="button" onclick="updateAvatarField('roomTheme','${r.id}',true)"
+                class="p-2.5 rounded-2xl border text-left transition ${cfg.roomTheme === r.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
+                <div class="text-xs font-extrabold text-[#0B1F3A]">${r.icon} ${r.title}</div>
+                <div class="text-[10px] text-[#6B7C93] mt-0.5">${r.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">ของตกแต่งในห้อง</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${[
+                { id: 'dumbbells', label: '🏋️ ดัมเบล & เคตเทิล' },
+                { id: 'yoga_mat', label: '🧘 เสื่อโยคะ & บอล' },
+                { id: 'trophy', label: '🏆 ถ้วยรางวัล & ต้นไม้' },
+                { id: 'minimal', label: '✨ โล่งมินิมอล' }
+              ].map(d => `
+                <button type="button" onclick="updateAvatarField('roomDecor','${d.id}',true)"
+                  class="px-2.5 py-2 rounded-xl text-[11px] font-bold border transition ${cfg.roomDecor === d.id ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">${d.label}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">บรรยากาศแสงเวลา</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${[
+                { id: 'morning', label: '☀️ เช้าสดใส' },
+                { id: 'warm', label: '🌤️ บ่ายอบอุ่น' },
+                { id: 'sunset', label: '🌇 เย็นสีทอง' },
+                { id: 'night', label: '🌙 ค่ำโคซี่' }
+              ].map(l => `
+                <button type="button" onclick="updateAvatarField('roomLighting','${l.id}',true)"
+                  class="px-2.5 py-2 rounded-xl text-[11px] font-bold border transition ${cfg.roomLighting === l.id ? 'bg-[#0D7DF2] text-white border-[#0D7DF2]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">${l.label}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีเสื่อ / พรมในห้อง</label>
+          ${colorSwatches('matColor', AVATAR_COLORS, cfg.matColor)}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="space-y-4 animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- LEFT / TOP: Interactive 3D Stage -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="relative rounded-3xl overflow-hidden border border-[#0B1F3A]/10 shadow-xl bg-gradient-to-b from-[#DBEAFE] to-[#EFF6FF]">
+            <!-- Top Floating HUD -->
+            <div class="absolute top-3 left-3 right-3 z-10 flex items-start justify-between gap-2 pointer-events-none">
+              <div class="bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border border-[#0B1F3A]/8">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded-md bg-[#0B1F3A] text-white text-[10px] font-extrabold num">LV.${level}</span>
+                  <span class="text-xs font-extrabold text-[#0B1F3A]">${esc(client.nickname || client.name)}</span>
+                  <span class="text-[11px] font-bold text-[#0D7DF2] num">🏆 ${totalPts} แต้ม</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                  <div class="w-24 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-[#0D7DF2] rounded-full" style="width:${nextLvPct}%"></div></div>
+                  <span class="text-[10px] font-bold text-amber-600 num">🔥 ${streak} วัน</span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <span id="av-weight-label" class="bg-[#0B1F3A]/85 backdrop-blur-md text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold num shadow-sm">
+                  ⚖️ ${esc(metrics.activeWeightLabel)}
+                </span>
+                <span id="av-pet-badge" class="${cfg.petType === 'none' ? 'hidden' : ''} bg-white/90 backdrop-blur-md text-[#0B1F3A] px-2.5 py-0.5 rounded-xl text-[10px] font-bold shadow-sm">
+                  ${(petIcons[cfg.petType] || '🐾')} ${esc(cfg.petName || 'เพื่อนคู่ใจ')}
+                </span>
+              </div>
+            </div>
+
+            <!-- 3D WebGL Canvas Mount -->
+            <div id="avatar-3d-stage" class="w-full h-[360px] sm:h-[420px] cursor-grab active:cursor-grabbing select-none touch-none relative">
+              <div class="absolute inset-0 flex items-center justify-center text-xs text-[#6B7C93]">กำลังสร้างห้อง 3D...</div>
+            </div>
+
+            <!-- Bottom Pose & Rotate Controls -->
+            <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${[
+                  { id: 'idle', label: '🧍 ยืน' },
+                  { id: 'workout', label: '💪 ยกเวท' },
+                  { id: 'run', label: '🏃 วิ่ง' },
+                  { id: 'cheer', label: '🎉 ดีใจ' }
+                ].map(p => `
+                  <button type="button" id="av-pose-${p.id}" onclick="setAvatarPoseMode('${p.id}')"
+                    class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${STATE.avatarPose === p.id ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white/85 text-[#0B1F3A] hover:bg-white'}">
+                    ${p.label}
+                  </button>
+                `).join('')}
+              </div>
+              <button type="button" onclick="STATE.avatarAutoRotate=!STATE.avatarAutoRotate;if(window._avatar3d)window._avatar3d.autoRotate=STATE.avatarAutoRotate;this.classList.toggle('bg-[#0B1F3A]');this.classList.toggle('text-white')"
+                class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white/85 text-[#0B1F3A] shadow-sm">
+                🔄 หมุน 360°
+              </button>
+            </div>
+          </div>
+
+          <!-- Body Sync & Time-Machine Card -->
+          <div class="bg-white rounded-2xl border border-[#0B1F3A]/8 p-3.5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-[#0B1F3A]">⏱️ ซิงก์หุ่นตามน้ำหนักจริง & ไทม์แมชชีน</div>
+                <div id="av-stage-label" class="text-[11px] text-[#6B7C93]">${esc(metrics.bodyStageText)}</div>
+              </div>
+              ${metrics.deltaW !== null ? `
+                <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold num ${metrics.deltaW <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                  ${metrics.deltaW > 0 ? '+' : ''}${metrics.deltaW} kg
+                </span>
+              ` : ''}
+            </div>
+            ${metrics.hasComparison ? `
+              <div class="flex gap-1.5">
+                <button type="button" id="av-tm-start" onclick="setAvatarBodyPreviewMode('start')"
+                  class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarBodyPreview==='start' ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">
+                  ⏮️ วันแรก (${metrics.startW} kg)
+                </button>
+                <button type="button" id="av-tm-current" onclick="setAvatarBodyPreviewMode('current')"
+                  class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarBodyPreview==='current' ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">
+                  📍 ปัจจุบัน (${metrics.currentW} kg)
+                </button>
+                <button type="button" id="av-tm-goal" onclick="setAvatarBodyPreviewMode('goal')"
+                  class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarBodyPreview==='goal' ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">
+                  🎯 เป้าหมาย (${metrics.targetW} kg)
+                </button>
+              </div>
+            ` : `
+              <div class="p-2.5 rounded-xl bg-[#F7F9FC] text-[11px] text-[#6B7C93]">
+                💡 ตอนนี้แสดง <strong>หุ่นมาตรฐาน</strong> — เมื่อบันทึกน้ำหนักอย่างน้อย 2 ครั้ง หรือกรอกส่วนสูง/เป้าหมายด้านขวา ตัวละคร 3D จะปรับรูปร่างตามจริงให้อัตโนมัติครับ
+              </div>
+            `}
+            <div class="text-[10px] text-[#6B7C93] text-center">👆 ลากบนหน้าจอ 3D เพื่อหมุนดูรอบตัว 360° ได้เลย!</div>
+          </div>
+        </div>
+
+        <!-- RIGHT / BOTTOM: Customization Studio -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-[#0B1F3A]/8 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#0B1F3A]">🎨 แต่งตัวละคร & ห้องของฉัน</h3>
+              <p class="text-[11px] text-[#6B7C93]">ปรับแต่งได้ตามสไตล์ แล้วกดบันทึกเก็บไว้เป็นห้องส่วนตัวได้เลย</p>
+            </div>
+            <button type="button" onclick="handleSaveAvatar(${isClientView})"
+              class="px-4 py-2 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] active:scale-95 text-white text-xs font-extrabold shadow-md shadow-[#0D7DF2]/25 transition">
+              💾 บันทึก
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-[#F1F5FA] p-1.5 rounded-2xl">
+            ${subTabs.map(t => `
+              <button type="button" onclick="STATE.avatarSubTab='${t.id}';render()"
+                class="py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarSubTab === t.id ? 'bg-white text-[#0B1F3A] shadow-sm' : 'text-[#6B7C93] hover:text-[#0B1F3A]'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          ${customizerHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function destroyAvatar3D() {
+  if (window._avatar3d) {
+    try {
+      if (window._avatar3d.rafId) cancelAnimationFrame(window._avatar3d.rafId);
+      if (window._avatar3d.onResize) window.removeEventListener('resize', window._avatar3d.onResize);
+      if (window._avatar3d.renderer) window._avatar3d.renderer.dispose();
+    } catch (e) {}
+    window._avatar3d = null;
+  }
+}
+
+function initAvatar3D(isClientView) {
+  const container = document.getElementById('avatar-3d-stage');
+  if (!container) return;
+  if (typeof THREE === 'undefined') {
+    container.innerHTML = '<div class="h-full flex items-center justify-center p-6 text-center text-xs text-slate-500">ไม่สามารถโหลดเอนจิน 3D ได้ (ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต)</div>';
+    return;
+  }
+  destroyAvatar3D();
+
+  const ctx = getCurrentWorkspaceContext();
+  if (!ctx) return;
+  const cfg = getOrInitAvatarDraft(ctx.client);
+  const metrics = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
+
+  container.innerHTML = '';
+  const width = container.clientWidth || 360;
+  const height = container.clientHeight || 380;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 50);
+  camera.position.set(0, 1.92, 4.85);
+  camera.lookAt(0, 1.08, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if (THREE.ACESFilmicToneMapping) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+  }
+  container.appendChild(renderer.domElement);
+
+  // Lights
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
+  hemiLight.position.set(0, 8, 0);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.15);
+  dirLight.position.set(3.5, 6.5, 4.5);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  dirLight.shadow.camera.near = 1;
+  dirLight.shadow.camera.far = 18;
+  const d = 4.2;
+  dirLight.shadow.camera.left = -d;
+  dirLight.shadow.camera.right = d;
+  dirLight.shadow.camera.top = d;
+  dirLight.shadow.camera.bottom = -d;
+  dirLight.shadow.bias = -0.0005;
+  scene.add(dirLight);
+
+  const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+  rimLight.position.set(-4, 3, -3);
+  scene.add(rimLight);
+
+  // World Pivot (rotatable via drag)
+  const worldPivot = new THREE.Group();
+  scene.add(worldPivot);
+
+  const matStd = (color, rough = 0.58, metal = 0.04, extra = {}) =>
+    new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
+
+  const makeBox = (w, h, d, mat, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  };
+  const makeCyl = (rt, rb, h, mat, x = 0, y = 0, z = 0, seg = 20) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  };
+  const makeSph = (r, mat, x = 0, y = 0, z = 0, seg = 24) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, seg), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  };
+  const makeCapsule = (r, len, mat, x = 0, y = 0, z = 0) => {
+    const geo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(r, len, 10, 18) : new THREE.CylinderGeometry(r, r, len + r * 1.4, 18);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  };
+
+  let parts = {};
+  let currentMorph = metrics.activeMorph;
+  let targetMorph = metrics.activeMorph;
+
+  function applyLighting(theme, lighting) {
+    const bgMap = {
+      morning: { bg: 0xE6F2FF, hemi: 0xFFFFFF, ground: 0xCBD5E1, dir: 0xFFFDF5, dirI: 1.15, hemiI: 1.05 },
+      warm:    { bg: 0xFEF3C7, hemi: 0xFFF7ED, ground: 0xD6C3A5, dir: 0xFFE4B5, dirI: 1.25, hemiI: 0.95 },
+      sunset:  { bg: 0xFDE2D2, hemi: 0xFED7AA, ground: 0x9F7AEA, dir: 0xFB923C, dirI: 1.2,  hemiI: 0.85 },
+      night:   { bg: 0x0F1C33, hemi: 0x60A5FA, ground: 0x1E293B, dir: 0xFDE68A, dirI: 0.85, hemiI: 0.72 }
+    };
+    const preset = bgMap[lighting] || bgMap.morning;
+    let bgHex = preset.bg;
+    if (theme === 'baytis_studio' && lighting === 'morning') bgHex = 0xDCE8F7;
+    if (theme === 'beach_sunrise' && lighting === 'morning') bgHex = 0xBAE6FD;
+    scene.background = new THREE.Color(bgHex);
+    hemiLight.color.setHex(preset.hemi);
+    hemiLight.groundColor.setHex(preset.ground);
+    hemiLight.intensity = preset.hemiI;
+    dirLight.color.setHex(preset.dir);
+    dirLight.intensity = preset.dirI;
+  }
+
+  function buildRoom(c) {
+    const roomGroup = new THREE.Group();
+    const theme = c.roomTheme || 'cozy_gym';
+    const matHex = c.matColor || '#0D7DF2';
+
+    // Base Diorama Platform
+    if (theme === 'morning_park') {
+      const grass = makeCyl(2.45, 2.35, 0.24, matStd(0x52B788, 0.85), 0, -0.12, 0, 40);
+      const soil = makeCyl(2.35, 2.15, 0.22, matStd(0x8D6E63, 0.9), 0, -0.34, 0, 40);
+      roomGroup.add(grass, soil);
+      // Running track arc
+      const track = new THREE.Mesh(new THREE.RingGeometry(1.55, 2.15, 36, 1, 0, Math.PI * 1.3), matStd(0xE07A5F, 0.8));
+      track.rotation.x = -Math.PI / 2;
+      track.position.y = 0.01;
+      track.receiveShadow = true;
+      roomGroup.add(track);
+      // Stylized Park Trees
+      [[-1.65, -1.15, 1.0], [1.65, -1.0, 0.85]].forEach(([tx, tz, sc]) => {
+        const tree = new THREE.Group();
+        tree.add(makeCyl(0.08 * sc, 0.12 * sc, 0.85 * sc, matStd(0x795548, 0.9), 0, 0.42 * sc, 0));
+        tree.add(makeSph(0.45 * sc, matStd(0x2D6A4F, 0.85), 0, 1.05 * sc, 0));
+        tree.add(makeSph(0.34 * sc, matStd(0x40916C, 0.85), 0.22 * sc, 0.92 * sc, 0.12 * sc));
+        tree.position.set(tx, 0, tz);
+        roomGroup.add(tree);
+      });
+      // Park Bench
+      const bench = new THREE.Group();
+      bench.add(makeBox(0.95, 0.06, 0.34, matStd(0xA47148, 0.8), 0, 0.35, 0));
+      bench.add(makeBox(0.95, 0.25, 0.05, matStd(0xA47148, 0.8), 0, 0.56, -0.15));
+      bench.add(makeBox(0.06, 0.35, 0.3, matStd(0x334155, 0.5), -0.38, 0.17, 0));
+      bench.add(makeBox(0.06, 0.35, 0.3, matStd(0x334155, 0.5), 0.38, 0.17, 0));
+      bench.position.set(-0.2, 0, -1.45);
+      roomGroup.add(bench);
+    } else if (theme === 'beach_sunrise') {
+      const sea = makeCyl(2.75, 2.65, 0.16, matStd(0x38BDF8, 0.25, 0.1), 0, -0.16, 0, 40);
+      const sand = makeCyl(2.25, 2.35, 0.22, matStd(0xF6D7B0, 0.9), 0, -0.1, 0, 40);
+      roomGroup.add(sea, sand);
+      // Palm Tree
+      const palm = new THREE.Group();
+      for (let i = 0; i < 6; i++) {
+        const seg = makeCyl(0.09 - i * 0.008, 0.1 - i * 0.008, 0.34, matStd(0x9C6644, 0.9), Math.sin(i * 0.22) * 0.12, 0.17 + i * 0.3, 0, 10);
+        seg.rotation.z = -0.1 * i * 0.35;
+        palm.add(seg);
+      }
+      for (let f = 0; f < 6; f++) {
+        const frond = makeBox(0.85, 0.04, 0.22, matStd(0x16A34A, 0.75), 0.42, 1.95, 0);
+        const pivot = new THREE.Group();
+        pivot.position.set(0.14, 1.92, 0);
+        pivot.rotation.y = (f / 6) * Math.PI * 2;
+        frond.position.set(0.42, 0, 0);
+        frond.rotation.z = -0.32;
+        pivot.add(frond);
+        palm.add(pivot);
+      }
+      palm.position.set(1.45, 0, -1.1);
+      roomGroup.add(palm);
+      // Beach umbrella / towel
+      const towel = makeBox(1.5, 0.025, 0.95, matStd(matHex, 0.85), 0, 0.02, 0.15);
+      roomGroup.add(towel);
+    } else {
+      // Indoor Cozy / BAYTIS Studio / Moroccan Minimalist Corner Diorama
+      const isStudio = theme === 'baytis_studio';
+      const isMoroccan = theme === 'moroccan_minimal';
+      const floorColor = isStudio ? 0x1E293B : (isMoroccan ? 0xE7D5C0 : 0xD8B48A);
+      const wallColor = isStudio ? 0x0F2544 : (isMoroccan ? 0xFBF4EC : 0xF8FAFC);
+      const trimColor = isStudio ? 0x0D7DF2 : (isMoroccan ? 0xC27849 : 0xCBD5E1);
+
+      // Floor slab
+      const floor = makeBox(3.7, 0.22, 3.3, matStd(floorColor, isStudio ? 0.65 : 0.75), 0, -0.11, 0);
+      roomGroup.add(floor);
+      // Back & Left cozy walls
+      const backWall = makeBox(3.7, 2.65, 0.14, matStd(wallColor, 0.85), 0, 1.22, -1.58);
+      const leftWall = makeBox(0.14, 2.65, 3.3, matStd(wallColor, 0.85), -1.78, 1.22, 0);
+      roomGroup.add(backWall, leftWall);
+      // Baseboard trim
+      roomGroup.add(makeBox(3.62, 0.1, 0.04, matStd(trimColor, 0.5), 0.02, 0.05, -1.5));
+      roomGroup.add(makeBox(0.04, 0.1, 3.22, matStd(trimColor, 0.5), -1.7, 0.05, 0.02));
+
+      // Floor Rug / Sport Mat
+      if (isMoroccan) {
+        roomGroup.add(makeCyl(1.18, 1.18, 0.025, matStd(matHex, 0.9), 0, 0.014, 0.12, 32));
+        roomGroup.add(makeCyl(0.95, 0.95, 0.028, matStd(0xFEF3C7, 0.9), 0, 0.016, 0.12, 32));
+      } else {
+        roomGroup.add(makeBox(1.85, 0.025, 1.15, matStd(matHex, 0.85), 0, 0.015, 0.15));
+      }
+
+      // Theme Wall Feature
+      if (isStudio) {
+        // BAYTIS LAB glowing sport blue LED strip + mirror panel
+        const led = makeBox(2.6, 0.06, 0.04, matStd(0x38BDF8, 0.2, 0.2, { emissive: 0x0D7DF2, emissiveIntensity: 1.1 }), 0.1, 2.25, -1.49);
+        const mirrorFrame = makeBox(1.4, 1.55, 0.04, matStd(0x0B1F3A, 0.4), 0.15, 1.18, -1.5);
+        const mirrorGlass = makeBox(1.28, 1.43, 0.05, matStd(0x93C5FD, 0.15, 0.55), 0.15, 1.18, -1.49);
+        roomGroup.add(led, mirrorFrame, mirrorGlass);
+      } else if (isMoroccan) {
+        // Arched Window & Warm Lantern
+        const archFrame = makeBox(0.95, 1.15, 0.05, matStd(0xC27849, 0.7), 0.15, 1.35, -1.5);
+        const archGlass = makeBox(0.8, 1.0, 0.06, matStd(0xFDE68A, 0.3, 0.1, { emissive: 0xF59E0B, emissiveIntensity: 0.45 }), 0.15, 1.35, -1.49);
+        const archTop = makeCyl(0.4, 0.4, 0.06, matStd(0xFDE68A, 0.3, 0.1, { emissive: 0xF59E0B, emissiveIntensity: 0.45 }), 0.15, 1.85, -1.49, 20);
+        archTop.rotation.x = Math.PI / 2;
+        const lantern = makeCyl(0.11, 0.14, 0.28, matStd(0xF59E0B, 0.3, 0.4, { emissive: 0xFBBF24, emissiveIntensity: 0.8 }), -1.25, 0.14, -1.1, 8);
+        roomGroup.add(archFrame, archGlass, archTop, lantern);
+      } else {
+        // Cozy Window on left wall + Framed Art on back wall
+        const winFrame = makeBox(0.06, 1.05, 1.15, matStd(0xFFFFFF, 0.5), -1.7, 1.45, -0.15);
+        const winSky = makeBox(0.07, 0.92, 1.02, matStd(0xBAE6FD, 0.2, 0.05, { emissive: 0x7DD3FC, emissiveIntensity: 0.35 }), -1.69, 1.45, -0.15);
+        const posterFrame = makeBox(0.95, 0.72, 0.04, matStd(0x0B1F3A, 0.5), 0.2, 1.55, -1.5);
+        const posterInner = makeBox(0.82, 0.58, 0.05, matStd(0xEBF4FF, 0.7), 0.2, 1.55, -1.49);
+        const posterStripe = makeBox(0.6, 0.14, 0.06, matStd(0x0D7DF2, 0.4), 0.2, 1.55, -1.48);
+        roomGroup.add(winFrame, winSky, posterFrame, posterInner, posterStripe);
+      }
+
+      // Corner Potted Plant
+      const pot = makeCyl(0.18, 0.14, 0.32, matStd(0xE07A5F, 0.8), -1.28, 0.16, -1.12, 14);
+      roomGroup.add(pot);
+      for (let lf = 0; lf < 5; lf++) {
+        const ang = (lf / 5) * Math.PI * 2;
+        const leaf = makeSph(0.16, matStd(0x2D6A4F, 0.75), -1.28 + Math.cos(ang) * 0.14, 0.46 + (lf % 2) * 0.12, -1.12 + Math.sin(ang) * 0.14, 12);
+        leaf.scale.set(1.2, 0.65, 0.9);
+        roomGroup.add(leaf);
+      }
+    }
+
+    // Room Equipment Decor
+    const decor = c.roomDecor || 'dumbbells';
+    if (decor === 'dumbbells') {
+      const makeDumbbell = (x, z, rotY) => {
+        const db = new THREE.Group();
+        const bar = makeCyl(0.024, 0.024, 0.34, matStd(0xCBD5E1, 0.3, 0.7), 0, 0, 0, 10);
+        bar.rotation.z = Math.PI / 2;
+        const wL = makeCyl(0.085, 0.085, 0.07, matStd(0x0B1F3A, 0.5), -0.14, 0, 0, 14);
+        wL.rotation.z = Math.PI / 2;
+        const wR = makeCyl(0.085, 0.085, 0.07, matStd(0x0B1F3A, 0.5), 0.14, 0, 0, 14);
+        wR.rotation.z = Math.PI / 2;
+        db.add(bar, wL, wR);
+        db.position.set(x, 0.085, z);
+        db.rotation.y = rotY;
+        return db;
+      };
+      // Kettlebell
+      const kb = new THREE.Group();
+      kb.add(makeSph(0.14, matStd(0x0D7DF2, 0.45), 0, 0.14, 0, 16));
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.022, 10, 18, Math.PI), matStd(0x0B1F3A, 0.4));
+      handle.position.set(0, 0.25, 0);
+      kb.add(handle);
+      kb.position.set(-1.08, 0, -0.02);
+      roomGroup.add(makeDumbbell(-1.12, 0.52, 0.45), makeDumbbell(-0.88, 0.72, -0.25), kb);
+    } else if (decor === 'yoga_mat') {
+      // Rolled yoga mat + stability ball
+      const roll = makeCyl(0.09, 0.09, 0.72, matStd(0x10B981, 0.75), -1.18, 0.09, 0.35, 16);
+      roll.rotation.x = Math.PI / 2;
+      const ball = makeSph(0.32, matStd(0x38BDF8, 0.35), -1.12, 0.32, -0.35, 22);
+      roomGroup.add(roll, ball);
+    } else if (decor === 'trophy') {
+      // Pedestal + Golden Trophy
+      const stand = makeBox(0.38, 0.52, 0.38, matStd(0xFFFFFF, 0.6), -1.18, 0.26, -0.35);
+      const cupBase = makeCyl(0.09, 0.11, 0.06, matStd(0x0B1F3A, 0.4), -1.18, 0.55, -0.35, 14);
+      const cupStem = makeCyl(0.03, 0.04, 0.12, matStd(0xF59E0B, 0.25, 0.75), -1.18, 0.64, -0.35, 12);
+      const cupTop = makeCyl(0.11, 0.05, 0.16, matStd(0xFBBF24, 0.2, 0.8), -1.18, 0.77, -0.35, 16);
+      roomGroup.add(stand, cupBase, cupStem, cupTop);
+    }
+
+    return roomGroup;
+  }
+
+  function buildPet(c) {
+    const petGroup = new THREE.Group();
+    const pType = c.petType || 'cat';
+    if (pType === 'none') return petGroup;
+
+    const mainMat = matStd(c.petColor || '#F59E0B', 0.7);
+    const whiteMat = matStd(0xFFFDF9, 0.75);
+    const darkMat = matStd(0x0F172A, 0.3);
+    const pinkMat = matStd(0xFDA4AF, 0.7);
+
+    if (pType === 'cat') {
+      // Adorable sitting 3D Cat (Sunnah-friendly!)
+      petGroup.add(makeCapsule(0.16, 0.18, mainMat, 0, 0.23, 0));
+      petGroup.add(makeSph(0.12, whiteMat, 0, 0.21, 0.08)); // belly patch
+      petGroup.add(makeSph(0.17, mainMat, 0, 0.46, 0.03)); // head
+      // Pointed ears
+      const earGeo = new THREE.ConeGeometry(0.06, 0.13, 4);
+      const earL = new THREE.Mesh(earGeo, mainMat); earL.position.set(-0.1, 0.61, 0.02); earL.rotation.z = 0.25;
+      const earR = new THREE.Mesh(earGeo, mainMat); earR.position.set(0.1, 0.61, 0.02); earR.rotation.z = -0.25;
+      petGroup.add(earL, earR);
+      // Eyes & pink nose
+      petGroup.add(makeSph(0.022, darkMat, -0.055, 0.48, 0.18));
+      petGroup.add(makeSph(0.022, darkMat, 0.055, 0.48, 0.18));
+      petGroup.add(makeSph(0.018, pinkMat, 0, 0.44, 0.195));
+      // Collar & gold bell
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 18), matStd(0x0D7DF2, 0.4));
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(0, 0.34, 0.02);
+      petGroup.add(collar, makeSph(0.03, matStd(0xFBBF24, 0.25, 0.7), 0, 0.32, 0.14));
+      // Paws
+      petGroup.add(makeSph(0.05, whiteMat, -0.07, 0.05, 0.12), makeSph(0.05, whiteMat, 0.07, 0.05, 0.12));
+      // Tail pivot
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, 0.15, -0.14);
+      const tail = makeCapsule(0.03, 0.26, mainMat, 0, 0.14, -0.06);
+      tail.rotation.x = -0.45;
+      tailPivot.add(tail);
+      petGroup.add(tailPivot);
+      parts.petTail = tailPivot;
+    } else if (pType === 'rabbit') {
+      // Cute 3D Bunny
+      petGroup.add(makeSph(0.19, mainMat, 0, 0.19, 0));
+      petGroup.add(makeSph(0.16, mainMat, 0, 0.42, 0.05));
+      // Tall ears
+      const eL = makeCapsule(0.038, 0.2, mainMat, -0.065, 0.65, 0.02); eL.rotation.z = 0.12;
+      const eR = makeCapsule(0.038, 0.2, mainMat, 0.065, 0.65, 0.02); eR.rotation.z = -0.12;
+      petGroup.add(eL, eR);
+      petGroup.add(makeSph(0.022, darkMat, -0.055, 0.44, 0.19), makeSph(0.022, darkMat, 0.055, 0.44, 0.19));
+      petGroup.add(makeSph(0.02, pinkMat, 0, 0.4, 0.205));
+      petGroup.add(makeSph(0.075, whiteMat, 0, 0.16, -0.19)); // fluffy cotton tail
+    } else if (pType === 'bird') {
+      // Cute Bird on wooden perch stand
+      petGroup.add(makeCyl(0.16, 0.18, 0.04, matStd(0xA47148, 0.8), 0, 0.02, 0));
+      petGroup.add(makeCyl(0.025, 0.025, 0.56, matStd(0xA47148, 0.8), 0, 0.3, 0));
+      const bar = makeCyl(0.022, 0.022, 0.32, matStd(0xA47148, 0.8), 0, 0.56, 0);
+      bar.rotation.z = Math.PI / 2;
+      petGroup.add(bar);
+      const birdBody = new THREE.Group();
+      birdBody.position.set(0, 0.68, 0);
+      birdBody.add(makeSph(0.13, mainMat, 0, 0, 0));
+      birdBody.add(makeSph(0.1, whiteMat, 0, 0.01, 0.06));
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 8), matStd(0xF97316, 0.5));
+      beak.rotation.x = Math.PI / 2;
+      beak.position.set(0, 0.03, 0.14);
+      birdBody.add(beak);
+      birdBody.add(makeSph(0.018, darkMat, -0.05, 0.05, 0.1), makeSph(0.018, darkMat, 0.05, 0.05, 0.1));
+      petGroup.add(birdBody);
+      parts.petTail = birdBody;
+    } else if (pType === 'turtle') {
+      // Cute Steady Turtle
+      const shell = makeSph(0.22, matStd(0x15803D, 0.65), 0, 0.13, 0);
+      shell.scale.set(1.0, 0.68, 1.15);
+      petGroup.add(shell);
+      petGroup.add(makeSph(0.09, matStd(0x86EFAC, 0.7), 0, 0.16, 0.25));
+      petGroup.add(makeSph(0.018, darkMat, -0.04, 0.18, 0.32), makeSph(0.018, darkMat, 0.04, 0.18, 0.32));
+      [[-0.14, 0.12], [0.14, 0.12], [-0.14, -0.12], [0.14, -0.12]].forEach(([lx, lz]) => {
+        petGroup.add(makeSph(0.055, matStd(0x86EFAC, 0.7), lx, 0.055, lz));
+      });
+    } else if (pType === 'panda') {
+      // Cute Mini Panda Fitness Buddy
+      petGroup.add(makeCapsule(0.17, 0.16, whiteMat, 0, 0.24, 0));
+      petGroup.add(makeSph(0.17, whiteMat, 0, 0.48, 0.02));
+      petGroup.add(makeSph(0.055, darkMat, -0.13, 0.61, 0.01), makeSph(0.055, darkMat, 0.13, 0.61, 0.01));
+      petGroup.add(makeSph(0.042, darkMat, -0.06, 0.49, 0.16), makeSph(0.042, darkMat, 0.06, 0.49, 0.16));
+      petGroup.add(makeSph(0.016, whiteMat, -0.058, 0.5, 0.195), makeSph(0.016, whiteMat, 0.058, 0.5, 0.195));
+      petGroup.add(makeSph(0.06, darkMat, -0.15, 0.26, 0.07), makeSph(0.06, darkMat, 0.15, 0.26, 0.07));
+      petGroup.add(makeSph(0.065, darkMat, -0.09, 0.06, 0.09), makeSph(0.065, darkMat, 0.09, 0.06, 0.09));
+    }
+
+    petGroup.position.set(0.82, 0, 0.32);
+    petGroup.rotation.y = -0.35;
+    return petGroup;
+  }
+
+  function buildCharacter(c) {
+    const charGroup = new THREE.Group();
+    const isMuslimF = c.archetype === 'muslim_f';
+    const isMale = c.archetype === 'muslim_m' || c.archetype === 'general_m';
+
+    const skinMat = matStd(c.skinTone || '#F1C7A8', 0.62);
+    const headMat = matStd(c.headColor || '#0B1F3A', 0.68);
+    const topMat = matStd(c.topColor || '#0D7DF2', 0.62);
+    const pantsMat = matStd(c.pantsColor || '#1E293B', 0.72);
+    const shoeMat = matStd(c.shoeColor || '#FFFFFF', 0.45);
+    const soleMat = matStd(0x0B1F3A, 0.6);
+    const darkMat = matStd(0x0F172A, 0.25);
+    const whiteMat = matStd(0xFFFFFF, 0.3);
+    const blushMat = matStd(0xFB7185, 0.8);
+
+    // Legs (pivoted at hip y = 0.76)
+    const legL = new THREE.Group(); legL.position.set(-0.13, 0.76, 0);
+    const legR = new THREE.Group(); legR.position.set(0.13, 0.76, 0);
+    [legL, legR].forEach(leg => {
+      // Modest full-length track pants
+      const pantMesh = makeCapsule(0.095, 0.44, pantsMat, 0, -0.33, 0);
+      leg.add(pantMesh);
+      // Sneaker
+      const shoe = makeBox(0.15, 0.1, 0.27, shoeMat, 0, -0.68, 0.05);
+      const sole = makeBox(0.16, 0.035, 0.28, soleMat, 0, -0.735, 0.05);
+      leg.add(shoe, sole);
+    });
+    charGroup.add(legL, legR);
+
+    // Torso Group (morphs smoothly with real weight!)
+    const torsoGroup = new THREE.Group();
+    torsoGroup.position.set(0, 1.08, 0);
+
+    // Core upper body
+    const chest = makeCapsule(0.24, 0.34, topMat, 0, 0.06, 0);
+    torsoGroup.add(chest);
+
+    // Modest tunic skirt flare (for Muslim Female / Tunic Sport style)
+    if (isMuslimF || c.outfitStyle === 'tunic_sport') {
+      const tunic = makeCyl(0.245, 0.33, 0.36, topMat, 0, -0.22, 0, 24);
+      torsoGroup.add(tunic);
+    } else {
+      // Modest hip coverage
+      const waistBand = makeCyl(0.23, 0.235, 0.16, topMat, 0, -0.18, 0, 22);
+      torsoGroup.add(waistBand);
+    }
+
+    // Tracksuit accent stripe on chest
+    if (c.outfitStyle === 'tracksuit') {
+      torsoGroup.add(makeBox(0.04, 0.48, 0.49, whiteMat, 0, 0.02, 0));
+    }
+    // Subtle belly/waist volume mesh (responds sensitively to weight morph!)
+    const belly = makeSph(0.235, topMat, 0, -0.06, 0.04);
+    belly.scale.set(1.0, 0.92, 0.88);
+    torsoGroup.add(belly);
+
+    charGroup.add(torsoGroup);
+
+    // Arms (pivoted at shoulders)
+    const armL = new THREE.Group(); armL.position.set(-0.33, 1.32, 0);
+    const armR = new THREE.Group(); armR.position.set(0.33, 1.32, 0);
+    const isShortSleeve = !isMuslimF && c.outfitStyle === 'sport_tee';
+    [armL, armR].forEach((arm, idx) => {
+      if (isShortSleeve) {
+        arm.add(makeCapsule(0.075, 0.14, topMat, 0, -0.12, 0));
+        arm.add(makeCapsule(0.064, 0.24, skinMat, 0, -0.34, 0));
+      } else {
+        // Long modest athletic sleeve!
+        arm.add(makeCapsule(0.074, 0.38, topMat, 0, -0.25, 0));
+      }
+      // Hand
+      arm.add(makeSph(0.062, skinMat, 0, -0.5, 0));
+      // Mini Workout Dumbbell (hidden unless pose === 'workout')
+      const db = new THREE.Group();
+      const b = makeCyl(0.016, 0.016, 0.22, matStd(0xCBD5E1, 0.3, 0.7), 0, 0, 0, 8);
+      b.rotation.x = Math.PI / 2;
+      const p1 = makeCyl(0.052, 0.052, 0.045, matStd(0x0D7DF2, 0.4), 0, 0, -0.09, 12); p1.rotation.x = Math.PI / 2;
+      const p2 = makeCyl(0.052, 0.052, 0.045, matStd(0x0D7DF2, 0.4), 0, 0, 0.09, 12); p2.rotation.x = Math.PI / 2;
+      db.add(b, p1, p2);
+      db.position.set(0, -0.52, 0.05);
+      db.visible = STATE.avatarPose === 'workout';
+      arm.add(db);
+      if (idx === 0) parts.dbL = db; else parts.dbR = db;
+    });
+    charGroup.add(armL, armR);
+
+    // Head Group (Face positioned cleanly forward so Hijab / Hair NEVER covers the face!)
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.66, 0);
+
+    // Neck
+    headGroup.add(makeCyl(0.072, 0.086, 0.15, isMuslimF ? headMat : skinMat, 0, -0.18, 0));
+
+    // Face Sphere (proudly forward at z = +0.035 so front surface is at z = +0.285!)
+    const face = makeSph(0.25, skinMat, 0, 0, 0.035);
+    face.scale.set(0.98, 1.02, 0.98);
+    headGroup.add(face);
+
+    // Cute Ears (for non-hijab styles)
+    if (!isMuslimF) {
+      headGroup.add(makeSph(0.048, skinMat, -0.235, -0.01, 0.02), makeSph(0.048, skinMat, 0.235, -0.01, 0.02));
+    }
+
+    // Cute tiny 3D Nose
+    const nose = makeSph(0.024, skinMat, 0, -0.012, 0.282);
+    nose.scale.set(1.0, 0.85, 0.9);
+    headGroup.add(nose);
+
+    // Soft Rosy Blush Cheeks
+    const cheekL = makeSph(0.044, blushMat, -0.125, -0.042, 0.242); cheekL.scale.set(1.25, 0.62, 0.35);
+    const cheekR = makeSph(0.044, blushMat, 0.125, -0.042, 0.242); cheekR.scale.set(1.25, 0.62, 0.35);
+    headGroup.add(cheekL, cheekR);
+
+    // Large Expressive Eyes + Bright Catchlights (+ subtle lashes for female)
+    const eyeL = makeSph(0.036, darkMat, -0.084, 0.034, 0.255); eyeL.scale.set(0.92, 1.12, 0.72);
+    const eyeR = makeSph(0.036, darkMat, 0.084, 0.034, 0.255); eyeR.scale.set(0.92, 1.12, 0.72);
+    const glintL = makeSph(0.013, whiteMat, -0.074, 0.048, 0.282);
+    const glintR = makeSph(0.013, whiteMat, 0.094, 0.048, 0.282);
+    const glintL2 = makeSph(0.006, whiteMat, -0.092, 0.024, 0.28);
+    const glintR2 = makeSph(0.006, whiteMat, 0.076, 0.024, 0.28);
+    if (c.expression === 'wink') {
+      eyeR.scale.set(1.2, 0.22, 0.5);
+      glintR.visible = false;
+      glintR2.visible = false;
+    }
+    headGroup.add(eyeL, eyeR, glintL, glintR, glintL2, glintR2);
+
+    if (!isMale) {
+      const lashL = makeBox(0.042, 0.012, 0.012, darkMat, -0.112, 0.056, 0.262); lashL.rotation.z = -0.35;
+      const lashR = makeBox(0.042, 0.012, 0.012, darkMat, 0.112, 0.056, 0.262); lashR.rotation.z = 0.35;
+      headGroup.add(lashL, lashR);
+    }
+
+    // Soft Eyebrows
+    const browColor = isMale ? darkMat : matStd(0x3F2E26, 0.6);
+    const browL = makeBox(0.068, 0.016, 0.018, browColor, -0.084, 0.102, 0.258); browL.rotation.z = 0.08;
+    const browR = makeBox(0.068, 0.016, 0.018, browColor, 0.084, 0.102, 0.258); browR.rotation.z = -0.08;
+    if (c.expression === 'determined') { browL.rotation.z = -0.24; browR.rotation.z = 0.24; }
+    headGroup.add(browL, browR);
+
+    // Warm Expressive Mouth / Smile
+    const mouthMat = matStd(0xB4535C, 0.5);
+    if (c.expression === 'happy') {
+      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.015, 10, 18, Math.PI), mouthMat);
+      mouth.rotation.z = Math.PI;
+      mouth.position.set(0, -0.062, 0.264);
+      headGroup.add(mouth);
+    } else if (c.expression === 'determined') {
+      headGroup.add(makeBox(0.072, 0.015, 0.018, mouthMat, 0, -0.075, 0.266));
+    } else {
+      const smile = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.012, 10, 18, Math.PI), mouthMat);
+      smile.rotation.z = Math.PI;
+      smile.position.set(0, -0.062, 0.265);
+      headGroup.add(smile);
+    }
+
+    // Optional Glasses
+    if (c.glasses) {
+      const gMat = matStd(0x0B1F3A, 0.3, 0.5);
+      const ringL = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.01, 8, 20), gMat); ringL.position.set(-0.084, 0.034, 0.278);
+      const ringR = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.01, 8, 20), gMat); ringR.position.set(0.084, 0.034, 0.278);
+      const bridge = makeBox(0.055, 0.012, 0.012, gMat, 0, 0.038, 0.278);
+      headGroup.add(ringL, ringR, bridge);
+    }
+
+    // Optional Neat Beard (Male — hugs lower chin cleanly without covering smile!)
+    if (isMale && c.beard) {
+      const beard = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.046, 10, 22, Math.PI), matStd(0x1E293B, 0.85));
+      beard.rotation.z = Math.PI;
+      beard.rotation.x = -0.35;
+      beard.position.set(0, -0.04, 0.14);
+      headGroup.add(beard);
+    }
+
+    // Headwear / Hijab / Hair (Properly positioned BEHIND/AROUND face so face is 100% visible!)
+    if (isMuslimF) {
+      // 1. Back & Crown Hood (z = -0.075 -> front reaches only z=+0.215, well behind face!)
+      const hijabBack = makeSph(0.292, headMat, 0, 0.025, -0.075);
+      hijabBack.scale.set(1.04, 1.06, 1.0);
+      // 2. Sculpted Hijab Oval Framing Ring around forehead, cheeks & under-chin
+      const hijabFrame = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.056, 14, 32), headMat);
+      hijabFrame.position.set(0, 0.01, 0.082);
+      hijabFrame.scale.set(1.04, 1.1, 0.95);
+      // 3. Soft Inner Cap Forehead Peak (clean white/cream trim right along top hairline)
+      const innerPeak = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.022, 10, 24, Math.PI), matStd(0xF8FAFC, 0.8));
+      innerPeak.position.set(0, 0.045, 0.115);
+      // 4. Modest Chin, Neck & Upper-Chest Sport Hijab Drape
+      const drapeHeight = c.headStyle === 'hijab_drape' ? 0.36 : 0.24;
+      const drapeRadius = c.headStyle === 'hijab_drape' ? 0.32 : 0.27;
+      const drape = makeCyl(0.185, drapeRadius, drapeHeight, headMat, 0, -0.24 - (drapeHeight - 0.24) * 0.42, -0.015, 24);
+      headGroup.add(hijabBack, hijabFrame, innerPeak, drape);
+      if (c.headStyle === 'hijab_visor') {
+        const visor = makeBox(0.28, 0.028, 0.19, matStd(c.topColor || '#0D7DF2', 0.45), 0, 0.175, 0.23);
+        visor.rotation.x = 0.08;
+        headGroup.add(visor);
+      }
+    } else if (c.headStyle === 'kufi') {
+      // Modest Muslim Male Kufi Cap + neat side hair
+      const hairBack = makeSph(0.258, matStd(0x1F2937, 0.85), 0, 0.03, -0.065);
+      const kufi = makeCyl(0.215, 0.232, 0.16, headMat, 0, 0.21, -0.01, 24);
+      const kufiRim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.016, 8, 24), matStd(0xF8FAFC, 0.6));
+      kufiRim.rotation.x = Math.PI / 2;
+      kufiRim.position.set(0, 0.14, -0.01);
+      headGroup.add(hairBack, kufi, kufiRim);
+    } else if (c.headStyle === 'cap') {
+      const capDome = makeSph(0.268, headMat, 0, 0.095, -0.025);
+      capDome.scale.set(1.0, 0.82, 1.0);
+      const brim = makeBox(0.28, 0.028, 0.22, headMat, 0, 0.145, 0.235);
+      brim.rotation.x = 0.08;
+      headGroup.add(capDome, brim);
+    } else if (c.headStyle === 'ponytail') {
+      const hairBack = makeSph(0.268, headMat, 0, 0.045, -0.07);
+      const bangs = makeSph(0.22, headMat, 0, 0.19, 0.065); bangs.scale.set(1.08, 0.45, 0.85);
+      const pony = makeCapsule(0.085, 0.26, headMat, 0, -0.03, -0.32);
+      pony.rotation.x = 0.45;
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.018, 8, 16), topMat);
+      tie.position.set(0, 0.09, -0.28);
+      headGroup.add(hairBack, bangs, pony, tie);
+    } else if (c.headStyle === 'bun') {
+      const hairBack = makeSph(0.268, headMat, 0, 0.045, -0.07);
+      const bangs = makeSph(0.22, headMat, 0, 0.19, 0.065); bangs.scale.set(1.08, 0.45, 0.85);
+      const bun = makeSph(0.115, headMat, 0, 0.28, -0.15);
+      headGroup.add(hairBack, bangs, bun);
+    } else if (c.headStyle === 'bob') {
+      const hairBack = makeSph(0.272, headMat, 0, 0.04, -0.07);
+      const bangs = makeSph(0.225, headMat, 0, 0.19, 0.07); bangs.scale.set(1.08, 0.45, 0.88);
+      const sideL = makeCapsule(0.068, 0.2, headMat, -0.23, -0.05, -0.02);
+      const sideR = makeCapsule(0.068, 0.2, headMat, 0.23, -0.05, -0.02);
+      headGroup.add(hairBack, bangs, sideL, sideR);
+    } else {
+      // Short sport / wavy / headband
+      const hairBack = makeSph(0.265, headMat, 0, 0.06, -0.065);
+      hairBack.scale.set(1.02, 0.92, 1.0);
+      const hairTop = makeSph(0.22, headMat, 0, 0.195, 0.05); hairTop.scale.set(1.05, 0.48, 0.9);
+      headGroup.add(hairBack, hairTop);
+      if (c.headStyle === 'wavy_neat') {
+        headGroup.add(makeSph(0.095, headMat, -0.08, 0.23, 0.1), makeSph(0.105, headMat, 0.06, 0.24, 0.11));
+      }
+      if (c.headStyle === 'headband') {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.248, 0.026, 8, 24), topMat);
+        band.rotation.x = Math.PI / 2 - 0.12;
+        band.position.set(0, 0.145, 0.02);
+        headGroup.add(band);
+      }
+    }
+
+    charGroup.add(headGroup);
+
+    parts.charGroup = charGroup;
+    parts.torsoGroup = torsoGroup;
+    parts.belly = belly;
+    parts.armL = armL;
+    parts.armR = armR;
+    parts.legL = legL;
+    parts.legR = legR;
+    parts.headGroup = headGroup;
+
+    return charGroup;
+  }
+
+  function applyBodyMorphToMesh(m) {
+    if (!parts.torsoGroup) return;
+    // Respectful, clearly visible athletic-to-fuller body scale
+    const torsoX = 1 + m * 0.56;
+    const torsoZ = 1 + m * 0.68;
+    parts.torsoGroup.scale.set(torsoX, 1, torsoZ);
+    if (parts.belly) {
+      const bScale = 1 + Math.max(0, m) * 0.45;
+      parts.belly.scale.set(bScale, 0.92 + Math.max(0, m) * 0.15, 0.88 + Math.max(0, m) * 0.55);
+      parts.belly.position.z = 0.04 + Math.max(0, m) * 0.09;
+    }
+    const limbThick = 1 + m * 0.34;
+    if (parts.armL && parts.armR) {
+      parts.armL.scale.set(limbThick, 1, limbThick);
+      parts.armR.scale.set(limbThick, 1, limbThick);
+      const shoulderOffset = 0.33 + Math.max(-0.04, m * 0.14);
+      parts.armL.position.x = -shoulderOffset;
+      parts.armR.position.x = shoulderOffset;
+    }
+    if (parts.legL && parts.legR) {
+      parts.legL.scale.set(limbThick, 1, limbThick);
+      parts.legR.scale.set(limbThick, 1, limbThick);
+      const hipOffset = 0.13 + Math.max(-0.02, m * 0.045);
+      parts.legL.position.x = -hipOffset;
+      parts.legR.position.x = hipOffset;
+    }
+  }
+
+  function rebuildScene(newCfg, newMorph) {
+    while (worldPivot.children.length > 0) worldPivot.remove(worldPivot.children[0]);
+    parts = {};
+    applyLighting(newCfg.roomTheme, newCfg.roomLighting);
+    const room = buildRoom(newCfg);
+    const character = buildCharacter(newCfg);
+    const pet = buildPet(newCfg);
+    parts.petGroup = pet;
+    worldPivot.add(room, character, pet);
+    if (typeof newMorph === 'number') targetMorph = newMorph;
+    applyBodyMorphToMesh(currentMorph);
+  }
+
+  rebuildScene(cfg, metrics.activeMorph);
+
+  // Smooth Pointer Drag Rotation (Mouse + Touch)
+  let dragging = false;
+  let lastX = 0;
+  let rotY = -0.08;
+  worldPivot.rotation.y = rotY;
+
+  const dom = renderer.domElement;
+  dom.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    if (dom.setPointerCapture) try { dom.setPointerCapture(e.pointerId); } catch (ex) {}
+  });
+  dom.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    rotY += dx * 0.011;
+  });
+  const stopDrag = () => { dragging = false; };
+  dom.addEventListener('pointerup', stopDrag);
+  dom.addEventListener('pointercancel', stopDrag);
+
+  const onResize = () => {
+    const w = container.clientWidth || 360;
+    const h = container.clientHeight || 380;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  };
+  window.addEventListener('resize', onResize);
+
+  const clock = new THREE.Clock();
+  const stateObj = {
+    renderer,
+    rafId: 0,
+    onResize,
+    pose: STATE.avatarPose || 'idle',
+    autoRotate: STATE.avatarAutoRotate,
+    rebuild: rebuildScene,
+    setTargetMorph: (m) => { targetMorph = m; }
+  };
+  window._avatar3d = stateObj;
+
+  function animate() {
+    stateObj.rafId = requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    // Smoothly lerp body morph (Time-Machine effect!)
+    if (Math.abs(currentMorph - targetMorph) > 0.001) {
+      currentMorph += (targetMorph - currentMorph) * 0.1;
+      applyBodyMorphToMesh(currentMorph);
+    }
+
+    // Gentle auto-rotate when not dragging
+    if (!dragging && stateObj.autoRotate) {
+      rotY += 0.004;
+    }
+    worldPivot.rotation.y += (rotY - worldPivot.rotation.y) * 0.15;
+
+    // Pose animations
+    const pose = stateObj.pose || 'idle';
+    if (parts.dbL && parts.dbR) {
+      parts.dbL.visible = pose === 'workout';
+      parts.dbR.visible = pose === 'workout';
+    }
+    if (parts.charGroup) {
+      if (pose === 'idle') {
+        parts.charGroup.position.y = Math.sin(t * 2.2) * 0.018;
+        parts.armL.rotation.set(Math.sin(t * 1.5) * 0.06, 0, 0.12);
+        parts.armR.rotation.set(-Math.sin(t * 1.5) * 0.06, 0, -0.12);
+        parts.legL.rotation.x = 0;
+        parts.legR.rotation.x = 0;
+        parts.headGroup.rotation.y = Math.sin(t * 0.9) * 0.12;
+      } else if (pose === 'workout') {
+        parts.charGroup.position.y = Math.abs(Math.sin(t * 3.5)) * 0.03;
+        const curl = -1.15 - Math.sin(t * 4.2) * 0.65;
+        parts.armL.rotation.set(curl, 0, 0.18);
+        parts.armR.rotation.set(curl, 0, -0.18);
+        parts.legL.rotation.x = 0;
+        parts.legR.rotation.x = 0;
+        parts.headGroup.rotation.y = Math.sin(t * 2.1) * 0.08;
+      } else if (pose === 'run') {
+        parts.charGroup.position.y = Math.abs(Math.sin(t * 7.5)) * 0.11;
+        const swing = Math.sin(t * 7.5) * 0.65;
+        parts.armL.rotation.set(swing - 0.3, 0, 0.1);
+        parts.armR.rotation.set(-swing - 0.3, 0, -0.1);
+        parts.legL.rotation.x = -swing * 0.75;
+        parts.legR.rotation.x = swing * 0.75;
+        parts.headGroup.rotation.y = 0;
+      } else if (pose === 'cheer') {
+        parts.charGroup.position.y = Math.abs(Math.sin(t * 6)) * 0.18;
+        parts.armL.rotation.set(-0.2, 0, 2.55 + Math.sin(t * 8) * 0.15);
+        parts.armR.rotation.set(-0.2, 0, -2.55 - Math.sin(t * 8) * 0.15);
+        parts.legL.rotation.x = Math.sin(t * 6) * 0.15;
+        parts.legR.rotation.x = -Math.sin(t * 6) * 0.15;
+        parts.headGroup.rotation.y = Math.sin(t * 4) * 0.18;
+      }
+    }
+
+    // Pet idle & cheer bounce
+    if (parts.petGroup) {
+      const petBounce = pose === 'cheer' ? Math.abs(Math.sin(t * 6.5)) * 0.14 : Math.sin(t * 2.6) * 0.015;
+      parts.petGroup.position.y = petBounce;
+      if (parts.petTail) {
+        parts.petTail.rotation.z = Math.sin(t * 4.5) * 0.25;
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
 }
 
 /* ============================================================================
@@ -1481,8 +3566,8 @@ function renderLogsTab(client, logs, isClientView) {
         })()}
 
         ${l.coach_note ? `
-          <div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs sm:text-sm text-emerald-950 leading-relaxed">
-            <div class="text-[11px] font-bold text-emerald-700 mb-1">💬 โน้ตจากโค้ช</div>
+          <div class="mt-3 p-3.5 rounded-2xl bg-[#EBF4FF]/80 border border-[#0D7DF2]/20 text-xs sm:text-sm text-[#0B1F3A] leading-relaxed">
+            <div class="text-[11px] font-bold text-[#0D7DF2] mb-1">💬 โน้ตจากโค้ช</div>
             <div class="whitespace-pre-line">${esc(l.coach_note)}</div>
           </div>
         ` : ''}
@@ -1534,6 +3619,46 @@ function renderLogsTab(client, logs, isClientView) {
 /* ============================================================================
  * TAB 1.5: PROGRESS PHOTOS (Before/After Transformation Gallery)
  * ========================================================================== */
+function pickEvenlySpacedIds(ascItems, idKey, count) {
+  if (!ascItems.length) return [];
+  const n = Math.min(Math.max(2, count), ascItems.length);
+  if (n === ascItems.length) return ascItems.map(x => x[idKey]);
+  const res = [];
+  for (let i = 0; i < n; i++) {
+    const idx = Math.round((i * (ascItems.length - 1)) / (n - 1));
+    res.push(ascItems[idx][idKey]);
+  }
+  return res;
+}
+
+function setPhotoCompareCount(n, poolIds) {
+  STATE.compareCount = n;
+  STATE.compareSlotIds = [];
+  STATE.compareSlotPages = [0, 0, 0, 0];
+  render();
+}
+
+function togglePhotoCompareItem(photoId) {
+  const cur = Array.isArray(STATE.compareSlotIds) ? [...STATE.compareSlotIds] : [];
+  const idx = cur.indexOf(photoId);
+  if (idx >= 0) {
+    cur.splice(idx, 1);
+  } else {
+    if (cur.length >= 4) {
+      showToast('เปรียบเทียบได้สูงสุด 4 ช่วงเวลาครับ (กดเอาอันเดิมออกก่อนได้)');
+      return;
+    }
+    cur.push(photoId);
+  }
+  STATE.compareSlotIds = cur;
+  STATE.compareSlotPages = [0, 0, 0, 0];
+  if (cur.length >= 2) {
+    STATE.compareMode = true;
+    STATE.compareCount = Math.min(4, Math.max(2, cur.length));
+  }
+  render();
+}
+
 function renderPhotosTab(client, photos, isClientView) {
   const sorted = [...photos].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.photo_id || '').localeCompare(String(a.photo_id || '')));
   const filtered = STATE.photoFilterCat === 'ALL' ? sorted : sorted.filter(p => p.category === STATE.photoFilterCat);
@@ -1546,68 +3671,122 @@ function renderPhotosTab(client, photos, isClientView) {
     </button>`;
   }).join('');
 
-  // Before / After Comparison Panel (supports multi-page InBody / Progress sets!)
+  // Multi-Period Comparison Panel (Up to 4 Slots — supports InBody multi-screen pages & body progress!)
   let compareHtml = '';
   if (STATE.compareMode && sorted.length >= 2) {
-    const oldestFirst = [...sorted].reverse();
-    const leftId = STATE.compareLeftId || oldestFirst[0].photo_id;
-    const rightId = STATE.compareRightId || sorted[0].photo_id;
-    const leftP = sorted.find(p => p.photo_id === leftId) || oldestFirst[0];
-    const rightP = sorted.find(p => p.photo_id === rightId) || sorted[0];
-    const leftUrls = getPhotoEntryUrls(leftP);
-    const rightUrls = getPhotoEntryUrls(rightP);
-    const lIdx = Math.min(STATE.compareLeftPage || 0, Math.max(0, leftUrls.length - 1));
-    const rIdx = Math.min(STATE.compareRightPage || 0, Math.max(0, rightUrls.length - 1));
-    const daysDiff = daysBetweenISO(leftP.date, rightP.date);
-    const wDiff = (Number(leftP.weight_kg) > 0 && Number(rightP.weight_kg) > 0)
-      ? (Number(rightP.weight_kg) - Number(leftP.weight_kg)).toFixed(2)
+    const cmpCat = STATE.compareFilterCat || 'ALL';
+    let cmpPoolDesc = sorted;
+    if (cmpCat === 'INBODY') cmpPoolDesc = sorted.filter(p => String(p.category || '').indexOf('InBody') !== -1);
+    else if (cmpCat === 'BODY') cmpPoolDesc = sorted.filter(p => ['หน้าตรง', 'ด้านข้าง', 'ด้านหลัง'].indexOf(p.category) !== -1);
+    if (cmpPoolDesc.length < 2) cmpPoolDesc = sorted;
+
+    const oldestFirst = [...cmpPoolDesc].reverse();
+    const maxSlots = Math.min(4, oldestFirst.length);
+    const desiredSlots = Math.min(maxSlots, Math.max(2, Number(STATE.compareCount || Math.min(4, maxSlots))));
+
+    // Ensure valid slot IDs
+    let slotIds = (STATE.compareSlotIds || []).filter(id => cmpPoolDesc.some(p => p.photo_id === id)).slice(0, desiredSlots);
+    if (slotIds.length < desiredSlots) {
+      const autoIds = pickEvenlySpacedIds(oldestFirst, 'photo_id', desiredSlots);
+      autoIds.forEach(aid => {
+        if (slotIds.length < desiredSlots && !slotIds.includes(aid)) slotIds.push(aid);
+      });
+      oldestFirst.forEach(p => {
+        if (slotIds.length < desiredSlots && !slotIds.includes(p.photo_id)) slotIds.push(p.photo_id);
+      });
+      STATE.compareSlotIds = slotIds;
+    }
+
+    const slotPhotos = slotIds.map(id => cmpPoolDesc.find(p => p.photo_id === id) || oldestFirst[0]);
+    const basePhoto = slotPhotos[0];
+    const lastPhoto = slotPhotos[slotPhotos.length - 1];
+    const totalDaysDiff = daysBetweenISO(basePhoto.date, lastPhoto.date);
+    const totalWDiff = (Number(basePhoto.weight_kg) > 0 && Number(lastPhoto.weight_kg) > 0)
+      ? (Number(lastPhoto.weight_kg) - Number(basePhoto.weight_kg)).toFixed(2)
       : null;
 
     window._galleries = window._galleries || {};
-    window._galleries['cmp_left'] = { urls: leftUrls, caption: `Before • ${formatThaiDate(leftP.date)} • ${leftP.category}` };
-    window._galleries['cmp_right'] = { urls: rightUrls, caption: `After • ${formatThaiDate(rightP.date)} • ${rightP.category}` };
+    slotPhotos.forEach((sp, i) => {
+      const urls = getPhotoEntryUrls(sp);
+      window._galleries['cmp_slot_' + i] = { urls, caption: `ช่วงที่ ${i + 1} • ${formatThaiDate(sp.date)} • ${sp.category}${sp.weight_kg ? ' • ' + sp.weight_kg + ' kg' : ''}` };
+    });
+
+    const gridColsClass = desiredSlots === 2 ? 'grid-cols-2' : (desiredSlots === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4');
+    const slotBadgeColors = ['text-sky-300', 'text-emerald-300', 'text-violet-300', 'text-amber-300'];
 
     compareHtml = `
-      <div class="bg-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-gradient-to-br from-[#0B1F3A] to-[#122D54] text-white rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h4 class="text-sm font-extrabold">🔄 เปรียบเทียบ Before vs After</h4>
-            <p class="text-[11px] text-slate-300">
-              ${daysDiff !== null ? `ระยะห่าง ${Math.abs(daysDiff)} วัน` : ''}
-              ${wDiff !== null ? ` • น้ำหนักเปลี่ยน <strong class="${Number(wDiff)<=0?'text-emerald-400':'text-amber-400'} num">${Number(wDiff)>0?'+':''}${wDiff} kg</strong>` : ''}
+            <h4 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">⚖️ เปรียบเทียบผล InBody & รูปร่าง (สูงสุด 4 ช่วงเวลา)</h4>
+            <p class="text-[11px] text-white/70 mt-0.5">
+              เทียบ ${desiredSlots} ช่วง
+              ${totalDaysDiff !== null ? ` • ระยะห่างรวม <strong class="text-white num">${Math.abs(totalDaysDiff)} วัน</strong>` : ''}
+              ${totalWDiff !== null ? ` • น้ำหนักเปลี่ยน <strong class="${Number(totalWDiff)<=0?'text-emerald-400':'text-amber-300'} num">${Number(totalWDiff)>0?'+':''}${totalWDiff} kg</strong>` : ''}
             </p>
           </div>
-          <button onclick="STATE.compareMode=false;render()" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold">ปิดโหมดเทียบ</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${[2, 3, 4].filter(n => n <= oldestFirst.length).map(n => `
+              <button onclick="setPhotoCompareCount(${n})"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${desiredSlots === n ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white/12 text-white/75 hover:bg-white/20'}">${n} ช่อง</button>
+            `).join('')}
+            <button onclick="STATE.compareSlotIds=[];STATE.compareSlotPages=[0,0,0,0];render()" class="px-2.5 py-1 rounded-lg bg-white/12 hover:bg-white/20 text-[11px] font-semibold">✨ จัดให้อัตโนมัติ</button>
+            <button onclick="STATE.compareMode=false;render()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-rose-500/80 text-[11px] font-semibold">✕ ปิด</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-2">
-            <select onchange="STATE.compareLeftId=this.value;STATE.compareLeftPage=0;render()" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white">
-              ${oldestFirst.map(p => `<option value="${esc(p.photo_id)}" class="text-slate-900" ${p.photo_id===leftP.photo_id?'selected':''}>Before: ${formatThaiDate(p.date)} (${esc(p.category)}${p.weight_kg ? ' ' + p.weight_kg + 'kg' : ''})</option>`).join('')}
-            </select>
-            <div class="relative rounded-2xl overflow-hidden bg-slate-800 aspect-[3/4]">
-              <img src="${esc(leftUrls[lIdx] || '')}" onclick="openLightboxByKey('cmp_left', ${lIdx})" class="w-full h-full object-cover cursor-zoom-in" />
-              <div class="absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-xl bg-black/65 backdrop-blur text-[11px]">
-                <div class="font-bold text-emerald-300">BEFORE • ${formatThaiDate(leftP.date)}</div>
-                ${leftP.weight_kg ? `<div class="num text-white">⚖️ ${leftP.weight_kg} kg</div>` : ''}
-              </div>
-            </div>
-            ${leftUrls.length > 1 ? `<div class="flex flex-wrap gap-1">${leftUrls.map((_, i) => `<button onclick="STATE.compareLeftPage=${i};render()" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${i===lIdx?'bg-emerald-500 text-slate-950':'bg-white/15 text-slate-200'}">หน้า ${i+1}</button>`).join('')}</div>` : ''}
-          </div>
+        <!-- Quick Category Filter inside Compare -->
+        <div class="flex flex-wrap gap-1.5">
+          ${[
+            { id: 'ALL', label: 'ทั้งหมด (' + sorted.length + ')' },
+            { id: 'INBODY', label: '📊 เฉพาะ InBody (' + sorted.filter(p => String(p.category || '').indexOf('InBody') !== -1).length + ')' },
+            { id: 'BODY', label: '🧍 เฉพาะรูปหุ่น (' + sorted.filter(p => ['หน้าตรง', 'ด้านข้าง', 'ด้านหลัง'].indexOf(p.category) !== -1).length + ')' }
+          ].map(f => `
+            <button onclick="STATE.compareFilterCat='${f.id}';STATE.compareSlotIds=[];STATE.compareSlotPages=[0,0,0,0];render()"
+              class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${(STATE.compareFilterCat||'ALL')===f.id ? 'bg-white text-[#0B1F3A]' : 'bg-white/10 text-white/80 hover:bg-white/20'}">
+              ${f.label}
+            </button>
+          `).join('')}
+        </div>
 
-          <div class="space-y-2">
-            <select onchange="STATE.compareRightId=this.value;STATE.compareRightPage=0;render()" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white">
-              ${sorted.map(p => `<option value="${esc(p.photo_id)}" class="text-slate-900" ${p.photo_id===rightP.photo_id?'selected':''}>After: ${formatThaiDate(p.date)} (${esc(p.category)}${p.weight_kg ? ' ' + p.weight_kg + 'kg' : ''})</option>`).join('')}
-            </select>
-            <div class="relative rounded-2xl overflow-hidden bg-slate-800 aspect-[3/4]">
-              <img src="${esc(rightUrls[rIdx] || '')}" onclick="openLightboxByKey('cmp_right', ${rIdx})" class="w-full h-full object-cover cursor-zoom-in" />
-              <div class="absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-xl bg-black/65 backdrop-blur text-[11px]">
-                <div class="font-bold text-amber-300">AFTER • ${formatThaiDate(rightP.date)}</div>
-                ${rightP.weight_kg ? `<div class="num text-white">⚖️ ${rightP.weight_kg} kg</div>` : ''}
+        <div class="grid ${gridColsClass} gap-3">
+          ${slotPhotos.map((sp, i) => {
+            const urls = getPhotoEntryUrls(sp);
+            const pIdx = Math.min((STATE.compareSlotPages && STATE.compareSlotPages[i]) || 0, Math.max(0, urls.length - 1));
+            const diffFromBase = (i > 0 && Number(basePhoto.weight_kg) > 0 && Number(sp.weight_kg) > 0)
+              ? (Number(sp.weight_kg) - Number(basePhoto.weight_kg)).toFixed(2)
+              : null;
+            const dFromBase = i > 0 ? daysBetweenISO(basePhoto.date, sp.date) : null;
+            const slotLabel = i === 0 ? '#1 ตั้งต้น' : (i === slotPhotos.length - 1 ? `#${i+1} ล่าสุด` : `#${i+1}`);
+            return `
+              <div class="space-y-2 bg-white/5 rounded-2xl p-2.5 border border-white/10">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-extrabold ${slotBadgeColors[i]}">${slotLabel}</span>
+                  ${dFromBase !== null ? `<span class="text-white/60 num">${dFromBase >= 0 ? '+' : ''}${dFromBase} วัน</span>` : `<span class="text-white/50">Baseline</span>`}
+                </div>
+                <select onchange="STATE.compareSlotIds[${i}]=this.value;STATE.compareSlotPages[${i}]=0;render()"
+                  class="w-full px-2 py-1.5 rounded-xl bg-white/10 border border-white/20 text-[11px] text-white">
+                  ${oldestFirst.map(p => `<option value="${esc(p.photo_id)}" class="text-slate-900" ${p.photo_id===sp.photo_id?'selected':''}>${formatThaiDate(p.date)} • ${esc(p.category)}${p.weight_kg ? ' (' + p.weight_kg + 'kg)' : ''}</option>`).join('')}
+                </select>
+                <div class="relative rounded-xl overflow-hidden bg-slate-800 aspect-[3/4]">
+                  <img src="${esc(urls[pIdx] || '')}" onclick="openLightboxByKey('cmp_slot_${i}', ${pIdx})" class="w-full h-full object-cover cursor-zoom-in" />
+                  <div class="absolute bottom-1.5 left-1.5 right-1.5 px-2 py-1.5 rounded-lg bg-black/70 backdrop-blur text-[10px]">
+                    <div class="font-bold ${slotBadgeColors[i]} truncate">${formatThaiDate(sp.date)} • ${esc(sp.category)}</div>
+                    <div class="flex items-center justify-between gap-1 mt-0.5">
+                      ${sp.weight_kg ? `<span class="num text-white font-bold">⚖️ ${sp.weight_kg} kg</span>` : `<span class="text-white/50">-</span>`}
+                      ${diffFromBase !== null ? `<span class="num font-extrabold ${Number(diffFromBase)<=0?'text-emerald-400':'text-amber-300'}">${Number(diffFromBase)>0?'+':''}${diffFromBase} kg</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                ${urls.length > 1 ? `
+                  <div class="flex flex-wrap gap-1">
+                    ${urls.map((_, pi) => `<button onclick="STATE.compareSlotPages[${i}]=${pi};render()" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${pi===pIdx?'bg-[#0D7DF2] text-white':'bg-white/15 text-slate-200'}">หน้า ${pi+1}</button>`).join('')}
+                  </div>
+                ` : ''}
+                ${sp.caption ? `<p class="text-[10px] text-white/70 line-clamp-2">${esc(sp.caption)}</p>` : ''}
               </div>
-            </div>
-            ${rightUrls.length > 1 ? `<div class="flex flex-wrap gap-1">${rightUrls.map((_, i) => `<button onclick="STATE.compareRightPage=${i};render()" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${i===rIdx?'bg-amber-400 text-slate-950':'bg-white/15 text-slate-200'}">หน้า ${i+1}</button>`).join('')}</div>` : ''}
-          </div>
+            `;
+          }).join('')}
         </div>
       </div>
     `;
@@ -1615,18 +3794,18 @@ function renderPhotosTab(client, photos, isClientView) {
 
   return `
     <div class="space-y-4 animate-fade-up">
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl border border-[#0B1F3A]/8 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">📸 แกลเลอรีรูปการเปลี่ยนแปลง & ผล InBody</h3>
-          <p class="text-[11px] text-slate-500">อัปโหลดได้สูงสุด 10 รูปต่อชุด/วัน (เช่น ผล InBody หลายหน้าต่าง) เก็บแยกโฟลเดอร์บน Google Drive</p>
+          <h3 class="text-sm font-extrabold text-[#0B1F3A]">📸 แกลเลอรีรูปการเปลี่ยนแปลง & ผล InBody</h3>
+          <p class="text-[11px] text-[#6B7C93]">อัปโหลดได้สูงสุด 10 รูปต่อชุด/วัน และกดเปรียบเทียบพร้อมกันได้สูงสุด <strong>4 ช่วงเวลา</strong></p>
         </div>
         <div class="flex items-center gap-2">
           ${sorted.length >= 2 ? `
-            <button onclick="STATE.compareMode=!STATE.compareMode;render()" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${STATE.compareMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
-              🔄 เทียบ Before / After
+            <button onclick="STATE.compareMode=!STATE.compareMode;if(STATE.compareMode && !(STATE.compareSlotIds&&STATE.compareSlotIds.length)) STATE.compareCount=Math.min(4,${sorted.length});render()" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${STATE.compareMode ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-[#EBF4FF] text-[#0D7DF2] border-[#0D7DF2]/25 hover:bg-[#0D7DF2] hover:text-white'}">
+              ⚖️ เปรียบเทียบ (สูงสุด 4 ช่วง)
             </button>
           ` : ''}
-          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', ${isClientView})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', ${isClientView})" class="px-3.5 py-2 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-sm">
             + เพิ่มรูป / InBody
           </button>
         </div>
@@ -1642,31 +3821,39 @@ function renderPhotosTab(client, photos, isClientView) {
             const canDel = !isClientView || p.created_by === 'Client';
             const urls = getPhotoEntryUrls(p);
             const gKey = 'ph_' + p.photo_id;
+            const isPicked = (STATE.compareSlotIds || []).includes(p.photo_id);
+            const pickNum = isPicked ? (STATE.compareSlotIds.indexOf(p.photo_id) + 1) : 0;
             window._galleries = window._galleries || {};
             window._galleries[gKey] = { urls, caption: `${formatThaiDate(p.date)} • ${p.category}${p.weight_kg ? ' • ' + p.weight_kg + ' kg' : ''}` };
             return `
-              <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm flex flex-col">
+              <div class="bg-white rounded-2xl border ${isPicked ? 'border-[#0D7DF2] ring-2 ring-[#0D7DF2]/25' : 'border-[#0B1F3A]/8'} overflow-hidden shadow-sm flex flex-col">
                 <div class="relative aspect-[3/4] bg-slate-100">
                   <img src="${esc(urls[0] || '')}" loading="lazy" onclick="openLightboxByKey('${esc(gKey)}', 0)"
                     class="w-full h-full object-cover cursor-zoom-in hover:opacity-95 transition" />
                   <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/65 text-white backdrop-blur">${esc(p.category || 'รูปถ่าย')}</span>
-                  ${urls.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/90 text-white backdrop-blur shadow">📑 ${urls.length} รูป (แตะเลื่อนดู)</span>` : ''}
+                  ${urls.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0D7DF2]/95 text-white backdrop-blur shadow">📑 ${urls.length} รูป</span>` : ''}
                   ${canDel ? `<button onclick="handleDeletePhoto('${esc(p.photo_id)}', ${isClientView})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/55 hover:bg-rose-600 text-white text-xs flex items-center justify-center">🗑️</button>` : ''}
                 </div>
                 ${urls.length > 1 ? `
                   <div class="px-3 pt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
                     ${urls.map((u, idx) => `
                       <img src="${esc(u)}" loading="lazy" onclick="openLightboxByKey('${esc(gKey)}', ${idx})"
-                        class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0 cursor-zoom-in hover:ring-2 hover:ring-emerald-500" />
+                        class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0 cursor-zoom-in hover:ring-2 hover:ring-[#0D7DF2]" />
                     `).join('')}
                   </div>
                 ` : ''}
-                <div class="p-3 space-y-1">
+                <div class="p-3 space-y-1.5">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-900 num">${formatThaiDate(p.date)}</span>
-                    ${p.weight_kg ? `<span class="font-bold text-amber-600 num">${p.weight_kg} kg</span>` : ''}
+                    <span class="font-bold text-[#0B1F3A] num">${formatThaiDate(p.date)}</span>
+                    ${p.weight_kg ? `<span class="font-bold text-[#0D7DF2] num">${p.weight_kg} kg</span>` : ''}
                   </div>
-                  ${p.caption ? `<p class="text-[11px] text-slate-600 line-clamp-2">${esc(p.caption)}</p>` : ''}
+                  ${p.caption ? `<p class="text-[11px] text-[#6B7C93] line-clamp-2">${esc(p.caption)}</p>` : ''}
+                  ${sorted.length >= 2 ? `
+                    <button onclick="togglePhotoCompareItem('${esc(p.photo_id)}')"
+                      class="mt-1 w-full py-1.5 rounded-xl text-[11px] font-bold border transition ${isPicked ? 'bg-[#0D7DF2] text-white border-[#0D7DF2]' : 'bg-[#F7F9FC] text-[#3B4D66] border-[#0B1F3A]/10 hover:bg-[#EBF4FF] hover:text-[#0D7DF2]'}">
+                      ${isPicked ? `✓ เลือกเทียบช่อง #${pickNum}` : '⚖️ เลือกเปรียบเทียบ'}
+                    </button>
+                  ` : ''}
                 </div>
               </div>
             `;
@@ -1677,7 +3864,7 @@ function renderPhotosTab(client, photos, isClientView) {
           <div class="text-3xl">📸</div>
           <p class="text-sm font-bold text-slate-700">ยังไม่มีรูปการเปลี่ยนแปลงในหมวดนี้</p>
           <p class="text-xs text-slate-400">เริ่มอัปโหลดรูปตั้งต้น (Before) หรือผล InBody หลายหน้าต่างของวันเดียวกันได้เลยครับ</p>
-          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', ${isClientView})" class="mt-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ เพิ่มรูปแรกเลย</button>
+          <button onclick="openPhotoUploadModal('${esc(client.client_id)}', ${isClientView})" class="mt-2 px-4 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold">+ เพิ่มรูปแรกเลย</button>
         </div>
       `}
     </div>
@@ -1943,50 +4130,180 @@ function initCharts(isClientView) {
 /* ============================================================================
  * TAB 3: KPI & WEIGHT TRACKING
  * ========================================================================== */
+function toggleKpiCompareItem(kpiId) {
+  const cur = Array.isArray(STATE.kpiCompareIds) ? [...STATE.kpiCompareIds] : [];
+  const idx = cur.indexOf(kpiId);
+  if (idx >= 0) {
+    cur.splice(idx, 1);
+  } else {
+    if (cur.length >= 4) {
+      showToast('เปรียบเทียบ KPI ได้สูงสุด 4 ช่วงเวลาครับ (กดเอาอันเดิมออกก่อนได้)');
+      return;
+    }
+    cur.push(kpiId);
+  }
+  STATE.kpiCompareIds = cur;
+  if (cur.length >= 2) {
+    STATE.kpiCompareMode = true;
+    STATE.kpiCompareCount = Math.min(4, Math.max(2, cur.length));
+  }
+  render();
+}
+
 function renderKpiTab(client, kpis, isClientView) {
   const sorted = [...kpis].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const oldestFirst = [...sorted].reverse();
   const weights = sorted.filter(k => Number(k.weight_kg) > 0);
   const latest = weights[0];
   const oldest = weights[weights.length - 1];
   const delta = (latest && oldest && weights.length > 1) ? (Number(latest.weight_kg) - Number(oldest.weight_kg)).toFixed(2) : null;
 
+  // Multi-Period KPI Comparison Panel (2 to 4 periods!)
+  let kpiCompareHtml = '';
+  if (STATE.kpiCompareMode && sorted.length >= 2) {
+    const maxSlots = Math.min(4, oldestFirst.length);
+    const desiredSlots = Math.min(maxSlots, Math.max(2, Number(STATE.kpiCompareCount || Math.min(4, maxSlots))));
+    let slotIds = (STATE.kpiCompareIds || []).filter(id => sorted.some(k => k.kpi_id === id)).slice(0, desiredSlots);
+    if (slotIds.length < desiredSlots) {
+      const autoIds = pickEvenlySpacedIds(oldestFirst, 'kpi_id', desiredSlots);
+      autoIds.forEach(aid => { if (slotIds.length < desiredSlots && !slotIds.includes(aid)) slotIds.push(aid); });
+      oldestFirst.forEach(k => { if (slotIds.length < desiredSlots && !slotIds.includes(k.kpi_id)) slotIds.push(k.kpi_id); });
+      STATE.kpiCompareIds = slotIds;
+    }
+    const slotKpis = slotIds.map(id => sorted.find(k => k.kpi_id === id) || oldestFirst[0]);
+    const baseK = slotKpis[0];
+    const lastK = slotKpis[slotKpis.length - 1];
+    const validWs = slotKpis.map(k => Number(k.weight_kg || 0)).filter(v => v > 0);
+    const maxW = validWs.length ? Math.max(...validWs) : 100;
+    const minW = validWs.length ? Math.min(...validWs) : 40;
+    const totalWDiff = (Number(baseK.weight_kg) > 0 && Number(lastK.weight_kg) > 0)
+      ? (Number(lastK.weight_kg) - Number(baseK.weight_kg)).toFixed(2)
+      : null;
+    const totalFatDiff = (Number(baseK.body_fat_pct) > 0 && Number(lastK.body_fat_pct) > 0)
+      ? (Number(lastK.body_fat_pct) - Number(baseK.body_fat_pct)).toFixed(1)
+      : null;
+    const gridCols = desiredSlots === 2 ? 'grid-cols-1 sm:grid-cols-2' : (desiredSlots === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
+    const accentBars = ['bg-[#0D7DF2]', 'bg-emerald-500', 'bg-violet-500', 'bg-amber-500'];
+
+    kpiCompareHtml = `
+      <div class="bg-gradient-to-br from-[#0B1F3A] to-[#122D54] text-white rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h4 class="text-sm sm:text-base font-extrabold">📊 เปรียบเทียบข้อมูลน้ำหนัก & KPI (สูงสุด 4 ช่วงเวลา)</h4>
+            <p class="text-[11px] text-white/70 mt-0.5">
+              เปรียบเทียบ ${desiredSlots} ช่วง
+              ${totalWDiff !== null ? ` • น้ำหนักเปลี่ยน <strong class="${Number(totalWDiff)<=0?'text-emerald-400':'text-amber-300'} num">${Number(totalWDiff)>0?'+':''}${totalWDiff} kg</strong>` : ''}
+              ${totalFatDiff !== null ? ` • ไขมันเปลี่ยน <strong class="${Number(totalFatDiff)<=0?'text-emerald-400':'text-amber-300'} num">${Number(totalFatDiff)>0?'+':''}${totalFatDiff}%</strong>` : ''}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${[2, 3, 4].filter(n => n <= oldestFirst.length).map(n => `
+              <button onclick="STATE.kpiCompareCount=${n};STATE.kpiCompareIds=[];render()"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${desiredSlots === n ? 'bg-[#0D7DF2] text-white' : 'bg-white/12 text-white/75 hover:bg-white/20'}">${n} ช่อง</button>
+            `).join('')}
+            <button onclick="STATE.kpiCompareIds=[];render()" class="px-2.5 py-1 rounded-lg bg-white/12 hover:bg-white/20 text-[11px] font-semibold">✨ จัดให้อัตโนมัติ</button>
+            <button onclick="STATE.kpiCompareMode=false;render()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-rose-500/80 text-[11px] font-semibold">✕ ปิด</button>
+          </div>
+        </div>
+
+        <div class="grid ${gridCols} gap-3">
+          ${slotKpis.map((k, i) => {
+            const wNum = Number(k.weight_kg || 0);
+            const wDiffBase = (i > 0 && wNum > 0 && Number(baseK.weight_kg) > 0) ? (wNum - Number(baseK.weight_kg)).toFixed(2) : null;
+            const fatDiffBase = (i > 0 && Number(k.body_fat_pct) > 0 && Number(baseK.body_fat_pct) > 0) ? (Number(k.body_fat_pct) - Number(baseK.body_fat_pct)).toFixed(1) : null;
+            const dDiff = i > 0 ? daysBetweenISO(baseK.date, k.date) : null;
+            const barPct = wNum > 0 ? Math.max(25, Math.min(100, maxW === minW ? 75 : Math.round(35 + ((wNum - minW) / (maxW - minW)) * 65))) : 0;
+            const pList = parsePriorities(k.priority);
+            return `
+              <div class="bg-white/8 border border-white/12 rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-extrabold text-sky-300">${i === 0 ? '#1 ตั้งต้น' : (i === slotKpis.length - 1 ? `#${i+1} ล่าสุด` : `#${i+1}`)}</span>
+                  <span class="text-white/60 num">${dDiff !== null ? (dDiff >= 0 ? '+' : '') + dDiff + ' วัน' : 'Baseline'}</span>
+                </div>
+                <select onchange="STATE.kpiCompareIds[${i}]=this.value;render()"
+                  class="w-full px-2 py-1.5 rounded-xl bg-white/10 border border-white/20 text-[11px] text-white">
+                  ${oldestFirst.map(opt => `<option value="${esc(opt.kpi_id)}" class="text-slate-900" ${opt.kpi_id===k.kpi_id?'selected':''}>${formatThaiDate(opt.date)}${opt.weight_kg ? ' • ' + opt.weight_kg + ' kg' : ''}${opt.body_fat_pct ? ' • ' + opt.body_fat_pct + '%' : ''}</option>`).join('')}
+                </select>
+                <div class="bg-white/10 rounded-xl p-2.5 space-y-1.5">
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-[10px] text-white/65">น้ำหนักตัว</span>
+                    ${wDiffBase !== null ? `<span class="text-[11px] font-extrabold num ${Number(wDiffBase)<=0?'text-emerald-400':'text-amber-300'}">${Number(wDiffBase)>0?'+':''}${wDiffBase} kg</span>` : ''}
+                  </div>
+                  <div class="text-xl font-extrabold num">${wNum > 0 ? wNum + ' kg' : '-'}</div>
+                  ${wNum > 0 ? `<div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden"><div class="h-full rounded-full ${accentBars[i]}" style="width:${barPct}%"></div></div>` : ''}
+                  <div class="flex items-center justify-between text-[11px] pt-1 border-t border-white/10">
+                    <span class="text-white/65">% ไขมัน</span>
+                    <span class="font-bold num text-amber-300">
+                      ${k.body_fat_pct ? k.body_fat_pct + '%' : '-'}
+                      ${fatDiffBase !== null ? `<span class="text-[10px] ml-1 ${Number(fatDiffBase)<=0?'text-emerald-400':'text-rose-300'}">(${Number(fatDiffBase)>0?'+':''}${fatDiffBase}%)</span>` : ''}
+                    </span>
+                  </div>
+                </div>
+                <div class="space-y-1 text-[11px]">
+                  <div class="font-bold text-white/95 line-clamp-2">${esc(k.milestone || k.task || '-')}</div>
+                  <div class="flex flex-wrap gap-1">
+                    ${pList.slice(0, 2).map(pr => `<span class="px-1.5 py-0.5 rounded bg-white/12 text-[10px] text-white/85">${esc(pr)}</span>`).join('')}
+                  </div>
+                  ${k.notes ? `<p class="text-[10px] text-white/65 line-clamp-2">${esc(k.notes)}</p>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   return `
     <div class="space-y-4 animate-fade-up">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-[#0B1F3A]/8 p-4 shadow-sm">
         <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">⚖️</div>
+          <div class="w-12 h-12 rounded-2xl bg-[#EBF4FF] text-[#0D7DF2] flex items-center justify-center text-2xl">⚖️</div>
           <div>
-            <div class="text-xs text-slate-500">น้ำหนักล่าสุด</div>
+            <div class="text-xs text-[#6B7C93]">น้ำหนักล่าสุด</div>
             <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-extrabold text-slate-900 num">${latest ? latest.weight_kg + ' kg' : '-'}</span>
+              <span class="text-2xl font-extrabold text-[#0B1F3A] num">${latest ? latest.weight_kg + ' kg' : '-'}</span>
               ${delta !== null ? `<span class="text-xs font-bold num ${Number(delta) <= 0 ? 'text-emerald-600' : 'text-rose-600'}">(${Number(delta) > 0 ? '+' : ''}${delta} kg)</span>` : ''}
             </div>
           </div>
         </div>
-        <button onclick="openKpiModal('${esc(client.client_id)}', null, ${isClientView})" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ บันทึกน้ำหนัก / เป้าหมาย</button>
+        <div class="flex flex-wrap items-center gap-2">
+          ${sorted.length >= 2 ? `
+            <button onclick="STATE.kpiCompareMode=!STATE.kpiCompareMode;if(STATE.kpiCompareMode && !(STATE.kpiCompareIds&&STATE.kpiCompareIds.length)) STATE.kpiCompareCount=Math.min(4,${sorted.length});render()"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${STATE.kpiCompareMode ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-[#EBF4FF] text-[#0D7DF2] border-[#0D7DF2]/25 hover:bg-[#0D7DF2] hover:text-white'}">
+              ⚖️ เปรียบเทียบ (สูงสุด 4 ช่วง)
+            </button>
+          ` : ''}
+          <button onclick="openKpiModal('${esc(client.client_id)}', null, ${isClientView})" class="px-4 py-2 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-sm">+ บันทึกน้ำหนัก / เป้าหมาย</button>
+        </div>
       </div>
+
+      ${kpiCompareHtml}
 
       ${sorted.length > 0 ? `
         <div class="space-y-2.5">
           ${sorted.map(k => {
             const pList = parsePriorities(k.priority);
-            const statusClass = k.status==='Completed' ? 'bg-emerald-100 text-emerald-800' : (k.status==='Blocked' ? 'bg-rose-100 text-rose-800' : (k.status==='Not started' ? 'bg-slate-100 text-slate-600' : 'bg-sky-100 text-sky-800'));
+            const isPicked = (STATE.kpiCompareIds || []).includes(k.kpi_id);
+            const pickNum = isPicked ? (STATE.kpiCompareIds.indexOf(k.kpi_id) + 1) : 0;
+            const statusClass = k.status==='Completed' ? 'bg-emerald-100 text-emerald-800' : (k.status==='Blocked' ? 'bg-rose-100 text-rose-800' : (k.status==='Not started' ? 'bg-slate-100 text-slate-600' : 'bg-[#EBF4FF] text-[#0D7DF2]'));
             return `
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="bg-white rounded-2xl border ${isPicked ? 'border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'border-[#0B1F3A]/8'} p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-bold num text-slate-900 mr-1">📅 ${formatThaiDate(k.date)}</span>
+                  <span class="text-xs font-bold num text-[#0B1F3A] mr-1">📅 ${formatThaiDate(k.date)}</span>
                   ${(pList.length ? pList : ['KPI']).map(pr => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">${esc(pr)}</span>`).join('')}
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${statusClass}">${esc(k.status || 'In progress')}</span>
                 </div>
-                <div class="text-sm font-bold text-slate-800 mt-1">${esc(k.milestone || k.task)}</div>
-                ${k.task && k.milestone && k.task !== k.milestone ? `<div class="text-xs text-slate-500 mt-0.5">📌 ${esc(k.task)}</div>` : ''}
-                ${k.notes ? `<p class="text-xs text-slate-500 mt-1">${esc(k.notes)}</p>` : ''}
+                <div class="text-sm font-bold text-[#0B1F3A] mt-1">${esc(k.milestone || k.task)}</div>
+                ${k.task && k.milestone && k.task !== k.milestone ? `<div class="text-xs text-[#6B7C93] mt-0.5">📌 ${esc(k.task)}</div>` : ''}
+                ${k.notes ? `<p class="text-xs text-[#6B7C93] mt-1">${esc(k.notes)}</p>` : ''}
               </div>
-              <div class="flex items-center gap-2.5 shrink-0">
-                ${k.weight_kg ? `<div class="text-right"><div class="text-[10px] text-slate-400">น้ำหนัก</div><div class="text-lg font-extrabold num text-slate-900">${k.weight_kg} kg</div></div>` : ''}
-                ${k.body_fat_pct ? `<div class="text-right"><div class="text-[10px] text-slate-400">ไขมัน</div><div class="text-sm font-bold num text-amber-600">${k.body_fat_pct}%</div></div>` : ''}
-                <button onclick="openKpiModal('${esc(client.client_id)}', '${esc(k.kpi_id)}', ${isClientView})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">✏️ แก้ไข</button>
+              <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                ${k.weight_kg ? `<div class="text-right mr-1"><div class="text-[10px] text-[#6B7C93]">น้ำหนัก</div><div class="text-lg font-extrabold num text-[#0B1F3A]">${k.weight_kg} kg</div></div>` : ''}
+                ${k.body_fat_pct ? `<div class="text-right mr-1"><div class="text-[10px] text-[#6B7C93]">ไขมัน</div><div class="text-sm font-bold num text-amber-600">${k.body_fat_pct}%</div></div>` : ''}
+                ${sorted.length >= 2 ? `<button onclick="toggleKpiCompareItem('${esc(k.kpi_id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${isPicked ? 'bg-[#0D7DF2] text-white' : 'bg-[#F7F9FC] text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF] hover:text-[#0D7DF2]'}">${isPicked ? `✓ เทียบ #${pickNum}` : '⚖️ เทียบ'}</button>` : ''}
+                <button onclick="openKpiModal('${esc(client.client_id)}', '${esc(k.kpi_id)}', ${isClientView})" class="px-2.5 py-1.5 rounded-lg bg-[#F1F5FA] hover:bg-slate-200 text-[#0B1F3A] text-xs font-semibold">✏️ แก้ไข</button>
                 ${!isClientView ? `<button onclick="handleDeleteKpi('${esc(k.kpi_id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-rose-100 text-xs">🗑️</button>` : ''}
               </div>
             </div>
