@@ -100,6 +100,58 @@ const RANGE_PACE_ORDER = [
   { key: 'g_<8.00', label: '< 8.00' }
 ];
 
+const MAX_PHOTOS = 10;
+const KPI_PRIORITIES = ['P0-ลดน้ำหนัก', 'P1-ลดไขมัน', 'P2-สร้างกล้ามเนื้อ', 'P3-ฟื้นฟู/วิ่ง'];
+
+function parsePriorities(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.filter(Boolean);
+  return String(val).split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function getPhotoEntryUrls(p) {
+  if (!p) return [];
+  const arr = parsePhotoUrls(p.photo_urls);
+  if (arr.length) return arr;
+  return p.photo_url ? [p.photo_url] : [];
+}
+
+function compressSquareAvatar(file, size = 400, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('อ่านไฟล์รูปโปรไฟล์ไม่สำเร็จ'));
+    reader.onload = ev => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('ไฟล์รูปภาพไม่รองรับ'));
+      img.onload = () => {
+        const minSide = Math.min(img.width, img.height);
+        const sx = Math.floor((img.width - minSide) / 2);
+        const sy = Math.floor((img.height - minSide) / 2);
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderClientAvatar(client, sizeClass = 'w-11 h-11 text-base', ringClass = 'ring-2 ring-emerald-500/20', clickable = false) {
+  const name = String(client?.nickname || client?.name || '?').trim();
+  const initial = name.replace(/^(P’|P'|คุณ|พี่)/i, '').trim().charAt(0) || name.charAt(0) || '?';
+  if (client && client.avatar_url) {
+    const clickAttr = clickable ? `onclick="openLightbox('${esc(client.avatar_url)}', '${esc(client.name || '')}')"` : '';
+    return `<img src="${esc(client.avatar_url)}" ${clickAttr} alt="${esc(client.name || '')}" class="${sizeClass} rounded-2xl object-cover shrink-0 bg-slate-200 ${ringClass} ${clickable ? 'cursor-zoom-in' : ''}" />`;
+  }
+  return `<div class="${sizeClass} rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm ${ringClass}">${esc(initial)}</div>`;
+}
+
 const PHOTO_CATEGORIES = [
   { id: 'หน้าตรง', label: 'หน้าตรง', icon: '🧍' },
   { id: 'ด้านข้าง', label: 'ด้านข้าง', icon: '🚶' },
@@ -413,7 +465,7 @@ const API = {
     const allowedType = (coEdit && payload.type === 'Personal Trainer') ? 'Personal Trainer' : (payload.type === 'Hr Sleep' ? 'Hr Sleep' : 'Home Work');
     const act = allowedType === 'Hr Sleep' ? 'Hr Sleep' : (payload.activity || 'Running Outdoor');
     const tot = payload.total_time || fmtSec(parseTimeSec(payload.warmup_time) + parseTimeSec(payload.workout_time));
-    const mergedPhotos = [...parsePhotoUrls(payload.photo_urls), ...(payload.new_photos || [])].slice(0, 3);
+    const mergedPhotos = [...parsePhotoUrls(payload.photo_urls), ...(payload.new_photos || [])].slice(0, MAX_PHOTOS);
     const ptHours = (coEdit && allowedType === 'Personal Trainer') ? (Number(payload.pt_hours) || 0) : 0;
     const pkgId = (coEdit && allowedType === 'Personal Trainer') ? (payload.package_id || '') : '';
     let pkgLabel = (coEdit && allowedType === 'Personal Trainer') ? String(payload.pt_package_label || '').trim() : '';
@@ -462,10 +514,18 @@ const API = {
     const db = getLocalDB();
     const client = db.clients.find(c => c.share_token === token);
     if (!client) throw new Error('ไม่มีสิทธิ์เข้าถึง');
+    if (payload.kpi_id) {
+      const idx = db.kpis.findIndex(k => k.kpi_id === payload.kpi_id && k.client_id === client.client_id);
+      if (idx >= 0) { db.kpis[idx] = { ...db.kpis[idx], ...payload }; saveLocalDB(db); return db.kpis[idx]; }
+    }
     const rec = { ...payload, kpi_id: 'KPI-' + Date.now(), client_id: client.client_id, created_by: 'Client' };
     db.kpis.push(rec);
     saveLocalDB(db);
     return rec;
+  },
+  async clientUploadImage(token, imageData, prefix) {
+    if (USE_REMOTE) return callGas('apiClientUploadImage', token, imageData, prefix || 'photo');
+    return { photo_url: imageData, file_id: '' };
   },
   async clientAddPhoto(token, payload) {
     if (USE_REMOTE) return callGas('apiClientAddPhoto', token, payload);
@@ -473,11 +533,13 @@ const API = {
     const client = db.clients.find(c => c.share_token === token);
     if (!client) throw new Error('ไม่มีสิทธิ์เข้าถึง');
     if (!db.photos) db.photos = [];
+    const urls = (payload.uploaded_photos || []).map(u => u.photo_url).filter(Boolean);
+    if (!urls.length && payload.image_data) urls.push(payload.image_data);
     const rec = {
       photo_id: 'PH-' + Date.now(), client_id: client.client_id,
       date: payload.date || todayISO(), category: payload.category || 'หน้าตรง',
       weight_kg: payload.weight_kg || '', caption: payload.caption || '',
-      photo_url: payload.image_data, file_id: '', created_by: 'Client', created_at: todayISO()
+      photo_url: urls[0] || '', photo_urls: JSON.stringify(urls), file_id: '', file_ids: '[]', created_by: 'Client', created_at: todayISO()
     };
     db.photos.push(rec);
     saveLocalDB(db);
@@ -593,7 +655,7 @@ const API = {
       }
     }
     const tot = payload.total_time || fmtSec(parseTimeSec(payload.warmup_time) + parseTimeSec(payload.workout_time));
-    const mergedPhotos = [...parsePhotoUrls(payload.photo_urls), ...(payload.new_photos || [])].slice(0, 3);
+    const mergedPhotos = [...parsePhotoUrls(payload.photo_urls), ...(payload.new_photos || [])].slice(0, MAX_PHOTOS);
     const rec = {
       ...payload,
       log_id: payload.log_id || ('LOG-' + Date.now()),
@@ -638,15 +700,21 @@ const API = {
     saveLocalDB(db);
     return { deleted: kpiId };
   },
+  async coachUploadImage(pin, clientId, imageData, prefix) {
+    if (USE_REMOTE) return callGas('apiCoachUploadImage', pin, clientId, imageData, prefix || 'photo');
+    return { photo_url: imageData, file_id: '' };
+  },
   async coachAddPhoto(pin, payload) {
     if (USE_REMOTE) return callGas('apiCoachAddPhoto', pin, payload);
     const db = getLocalDB();
     if (!db.photos) db.photos = [];
+    const urls = (payload.uploaded_photos || []).map(u => u.photo_url).filter(Boolean);
+    if (!urls.length && payload.image_data) urls.push(payload.image_data);
     const rec = {
       photo_id: 'PH-' + Date.now(), client_id: payload.client_id,
       date: payload.date || todayISO(), category: payload.category || 'หน้าตรง',
       weight_kg: payload.weight_kg || '', caption: payload.caption || '',
-      photo_url: payload.image_data, file_id: '', created_by: 'Coach', created_at: todayISO()
+      photo_url: urls[0] || '', photo_urls: JSON.stringify(urls), file_id: '', file_ids: '[]', created_by: 'Coach', created_at: todayISO()
     };
     db.photos.push(rec);
     saveLocalDB(db);
@@ -712,6 +780,8 @@ const STATE = {
   compareMode: false,
   compareLeftId: '',
   compareRightId: '',
+  compareLeftPage: 0,
+  compareRightPage: 0,
   chartRange: 'ALL', // '1M' | '3M' | '6M' | '1Y' | 'ALL' | 'CUSTOM'
   chartStart: '',
   chartEnd: '',
@@ -1001,12 +1071,15 @@ function renderCoachDashboard() {
       <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between animate-fade-up">
         <div>
           <div class="flex items-start justify-between gap-2">
-            <div onclick="openClientWorkspace('${esc(c.client_id)}')" class="cursor-pointer group">
-              <div class="flex items-center gap-2">
-                <h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-600 transition">${esc(c.name)}</h3>
-                ${c.nickname ? `<span class="text-xs text-slate-400">(${esc(c.nickname)})</span>` : ''}
+            <div onclick="openClientWorkspace('${esc(c.client_id)}')" class="cursor-pointer group flex items-center gap-3 min-w-0">
+              ${renderClientAvatar(c, 'w-12 h-12 text-lg', 'ring-2 ring-emerald-500/20')}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-600 transition truncate">${esc(c.name)}</h3>
+                  ${c.nickname ? `<span class="text-xs text-slate-400">(${esc(c.nickname)})</span>` : ''}
+                </div>
+                ${c.goal ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-1">🎯 ${esc(c.goal)}</p>` : ''}
               </div>
-              ${c.goal ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-1">🎯 ${esc(c.goal)}</p>` : ''}
             </div>
             <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full ${c.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${esc(c.status || 'Active')}</span>
           </div>
@@ -1158,7 +1231,7 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
     <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80 safe-top">
       <div class="max-w-4xl mx-auto px-4 h-15 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center text-lg shadow-sm shrink-0">🏃</div>
+          ${renderClientAvatar(client, 'w-9 h-9 text-sm', 'ring-2 ring-emerald-500/20')}
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-slate-900 truncate font-display">${esc(STATE.brand.coach_name || 'CoachHub')}</div>
             <div class="text-[11px] text-slate-500 truncate">สมุดบันทึกส่วนตัวของ ${esc(client.name)}</div>
@@ -1193,14 +1266,17 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
   const heroHtml = `
     <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
       <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-xl sm:text-2xl font-extrabold font-display">${isClientView ? 'สวัสดีคุณ ' : ''}${esc(client.name)}</h2>
-            ${client.nickname ? `<span class="text-xs px-2 py-0.5 rounded-full bg-white/15 text-slate-200">${esc(client.nickname)}</span>` : ''}
-          </div>
-          ${client.goal ? `<p class="text-xs sm:text-sm text-emerald-300 mt-1">🎯 เป้าหมาย: ${esc(client.goal)}</p>` : ''}
-          <div class="flex flex-wrap gap-1.5 mt-2.5">
-            ${groups.map(g => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-slate-200 border border-white/15">${esc(g)}</span>`).join('')}
+        <div class="flex items-start gap-3.5 min-w-0">
+          ${renderClientAvatar(client, 'w-16 h-16 text-2xl', 'ring-2 ring-white/25 shadow-lg', true)}
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-xl sm:text-2xl font-extrabold font-display">${isClientView ? 'สวัสดีคุณ ' : ''}${esc(client.name)}</h2>
+              ${client.nickname ? `<span class="text-xs px-2 py-0.5 rounded-full bg-white/15 text-slate-200">${esc(client.nickname)}</span>` : ''}
+            </div>
+            ${client.goal ? `<p class="text-xs sm:text-sm text-emerald-300 mt-1">🎯 เป้าหมาย: ${esc(client.goal)}</p>` : ''}
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              ${groups.map(g => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-slate-200 border border-white/15">${esc(g)}</span>`).join('')}
+            </div>
           </div>
         </div>
 
@@ -1393,10 +1469,13 @@ function renderLogsTab(client, logs, isClientView) {
         ${(() => {
           const imgs = parsePhotoUrls(l.photo_urls);
           if (!imgs.length) return '';
+          const galleryId = 'log_' + l.log_id;
+          window._galleries = window._galleries || {};
+          window._galleries[galleryId] = { urls: imgs, caption: formatThaiDate(l.date) + ' • ' + actSummaryText };
           return `<div class="mt-3 flex flex-wrap gap-2">
-            ${imgs.map(url => `
-              <img src="${esc(url)}" loading="lazy" onclick="openLightbox('${esc(url)}', '${esc(formatThaiDate(l.date) + ' • ' + actSummaryText)}')"
-                class="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-xl border border-slate-200 cursor-zoom-in hover:opacity-90 transition shadow-sm bg-slate-100" />
+            ${imgs.map((url, idx) => `
+              <img src="${esc(url)}" loading="lazy" onclick="openLightboxByKey('${esc(galleryId)}', ${idx})"
+                class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-xl border border-slate-200 cursor-zoom-in hover:opacity-90 transition shadow-sm bg-slate-100" />
             `).join('')}
           </div>`;
         })()}
@@ -1467,7 +1546,7 @@ function renderPhotosTab(client, photos, isClientView) {
     </button>`;
   }).join('');
 
-  // Before / After Comparison Panel
+  // Before / After Comparison Panel (supports multi-page InBody / Progress sets!)
   let compareHtml = '';
   if (STATE.compareMode && sorted.length >= 2) {
     const oldestFirst = [...sorted].reverse();
@@ -1475,10 +1554,18 @@ function renderPhotosTab(client, photos, isClientView) {
     const rightId = STATE.compareRightId || sorted[0].photo_id;
     const leftP = sorted.find(p => p.photo_id === leftId) || oldestFirst[0];
     const rightP = sorted.find(p => p.photo_id === rightId) || sorted[0];
+    const leftUrls = getPhotoEntryUrls(leftP);
+    const rightUrls = getPhotoEntryUrls(rightP);
+    const lIdx = Math.min(STATE.compareLeftPage || 0, Math.max(0, leftUrls.length - 1));
+    const rIdx = Math.min(STATE.compareRightPage || 0, Math.max(0, rightUrls.length - 1));
     const daysDiff = daysBetweenISO(leftP.date, rightP.date);
     const wDiff = (Number(leftP.weight_kg) > 0 && Number(rightP.weight_kg) > 0)
       ? (Number(rightP.weight_kg) - Number(leftP.weight_kg)).toFixed(2)
       : null;
+
+    window._galleries = window._galleries || {};
+    window._galleries['cmp_left'] = { urls: leftUrls, caption: `Before • ${formatThaiDate(leftP.date)} • ${leftP.category}` };
+    window._galleries['cmp_right'] = { urls: rightUrls, caption: `After • ${formatThaiDate(rightP.date)} • ${rightP.category}` };
 
     compareHtml = `
       <div class="bg-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
@@ -1495,29 +1582,31 @@ function renderPhotosTab(client, photos, isClientView) {
 
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-2">
-            <select onchange="STATE.compareLeftId=this.value;render()" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white">
+            <select onchange="STATE.compareLeftId=this.value;STATE.compareLeftPage=0;render()" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white">
               ${oldestFirst.map(p => `<option value="${esc(p.photo_id)}" class="text-slate-900" ${p.photo_id===leftP.photo_id?'selected':''}>Before: ${formatThaiDate(p.date)} (${esc(p.category)}${p.weight_kg ? ' ' + p.weight_kg + 'kg' : ''})</option>`).join('')}
             </select>
             <div class="relative rounded-2xl overflow-hidden bg-slate-800 aspect-[3/4]">
-              <img src="${esc(leftP.photo_url)}" onclick="openLightbox('${esc(leftP.photo_url)}', 'Before • ${esc(formatThaiDate(leftP.date))}')" class="w-full h-full object-cover cursor-zoom-in" />
+              <img src="${esc(leftUrls[lIdx] || '')}" onclick="openLightboxByKey('cmp_left', ${lIdx})" class="w-full h-full object-cover cursor-zoom-in" />
               <div class="absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-xl bg-black/65 backdrop-blur text-[11px]">
                 <div class="font-bold text-emerald-300">BEFORE • ${formatThaiDate(leftP.date)}</div>
                 ${leftP.weight_kg ? `<div class="num text-white">⚖️ ${leftP.weight_kg} kg</div>` : ''}
               </div>
             </div>
+            ${leftUrls.length > 1 ? `<div class="flex flex-wrap gap-1">${leftUrls.map((_, i) => `<button onclick="STATE.compareLeftPage=${i};render()" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${i===lIdx?'bg-emerald-500 text-slate-950':'bg-white/15 text-slate-200'}">หน้า ${i+1}</button>`).join('')}</div>` : ''}
           </div>
 
           <div class="space-y-2">
-            <select onchange="STATE.compareRightId=this.value;render()" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white">
+            <select onchange="STATE.compareRightId=this.value;STATE.compareRightPage=0;render()" class="w-full px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white">
               ${sorted.map(p => `<option value="${esc(p.photo_id)}" class="text-slate-900" ${p.photo_id===rightP.photo_id?'selected':''}>After: ${formatThaiDate(p.date)} (${esc(p.category)}${p.weight_kg ? ' ' + p.weight_kg + 'kg' : ''})</option>`).join('')}
             </select>
             <div class="relative rounded-2xl overflow-hidden bg-slate-800 aspect-[3/4]">
-              <img src="${esc(rightP.photo_url)}" onclick="openLightbox('${esc(rightP.photo_url)}', 'After • ${esc(formatThaiDate(rightP.date))}')" class="w-full h-full object-cover cursor-zoom-in" />
+              <img src="${esc(rightUrls[rIdx] || '')}" onclick="openLightboxByKey('cmp_right', ${rIdx})" class="w-full h-full object-cover cursor-zoom-in" />
               <div class="absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-xl bg-black/65 backdrop-blur text-[11px]">
                 <div class="font-bold text-amber-300">AFTER • ${formatThaiDate(rightP.date)}</div>
                 ${rightP.weight_kg ? `<div class="num text-white">⚖️ ${rightP.weight_kg} kg</div>` : ''}
               </div>
             </div>
+            ${rightUrls.length > 1 ? `<div class="flex flex-wrap gap-1">${rightUrls.map((_, i) => `<button onclick="STATE.compareRightPage=${i};render()" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${i===rIdx?'bg-amber-400 text-slate-950':'bg-white/15 text-slate-200'}">หน้า ${i+1}</button>`).join('')}</div>` : ''}
           </div>
         </div>
       </div>
@@ -1528,8 +1617,8 @@ function renderPhotosTab(client, photos, isClientView) {
     <div class="space-y-4 animate-fade-up">
       <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">📸 แกลเลอรีรูปการเปลี่ยนแปลง & ผลตรวจ</h3>
-          <p class="text-[11px] text-slate-500">เก็บรูปหุ่น Before/After, ผล InBody หรือภาพความประทับใจ (เก็บแยกโฟลเดอร์บน Google Drive)</p>
+          <h3 class="text-sm font-extrabold text-slate-900">📸 แกลเลอรีรูปการเปลี่ยนแปลง & ผล InBody</h3>
+          <p class="text-[11px] text-slate-500">อัปโหลดได้สูงสุด 10 รูปต่อชุด/วัน (เช่น ผล InBody หลายหน้าต่าง) เก็บแยกโฟลเดอร์บน Google Drive</p>
         </div>
         <div class="flex items-center gap-2">
           ${sorted.length >= 2 ? `
@@ -1538,7 +1627,7 @@ function renderPhotosTab(client, photos, isClientView) {
             </button>
           ` : ''}
           <button onclick="openPhotoUploadModal('${esc(client.client_id)}', ${isClientView})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
-            + เพิ่มรูปใหม่
+            + เพิ่มรูป / InBody
           </button>
         </div>
       </div>
@@ -1548,17 +1637,30 @@ function renderPhotosTab(client, photos, isClientView) {
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${catPills}</div>
 
       ${filtered.length > 0 ? `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
           ${filtered.map(p => {
             const canDel = !isClientView || p.created_by === 'Client';
+            const urls = getPhotoEntryUrls(p);
+            const gKey = 'ph_' + p.photo_id;
+            window._galleries = window._galleries || {};
+            window._galleries[gKey] = { urls, caption: `${formatThaiDate(p.date)} • ${p.category}${p.weight_kg ? ' • ' + p.weight_kg + ' kg' : ''}` };
             return `
               <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm flex flex-col">
                 <div class="relative aspect-[3/4] bg-slate-100">
-                  <img src="${esc(p.photo_url)}" loading="lazy" onclick="openLightbox('${esc(p.photo_url)}', '${esc(formatThaiDate(p.date) + ' • ' + p.category + (p.weight_kg ? ' • ' + p.weight_kg + ' kg' : ''))}')"
+                  <img src="${esc(urls[0] || '')}" loading="lazy" onclick="openLightboxByKey('${esc(gKey)}', 0)"
                     class="w-full h-full object-cover cursor-zoom-in hover:opacity-95 transition" />
-                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-white backdrop-blur">${esc(p.category || 'รูปถ่าย')}</span>
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/65 text-white backdrop-blur">${esc(p.category || 'รูปถ่าย')}</span>
+                  ${urls.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/90 text-white backdrop-blur shadow">📑 ${urls.length} รูป (แตะเลื่อนดู)</span>` : ''}
                   ${canDel ? `<button onclick="handleDeletePhoto('${esc(p.photo_id)}', ${isClientView})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/55 hover:bg-rose-600 text-white text-xs flex items-center justify-center">🗑️</button>` : ''}
                 </div>
+                ${urls.length > 1 ? `
+                  <div class="px-3 pt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
+                    ${urls.map((u, idx) => `
+                      <img src="${esc(u)}" loading="lazy" onclick="openLightboxByKey('${esc(gKey)}', ${idx})"
+                        class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0 cursor-zoom-in hover:ring-2 hover:ring-emerald-500" />
+                    `).join('')}
+                  </div>
+                ` : ''}
                 <div class="p-3 space-y-1">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-bold text-slate-900 num">${formatThaiDate(p.date)}</span>
@@ -1574,7 +1676,7 @@ function renderPhotosTab(client, photos, isClientView) {
         <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
           <div class="text-3xl">📸</div>
           <p class="text-sm font-bold text-slate-700">ยังไม่มีรูปการเปลี่ยนแปลงในหมวดนี้</p>
-          <p class="text-xs text-slate-400">เริ่มอัปโหลดรูปตั้งต้น (Before) หรือผล InBody เพื่อให้เห็นพัฒนาการชัดๆ กันครับ</p>
+          <p class="text-xs text-slate-400">เริ่มอัปโหลดรูปตั้งต้น (Before) หรือผล InBody หลายหน้าต่างของวันเดียวกันได้เลยครับ</p>
           <button onclick="openPhotoUploadModal('${esc(client.client_id)}', ${isClientView})" class="mt-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ เพิ่มรูปแรกเลย</button>
         </div>
       `}
@@ -1701,9 +1803,12 @@ function renderChartsTab(logs, kpis) {
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">🏃 พัฒนาการระยะทาง (Km) & Pace Avg</h3>
-          <div class="h-64"><canvas id="chart-pace-dist"></canvas></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-800">🏃 พัฒนาการ 3 แกน: ระยะทาง (Km) • Pace Avg • อัตราการเต้นหัวใจ (HR Avg)</h3>
+            <span class="text-[11px] text-slate-400">แตะชื่อเส้นด้านบนเพื่อเปิด/ซ่อนแต่ละแกนได้</span>
+          </div>
+          <div class="h-72 sm:h-80"><canvas id="chart-pace-dist"></canvas></div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <h3 class="text-sm font-bold text-slate-800 mb-3">📊 สัดส่วนช่วงความเร็ว (Range Pace)</h3>
@@ -1713,7 +1818,7 @@ function renderChartsTab(logs, kpis) {
           <h3 class="text-sm font-bold text-slate-800 mb-3">⚡ สัดส่วนกิจกรรม (วิ่ง / เวท / นวด)</h3>
           <div class="h-64"><canvas id="chart-activity"></canvas></div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm lg:col-span-2">
           <h3 class="text-sm font-bold text-slate-800 mb-3">⚖️ แนวโน้มน้ำหนัก (Kg) & Resting HR</h3>
           <div class="h-64"><canvas id="chart-weight-rhr"></canvas></div>
         </div>
@@ -1727,27 +1832,29 @@ function initCharts(isClientView) {
   const { fLogs, fKpis } = getChartFilteredData(logs, kpis);
   const sorted = [...fLogs].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
-  // 1. Distance & Pace Trend
-  const runLogs = sorted.filter(l => Number(l.distance_km) > 0 && Number(l.pace_avg) > 0);
+  // 1. 3-Axis Combo Chart: Distance (Km) + Pace Avg (min/km) + HR Avg (Bpm)
+  const runLogs = sorted.filter(l => Number(l.distance_km) > 0 || Number(l.pace_avg) > 0 || Number(l.hr_avg) > 0);
   const useMonthly = STATE.chartGroupBy === 'MONTH' || (STATE.chartGroupBy === 'AUTO' && runLogs.length > 45);
-  let labels1 = [], distData = [], paceData = [];
+  let labels1 = [], distData = [], paceData = [], hrData = [];
   if (useMonthly) {
     const byM = {};
     runLogs.forEach(l => {
       const m = String(l.date).slice(0, 7);
-      if (!byM[m]) byM[m] = { d: 0, pSum: 0, cnt: 0 };
-      byM[m].d += Number(l.distance_km);
-      byM[m].pSum += Number(l.pace_avg);
-      byM[m].cnt += 1;
+      if (!byM[m]) byM[m] = { d: 0, pSum: 0, pCnt: 0, hrSum: 0, hrCnt: 0 };
+      if (Number(l.distance_km) > 0) byM[m].d += Number(l.distance_km);
+      if (Number(l.pace_avg) > 0) { byM[m].pSum += Number(l.pace_avg); byM[m].pCnt += 1; }
+      if (Number(l.hr_avg) > 0) { byM[m].hrSum += Number(l.hr_avg); byM[m].hrCnt += 1; }
     });
     const keys = Object.keys(byM).sort();
     labels1 = keys.map(formatMonthYearLabel);
     distData = keys.map(k => Math.round(byM[k].d * 10) / 10);
-    paceData = keys.map(k => Math.round((byM[k].pSum / byM[k].cnt) * 100) / 100);
+    paceData = keys.map(k => byM[k].pCnt ? Math.round((byM[k].pSum / byM[k].pCnt) * 100) / 100 : null);
+    hrData = keys.map(k => byM[k].hrCnt ? Math.round(byM[k].hrSum / byM[k].hrCnt) : null);
   } else {
     labels1 = runLogs.map(l => String(l.date).slice(5));
-    distData = runLogs.map(l => Number(l.distance_km));
-    paceData = runLogs.map(l => Number(l.pace_avg));
+    distData = runLogs.map(l => Number(l.distance_km) > 0 ? Number(l.distance_km) : null);
+    paceData = runLogs.map(l => Number(l.pace_avg) > 0 ? Number(l.pace_avg) : null);
+    hrData = runLogs.map(l => Number(l.hr_avg) > 0 ? Number(l.hr_avg) : null);
   }
 
   const c1 = document.getElementById('chart-pace-dist');
@@ -1756,15 +1863,19 @@ function initCharts(isClientView) {
       data: {
         labels: labels1,
         datasets: [
-          { type: 'bar', label: useMonthly ? 'ระยะรวม/เดือน (km)' : 'ระยะทาง (km)', data: distData, backgroundColor: 'rgba(16, 185, 129, 0.35)', borderColor: '#10b981', borderWidth: 1.5, borderRadius: 6, yAxisID: 'y' },
-          { type: 'line', label: 'Pace Avg (min/km)', data: paceData, borderColor: '#0f172a', backgroundColor: '#0f172a', tension: 0.3, pointRadius: 2.5, yAxisID: 'y1' }
+          { type: 'bar', label: useMonthly ? 'ระยะรวม/เดือน (km)' : 'ระยะทาง (km)', data: distData, backgroundColor: 'rgba(16, 185, 129, 0.32)', borderColor: '#10b981', borderWidth: 1.5, borderRadius: 6, yAxisID: 'y', order: 3 },
+          { type: 'line', label: 'Pace Avg (min/km)', data: paceData, borderColor: '#0f172a', backgroundColor: '#0f172a', borderWidth: 2, tension: 0.3, pointRadius: 2.5, spanGaps: true, yAxisID: 'y1', order: 1 },
+          { type: 'line', label: 'HR Avg (Bpm)', data: hrData, borderColor: '#f43f5e', backgroundColor: '#f43f5e', borderWidth: 2, borderDash: [5, 3], tension: 0.3, pointRadius: 2.5, spanGaps: true, yAxisID: 'y2', order: 2 }
         ]
       },
       options: {
-        responsive: true, maintainAspectRatio: false,
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
         scales: {
-          y: { position: 'left', title: { display: true, text: 'Km' }, grid: { color: '#f1f5f9' } },
-          y1: { position: 'right', reverse: true, title: { display: true, text: 'Pace (ต่ำ=เร็ว)' }, grid: { drawOnChartArea: false } }
+          y: { position: 'left', title: { display: true, text: 'ระยะทาง (Km)', color: '#059669' }, ticks: { color: '#059669' }, grid: { color: '#f1f5f9' } },
+          y1: { position: 'right', reverse: true, title: { display: true, text: 'Pace (ต่ำ=เร็ว)', color: '#0f172a' }, ticks: { color: '#0f172a' }, grid: { drawOnChartArea: false } },
+          y2: { position: 'right', title: { display: true, text: 'HR (Bpm)', color: '#e11d48' }, ticks: { color: '#e11d48' }, grid: { drawOnChartArea: false } }
         }
       }
     }));
@@ -1857,27 +1968,30 @@ function renderKpiTab(client, kpis, isClientView) {
 
       ${sorted.length > 0 ? `
         <div class="space-y-2.5">
-          ${sorted.map(k => `
+          ${sorted.map(k => {
+            const pList = parsePriorities(k.priority);
+            const statusClass = k.status==='Completed' ? 'bg-emerald-100 text-emerald-800' : (k.status==='Blocked' ? 'bg-rose-100 text-rose-800' : (k.status==='Not started' ? 'bg-slate-100 text-slate-600' : 'bg-sky-100 text-sky-800'));
+            return `
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold num text-slate-900">📅 ${formatThaiDate(k.date)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">${esc(k.priority || 'KPI')}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${k.status==='Completed'?'bg-emerald-100 text-emerald-800':'bg-sky-100 text-sky-800'}">${esc(k.status || 'In progress')}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold num text-slate-900 mr-1">📅 ${formatThaiDate(k.date)}</span>
+                  ${(pList.length ? pList : ['KPI']).map(pr => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">${esc(pr)}</span>`).join('')}
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${statusClass}">${esc(k.status || 'In progress')}</span>
                 </div>
                 <div class="text-sm font-bold text-slate-800 mt-1">${esc(k.milestone || k.task)}</div>
+                ${k.task && k.milestone && k.task !== k.milestone ? `<div class="text-xs text-slate-500 mt-0.5">📌 ${esc(k.task)}</div>` : ''}
                 ${k.notes ? `<p class="text-xs text-slate-500 mt-1">${esc(k.notes)}</p>` : ''}
               </div>
-              <div class="flex items-center gap-3 shrink-0">
+              <div class="flex items-center gap-2.5 shrink-0">
                 ${k.weight_kg ? `<div class="text-right"><div class="text-[10px] text-slate-400">น้ำหนัก</div><div class="text-lg font-extrabold num text-slate-900">${k.weight_kg} kg</div></div>` : ''}
                 ${k.body_fat_pct ? `<div class="text-right"><div class="text-[10px] text-slate-400">ไขมัน</div><div class="text-sm font-bold num text-amber-600">${k.body_fat_pct}%</div></div>` : ''}
-                ${!isClientView ? `
-                  <button onclick="openKpiModal('${esc(client.client_id)}', '${esc(k.kpi_id)}', false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs">✏️</button>
-                  <button onclick="handleDeleteKpi('${esc(k.kpi_id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-rose-100 text-xs">🗑️</button>
-                ` : ''}
+                <button onclick="openKpiModal('${esc(client.client_id)}', '${esc(k.kpi_id)}', ${isClientView})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">✏️ แก้ไข</button>
+                ${!isClientView ? `<button onclick="handleDeleteKpi('${esc(k.kpi_id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-rose-100 text-xs">🗑️</button>` : ''}
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       ` : `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400 text-sm">ยังไม่มีบันทึก KPI / น้ำหนัก</div>`}
     </div>
@@ -2127,15 +2241,15 @@ function openLogModal(clientId, logId, isClientView) {
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">${esc(init.detail)}</textarea>
           </div>
 
-          <!-- Attach Photos (Running Screenshots / Garmin / Strava / Workout) -->
+          <!-- Attach Photos (Running Screenshots / Garmin / Strava / Workout — up to 10!) -->
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-slate-700">📷 แนบรูปภาพประกอบ (เช่น แคปหน้าจอวิ่ง Garmin / Strava)</label>
-              <span class="text-[11px] text-slate-400">สูงสุด 3 รูป</span>
+              <span class="text-[11px] font-semibold text-emerald-700">สูงสุด 10 รูป</span>
             </div>
             <div id="log-photo-previews" class="flex flex-wrap gap-2"></div>
             <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer transition">
-              <span>➕ เลือกรูปภาพจากเครื่อง / มือถือ</span>
+              <span>➕ เลือกรูปภาพจากเครื่อง / มือถือ (เลือกได้หลายรูป)</span>
               <input type="file" accept="image/*" multiple onchange="handleLogPhotoSelect(event)" class="hidden" />
             </label>
           </div>
@@ -2184,12 +2298,12 @@ async function handleLogPhotoSelect(e) {
   const files = [...(e.target.files || [])];
   if (!files.length) return;
   const totalNow = (window._logForm.keptPhotos?.length || 0) + (window._logForm.newPhotos?.length || 0);
-  const remain = 3 - totalNow;
-  if (remain <= 0) { showToast('แนบได้สูงสุด 3 รูปต่อรายการครับ'); e.target.value = ''; return; }
+  const remain = MAX_PHOTOS - totalNow;
+  if (remain <= 0) { showToast(`แนบได้สูงสุด ${MAX_PHOTOS} รูปต่อรายการครับ`); e.target.value = ''; return; }
   setLoading(true, 'กำลังย่อขนาดรูปภาพให้โหลดไว...');
   try {
     for (const file of files.slice(0, remain)) {
-      const dataUrl = await compressImageFile(file, 1200, 0.8);
+      const dataUrl = await compressImageFile(file, 1200, 0.78);
       window._logForm.newPhotos.push(dataUrl);
     }
     renderLogPhotoPreviews();
@@ -2318,8 +2432,24 @@ async function submitLogForm(e) {
     new_photos: window._logForm.newPhotos || []
   };
 
-  setLoading(true, payload.new_photos.length ? 'กำลังอัปโหลดรูปภาพและบันทึกข้อมูล...' : 'กำลังบันทึกข้อมูล...');
+  const newPhotosList = window._logForm.newPhotos || [];
+  const finalUrls = [...(window._logForm.keptPhotos || [])];
+
+  setLoading(true, newPhotosList.length ? `กำลังอัปโหลดรูปที่ 1 / ${newPhotosList.length}...` : 'กำลังบันทึกข้อมูล...');
   try {
+    // Upload each new photo sequentially so up to 10 photos never timeout or hit payload limits
+    for (let i = 0; i < newPhotosList.length; i++) {
+      setLoading(true, `กำลังอัปโหลดรูปที่ ${i + 1} / ${newPhotosList.length}...`);
+      const up = (window._logForm.isClientView && STATE.mode === 'client')
+        ? await API.clientUploadImage(STATE.clientToken, newPhotosList[i], 'log')
+        : await API.coachUploadImage(STATE.coachPin, window._logForm.client_id, newPhotosList[i], 'log');
+      if (up && up.photo_url) finalUrls.push(up.photo_url);
+    }
+
+    payload.photo_urls = finalUrls.slice(0, MAX_PHOTOS);
+    payload.new_photos = [];
+    setLoading(true, 'กำลังบันทึกข้อมูลลง Google Sheet...');
+
     if (window._logForm.isClientView && STATE.mode === 'client') {
       await API.clientSaveLog(STATE.clientToken, payload);
     } else if (window._logForm.isClientView && STATE.previewingClient) {
@@ -2361,6 +2491,7 @@ async function handleDeleteLog(logId) {
 function openClientModal(clientId) {
   const existing = clientId ? STATE.clients.find(c => c.client_id === clientId) : null;
   const selectedTypes = existing ? String(existing.client_types || '').split(',').map(s => s.trim()) : ['วิ่ง/มาราธอน'];
+  window._clientAvatar = { currentUrl: existing?.avatar_url || '', newDataUrl: '' };
 
   document.getElementById('modal-root').innerHTML = `
     <div class="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeModal()">
@@ -2370,6 +2501,21 @@ function openClientModal(clientId) {
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
         </div>
         <form onsubmit="submitClientForm(event, '${esc(clientId || '')}')" class="p-5 space-y-4">
+          <!-- Client Profile Photo Picker -->
+          <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div id="client-avatar-preview">${renderClientAvatar(existing || { name: '?' }, 'w-16 h-16 text-2xl', 'ring-2 ring-emerald-500/25')}</div>
+            <div class="space-y-1.5 flex-1">
+              <div class="text-xs font-bold text-slate-800">รูปโปรไฟล์ลูกค้า (แสดงบนการ์ดและหน้าส่วนตัว)</div>
+              <div class="flex flex-wrap gap-2">
+                <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                  📷 เลือกรูปโปรไฟล์
+                  <input type="file" accept="image/*" onchange="handleClientAvatarPick(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="clearClientAvatar()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-500 text-xs font-semibold">ลบรูป</button>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อลูกค้า *</label>
@@ -2459,6 +2605,26 @@ function openClientModal(clientId) {
   `;
 }
 
+async function handleClientAvatarPick(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  setLoading(true, 'กำลังปรับขนาดรูปโปรไฟล์...');
+  try {
+    const dataUrl = await compressSquareAvatar(file, 400, 0.85);
+    window._clientAvatar.newDataUrl = dataUrl;
+    const prev = document.getElementById('client-avatar-preview');
+    if (prev) prev.innerHTML = `<img src="${dataUrl}" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-emerald-500/30" />`;
+  } catch (err) { showToast(err.message); }
+  setLoading(false);
+  e.target.value = '';
+}
+
+function clearClientAvatar() {
+  window._clientAvatar = { currentUrl: '', newDataUrl: '' };
+  const prev = document.getElementById('client-avatar-preview');
+  if (prev) prev.innerHTML = `<div class="w-16 h-16 rounded-2xl bg-slate-200 text-slate-500 font-extrabold text-xl flex items-center justify-center">👤</div>`;
+}
+
 async function submitClientForm(e, clientId) {
   e.preventDefault();
   const f = e.target;
@@ -2476,10 +2642,20 @@ async function submitClientForm(e, clientId) {
     allow_pt_edit: f.allow_pt_edit ? f.allow_pt_edit.checked : false,
     regenerate_token: f.regenerate_token ? f.regenerate_token.checked : false,
     initial_package_name: f.initial_package_name ? f.initial_package_name.value.trim() : '',
-    initial_hours: f.initial_hours ? f.initial_hours.value : ''
+    initial_hours: f.initial_hours ? f.initial_hours.value : '',
+    avatar_url: window._clientAvatar ? window._clientAvatar.currentUrl : ''
   };
-  setLoading(true, 'กำลังบันทึกข้อมูลลูกค้า...');
+  setLoading(true, window._clientAvatar?.newDataUrl ? 'กำลังอัปโหลดรูปโปรไฟล์...' : 'กำลังบันทึกข้อมูลลูกค้า...');
   try {
+    if (window._clientAvatar && window._clientAvatar.newDataUrl) {
+      if (clientId) {
+        const up = await API.coachUploadImage(STATE.coachPin, clientId, window._clientAvatar.newDataUrl, 'avatar');
+        if (up && up.photo_url) payload.avatar_url = up.photo_url;
+      } else {
+        payload.avatar_image_data = window._clientAvatar.newDataUrl;
+      }
+    }
+    setLoading(true, 'กำลังบันทึกข้อมูลลูกค้า...');
     await API.coachSaveClient(STATE.coachPin, payload);
     closeModal();
     await refreshCurrentData();
@@ -2579,11 +2755,13 @@ async function submitPackageForm(e, clientId, pkgId) {
 
 function openKpiModal(clientId, kpiId, isClientView) {
   const list = isClientView && STATE.mode === 'client' ? STATE.portalKpis : STATE.kpis;
-  const existing = kpiId ? list.find(k => k.kpi_id === kpiId) : null;
+  const existing = kpiId ? list.find(k => String(k.kpi_id) === String(kpiId)) : null;
+  const selectedPriorities = existing ? parsePriorities(existing.priority) : ['P0-ลดน้ำหนัก'];
+
   document.getElementById('modal-root').innerHTML = `
-    <div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()">
-      <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl animate-fade-up overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+    <div class="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeModal()">
+      <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl animate-fade-up">
+        <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex justify-between items-center">
           <h3 class="text-base font-extrabold text-slate-900">⚖️ ${existing ? 'แก้ไข' : 'บันทึก'}น้ำหนัก / เป้าหมาย KPI</h3>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
         </div>
@@ -2594,31 +2772,52 @@ function openKpiModal(clientId, kpiId, isClientView) {
               <input name="date" type="date" required value="${esc(existing?.date || todayISO())}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs num" />
             </div>
             <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะ (Status)</label>
+              <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                ${['Not started','In progress','Blocked','Completed'].map(st => `<option value="${st}" ${(existing?.status||'In progress')===st?'selected':''}>${st}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">น้ำหนัก (Kg)</label>
               <input name="weight_kg" type="number" step="0.05" value="${esc(existing?.weight_kg || '')}" placeholder="เช่น 53.50" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold num" />
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">% ไขมัน (ถ้ามี)</label>
               <input name="body_fat_pct" type="number" step="0.1" value="${esc(existing?.body_fat_pct || '')}" placeholder="เช่น 24.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs num" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Priority</label>
-              <select name="priority" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-                ${['P0-ลดน้ำหนัก','P1-ลดไขมัน','P2-สร้างกล้ามเนื้อ','P3-ฟื้นฟู/วิ่ง'].map(p => `<option value="${p}" ${(existing?.priority||'P0-ลดน้ำหนัก')===p?'selected':''}>${p}</option>`).join('')}
-              </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-600">Priority (เลือกได้มากกว่า 1 ข้อ)</label>
+              <span class="text-[10px] text-amber-700 font-semibold">✨ ติ๊กเลือกหลายอันได้</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${KPI_PRIORITIES.map(p => `
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-semibold">
+                  <input type="checkbox" name="priorities" value="${p}" ${selectedPriorities.includes(p)?'checked':''} class="rounded text-amber-600" />
+                  <span>${p}</span>
+                </label>
+              `).join('')}
             </div>
           </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">เป้าหมาย (Milestone)</label>
             <input name="milestone" value="${esc(existing?.milestone || 'ติดตามน้ำหนัก / เป้าหมาย')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">กิจกรรม / วิธีวัดผล (Task)</label>
+            <input name="task" value="${esc(existing?.task || 'ชั่งน้ำหนักบนตาชั่ง')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">โน้ตเพิ่มเติม</label>
             <textarea name="notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">${esc(existing?.notes || '')}</textarea>
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 text-white text-sm font-bold">💾 บันทึก</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 text-white text-sm font-bold">💾 บันทึก KPI</button>
         </form>
       </div>
     </div>
@@ -2628,11 +2827,18 @@ function openKpiModal(clientId, kpiId, isClientView) {
 async function submitKpiForm(e, clientId, kpiId, isClientView) {
   e.preventDefault();
   const f = e.target;
+  const checkedP = [...f.querySelectorAll('input[name="priorities"]:checked')].map(el => el.value);
   const payload = {
-    kpi_id: kpiId || '', client_id: clientId, date: f.date.value,
-    weight_kg: f.weight_kg.value, body_fat_pct: f.body_fat_pct.value,
-    priority: f.priority.value, milestone: f.milestone.value.trim(),
-    status: 'In progress', task: 'ชั่งน้ำหนักบนตาชั่ง', notes: f.notes.value.trim()
+    kpi_id: kpiId || '',
+    client_id: clientId,
+    date: f.date.value,
+    weight_kg: f.weight_kg.value,
+    body_fat_pct: f.body_fat_pct.value,
+    priority: checkedP.length ? checkedP.join(', ') : 'P0-ลดน้ำหนัก',
+    milestone: f.milestone.value.trim(),
+    status: f.status ? f.status.value : 'In progress',
+    task: f.task ? f.task.value.trim() : 'ชั่งน้ำหนักบนตาชั่ง',
+    notes: f.notes.value.trim()
   };
   setLoading(true, 'กำลังบันทึก KPI...');
   try {
@@ -2720,29 +2926,32 @@ async function submitSettingsForm(e) {
  * PROGRESS PHOTO UPLOAD, LIGHTBOX & 1-CLICK LINE SHARE MODALS
  * ========================================================================== */
 function openPhotoUploadModal(clientId, isClientView) {
-  window._uploadPhotoData = '';
+  window._uploadPhotosList = [];
   document.getElementById('modal-root').innerHTML = `
     <div class="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeModal()">
       <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl animate-fade-up">
-        <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
-          <h3 class="text-base font-extrabold text-slate-900">📸 เพิ่มรูปการเปลี่ยนแปลง</h3>
+        <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="text-base font-extrabold text-slate-900">📸 เพิ่มรูปเปลี่ยนแปลง / ผล InBody</h3>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
         </div>
         <form onsubmit="submitPhotoUpload(event, '${esc(clientId)}', ${isClientView})" class="p-5 space-y-3.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">เลือกรูปภาพ *</label>
-            <div id="progress-photo-preview" class="mb-2 hidden"></div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-600">เลือกรูปภาพของวันนี้ *</label>
+              <span class="text-[11px] font-semibold text-emerald-700">เลือกได้หลายรูป (สูงสุด 10 รูป)</span>
+            </div>
+            <div id="progress-photo-preview" class="flex flex-wrap gap-2 mb-2"></div>
             <label class="flex flex-col items-center justify-center w-full py-5 px-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer text-center transition">
               <span class="text-2xl mb-1">📷</span>
-              <span class="text-xs font-bold text-slate-700">แตะเพื่อเลือกรูป หรือถ่ายรูป</span>
-              <span class="text-[11px] text-slate-400 mt-0.5">ย่อขนาดอัตโนมัติ เก็บลง Google Drive</span>
-              <input type="file" accept="image/*" required onchange="handleProgressPhotoPick(event)" class="hidden" />
+              <span class="text-xs font-bold text-slate-700">แตะเพื่อเลือกรูป (เลือกหลายหน้า InBody พร้อมกันได้!)</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">จัดเป็นชุดของวันเดียวกัน ย่อขนาดอัตโนมัติลง Google Drive</span>
+              <input type="file" accept="image/*" multiple onchange="handleProgressPhotoPick(event)" class="hidden" />
             </label>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่ถ่าย</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่ถ่าย / วันที่ตรวจ</label>
               <input name="date" type="date" required value="${todayISO()}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs num" />
             </div>
             <div>
@@ -2760,52 +2969,78 @@ function openPhotoUploadModal(clientId, isClientView) {
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">คำอธิบาย / ความรู้สึก</label>
-            <textarea name="caption" rows="2" placeholder="เช่น ครบ 1 เดือน เอวลดลง / ผล InBody รอบที่ 2..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+            <textarea name="caption" rows="2" placeholder="เช่น ผล InBody ครบ 5 หน้า / ครบ 1 เดือน เอวลดลง..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
           </div>
 
-          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-lg">☁️ อัปโหลดและบันทึก</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-lg">☁️ อัปโหลดและบันทึกชุดนี้</button>
         </form>
       </div>
     </div>
   `;
 }
 
+function renderProgressPhotoPreviews() {
+  const wrap = document.getElementById('progress-photo-preview');
+  if (!wrap) return;
+  const list = window._uploadPhotosList || [];
+  if (!list.length) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = list.map((u, i) => `
+    <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+      <img src="${u}" class="w-full h-full object-cover" />
+      <span class="absolute bottom-1 left-1 px-1.5 py-0.2 rounded bg-black/70 text-white text-[9px] font-bold">${i + 1}</span>
+      <button type="button" onclick="window._uploadPhotosList.splice(${i},1);renderProgressPhotoPreviews()"
+        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+    </div>
+  `).join('');
+}
+
 async function handleProgressPhotoPick(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  setLoading(true, 'กำลังย่อขนาดรูปภาพ...');
+  const files = [...(e.target.files || [])];
+  if (!files.length) return;
+  const remain = MAX_PHOTOS - (window._uploadPhotosList?.length || 0);
+  if (remain <= 0) { showToast(`เลือกได้สูงสุด ${MAX_PHOTOS} รูปต่อชุดครับ`); e.target.value = ''; return; }
+  setLoading(true, 'กำลังย่อขนาดรูปภาพให้โหลดไว...');
   try {
-    const dataUrl = await compressImageFile(file, 1200, 0.82);
-    window._uploadPhotoData = dataUrl;
-    const prev = document.getElementById('progress-photo-preview');
-    if (prev) {
-      prev.classList.remove('hidden');
-      prev.innerHTML = `<img src="${dataUrl}" class="w-full max-h-60 object-contain rounded-2xl border border-slate-200 bg-slate-900" />`;
+    for (const file of files.slice(0, remain)) {
+      const dataUrl = await compressImageFile(file, 1200, 0.8);
+      window._uploadPhotosList.push(dataUrl);
     }
+    renderProgressPhotoPreviews();
   } catch (err) { showToast(err.message); }
   setLoading(false);
+  e.target.value = '';
 }
 
 async function submitPhotoUpload(e, clientId, isClientView) {
   e.preventDefault();
-  if (!window._uploadPhotoData) return showToast('กรุณาเลือกรูปภาพก่อนบันทึกครับ');
+  const list = window._uploadPhotosList || [];
+  if (!list.length) return showToast('กรุณาเลือกรูปภาพอย่างน้อย 1 รูปก่อนบันทึกครับ');
   const f = e.target;
-  const payload = {
-    client_id: clientId,
-    date: f.date.value,
-    category: f.category.value,
-    weight_kg: f.weight_kg.value,
-    caption: f.caption.value.trim(),
-    image_data: window._uploadPhotoData
-  };
-  setLoading(true, 'กำลังอัปโหลดรูปขึ้น Google Drive...');
+  setLoading(true, `กำลังอัปโหลดรูปที่ 1 / ${list.length}...`);
   try {
+    const uploaded = [];
+    for (let i = 0; i < list.length; i++) {
+      setLoading(true, `กำลังอัปโหลดรูปที่ ${i + 1} / ${list.length}...`);
+      const res = (isClientView && STATE.mode === 'client')
+        ? await API.clientUploadImage(STATE.clientToken, list[i], 'progress')
+        : await API.coachUploadImage(STATE.coachPin, clientId, list[i], 'progress');
+      if (res && res.photo_url) uploaded.push(res);
+    }
+    const payload = {
+      client_id: clientId,
+      date: f.date.value,
+      category: f.category.value,
+      weight_kg: f.weight_kg.value,
+      caption: f.caption.value.trim(),
+      uploaded_photos: uploaded
+    };
+    setLoading(true, 'กำลังบันทึกชุดรูปภาพลงระบบ...');
     if (isClientView && STATE.mode === 'client') await API.clientAddPhoto(STATE.clientToken, payload);
     else await API.coachAddPhoto(STATE.coachPin, payload);
     closeModal();
     STATE.activeTab = 'photos';
     await refreshCurrentData();
-    showToast('อัปโหลดรูปการเปลี่ยนแปลงเรียบร้อย! 📸');
+    showToast(`อัปโหลดชุดรูปภาพ (${uploaded.length} รูป) เรียบร้อย! 📸`);
   } catch (err) {
     setLoading(false);
     showToast('อัปโหลดไม่สำเร็จ: ' + err.message);
@@ -2813,7 +3048,7 @@ async function submitPhotoUpload(e, clientId, isClientView) {
 }
 
 async function handleDeletePhoto(photoId, isClientView) {
-  if (!confirm('ยืนยันลบรูปภาพนี้ใช่ไหมครับ?')) return;
+  if (!confirm('ยืนยันลบชุดรูปภาพนี้ใช่ไหมครับ?')) return;
   setLoading(true, 'กำลังลบรูปภาพ...');
   try {
     if (isClientView && STATE.mode === 'client') await API.clientDeletePhoto(STATE.clientToken, photoId);
@@ -2823,12 +3058,51 @@ async function handleDeletePhoto(photoId, isClientView) {
   } catch (err) { setLoading(false); showToast(err.message); }
 }
 
+function openLightboxByKey(key, startIdx = 0) {
+  const g = window._galleries && window._galleries[key];
+  if (!g || !g.urls || !g.urls.length) return;
+  openLightboxGallery(g.urls, startIdx, g.caption || '');
+}
+
 function openLightbox(url, caption) {
+  openLightboxGallery([url], 0, caption || '');
+}
+
+function openLightboxGallery(urls, idx = 0, caption = '') {
+  const list = (urls || []).filter(Boolean);
+  if (!list.length) return;
+  const safeIdx = ((idx % list.length) + list.length) % list.length;
+  window._lbState = { urls: list, idx: safeIdx, caption };
+  renderLightboxModal();
+}
+
+function stepLightbox(delta) {
+  if (!window._lbState) return;
+  const n = window._lbState.urls.length;
+  window._lbState.idx = (window._lbState.idx + delta + n) % n;
+  renderLightboxModal();
+}
+
+function renderLightboxModal() {
+  const { urls, idx, caption } = window._lbState;
+  const hasMulti = urls.length > 1;
   document.getElementById('modal-root').innerHTML = `
-    <div class="fixed inset-0 z-[80] bg-black/90 flex flex-col items-center justify-center p-4 animate-fade-up" onclick="closeModal()">
-      <button onclick="closeModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold">✕</button>
-      <img src="${esc(url)}" onclick="event.stopPropagation()" class="max-w-full max-h-[82vh] rounded-2xl shadow-2xl object-contain" />
+    <div class="fixed inset-0 z-[80] bg-black/95 flex flex-col items-center justify-center p-4 animate-fade-up" onclick="closeModal()">
+      <div class="absolute top-4 inset-x-4 flex items-center justify-between safe-top">
+        <span class="px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold num">${hasMulti ? `รูปที่ ${idx + 1} / ${urls.length}` : ''}</span>
+        <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="relative flex items-center justify-center w-full max-w-3xl" onclick="event.stopPropagation()">
+        ${hasMulti ? `<button onclick="stepLightbox(-1)" class="absolute left-1 sm:left-3 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white text-lg font-bold flex items-center justify-center">◀</button>` : ''}
+        <img src="${esc(urls[idx])}" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl object-contain" />
+        ${hasMulti ? `<button onclick="stepLightbox(1)" class="absolute right-1 sm:right-3 z-10 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white text-lg font-bold flex items-center justify-center">▶</button>` : ''}
+      </div>
       ${caption ? `<p class="mt-3 text-xs sm:text-sm text-slate-200 font-medium text-center">${esc(caption)}</p>` : ''}
+      ${hasMulti ? `
+        <div class="mt-3 flex gap-1.5 overflow-x-auto max-w-full pb-1" onclick="event.stopPropagation()">
+          ${urls.map((u, i) => `<img src="${esc(u)}" onclick="window._lbState.idx=${i};renderLightboxModal()" class="w-11 h-11 rounded-lg object-cover cursor-pointer border-2 ${i===idx?'border-emerald-400 opacity-100':'border-transparent opacity-50'}" />`).join('')}
+        </div>
+      ` : ''}
     </div>
   `;
 }
