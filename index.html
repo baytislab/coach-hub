@@ -69,6 +69,7 @@
   window.COACHHUB_API_URL = "https://script.google.com/macros/s/AKfycbzvu5Kx4Vxt-6v1KRbm4c0w4P-IZCPLTNocsLQsBmbSX9qkhvaThbcWBC0a7TZt1jlTcQ/exec";
 </script>
 
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl flex items-center gap-2 max-w-[92vw]">
     <span id="toast-msg"></span>
@@ -76,7 +77,7 @@
 
   <!-- Global Loading Overlay -->
   <div id="loading-overlay" class="fixed inset-0 z-[90] bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
-    <div class="w-10 h-10 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin"></div>
+    <div class="w-10 h-10 border-4 border-slate-200 border-t-[#0D7DF2] rounded-full animate-spin"></div>
     <p id="loading-text" class="text-sm font-medium text-slate-600">กำลังโหลดข้อมูล...</p>
   </div>
 
@@ -137,6 +138,27 @@ const DEFAULT_CHECKLIST_ITEMS = [
   { template_id: 'DEF-09', title: 'ถือศีลอด / IF ตามแผน', category: 'โภชนาการ & น้ำ', points: 10 },
   { template_id: 'DEF-10', title: 'เข้านอน (คืนก่อน) ไม่เกิน 23.00', category: 'การพักผ่อน', points: 10 }
 ];
+
+/* Line icons (one visual language instead of mixed emoji) */
+const ICONS = {
+  avatar: '<circle cx="12" cy="8" r="4.2"/><path d="M4.8 20c.8-4 3.6-6 7.2-6s6.4 2 7.2 6"/>',
+  checklist: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8.4 12.3 2.5 2.5 4.8-5.3"/>',
+  logs: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.8"/>',
+  charts: '<path d="M4 19.5h16"/><path d="m5 14.5 4.2-4.3 3.4 2.8L19 6"/>',
+  photos: '<path d="M4 9.2A2.2 2.2 0 0 1 6.2 7h1.6l1.3-2h5.8l1.3 2h1.6A2.2 2.2 0 0 1 20 9.2v7.6a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 16.800z"/><circle cx="12" cy="13" r="3.3"/>',
+  kpi: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/>',
+  packages: '<path d="m12 3.600 7.500 4v8.800l-7.500 4-7.500-4V7.600z"/><path d="m4.800 7.800 7.200 3.900 7.200-3.900M12 11.700v8.400"/>',
+  home: '<path d="M4 11.200 12 4.500l8 6.700V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.800 20v-5.500h4.400V20"/>',
+  people: '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 19.500c.5-3.600 2.800-5.400 6-5.400s5.500 1.800 6 5.400"/><path d="M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.600c2 .7 3.200 2.300 3.500 4.900"/>',
+  refresh: '<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 4v4.200h-4.200"/>',
+  settings: '<path d="M4 7.500h9M17.500 7.500H20M4 16.500h2.500M11 16.500h9"/><circle cx="15.200" cy="7.500" r="2.300"/><circle cx="8.800" cy="16.500" r="2.300"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2.600"/><path d="M11 17.800h2"/>',
+  menu: '<path d="M5 8h14M5 16h14"/>',
+  shop: '<path d="M12 6.800C10.200 5.300 7.700 4.800 4 5v13c3.700-.2 6.200.3 8 1.800 1.800-1.500 4.300-2 8-1.800V5c-3.700-.2-6.200.3-8 1.800z"/><path d="M12 6.800v13"/>',
+  next: '<path d="m9.500 6 6 6-6 6"/>',
+  close: '<path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/>'
+};
+const ic = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ''}</svg>`;
 
 function parseCheckItemsJson(val) {
   if (!val) return {};
@@ -417,6 +439,8 @@ function fallbackCopy(text, successMsg) {
 const IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
 const REMOTE_API_URL = (window.COACHHUB_API_URL || '').trim();
 const USE_REMOTE = Boolean(IS_GAS || REMOTE_API_URL);
+// E-book shop admin lives on the main site and keeps its own login. Apps Script pages are framed, so they need the full address.
+const SHOP_ADMIN = IS_GAS ? { url: 'https://baytislab.com/admin.html', attrs: 'target="_blank" rel="noopener"' } : { url: '../admin.html', attrs: '' };
 
 function callGas(fnName, ...args) {
   if (IS_GAS) {
@@ -620,7 +644,7 @@ const API = {
   async coachLogin(pin) {
     if (USE_REMOTE) return callGas('apiCoachLogin', pin);
     const db = getLocalDB();
-    if (String(pin).trim() !== String(db.settings.coach_pin || '1234').trim()) throw new Error('รหัส PIN โค้ชไม่ถูกต้อง (ค่าเริ่มต้น: 1234)');
+    if (String(pin).trim() !== String(db.settings.coach_pin || '1234').trim()) throw new Error('รหัส PIN โค้ชไม่ถูกต้อง');
     return this.coachGetAll(pin);
   },
   async coachGetAll(pin) {
@@ -893,6 +917,7 @@ const STATE = {
   avatarPose: 'idle', // 'idle' | 'workout' | 'run' | 'cheer'
   avatarBodyPreview: 'current', // 'start' | 'current' | 'goal'
   avatarAutoRotate: false,
+  avatarZoom: 'near', // 'near' | 'far'
   chartRange: 'ALL', // '1M' | '3M' | '6M' | '1Y' | 'ALL' | 'CUSTOM'
   chartStart: '',
   chartEnd: '',
@@ -1059,12 +1084,12 @@ function renderCoachLogin() {
          <div class="font-semibold mb-1">💡 โหมดทดลองใช้งาน (Local Preview)</div>
          <div>รหัส PIN โค้ชเริ่มต้นคือ <strong class="num font-bold">1234</strong> — พร้อมข้อมูลตัวอย่างลูกค้าทั้ง 4 กลุ่มสำหรับทดสอบระบบ</div>
        </div>`
-    : `<p class="mt-4 text-xs text-slate-400">รหัสเริ่มต้นคือ 1234 (เปลี่ยนได้ในเมนูตั้งค่า)</p>`;
+    : `<a href="../" class="inline-block mt-5 text-xs font-semibold text-[#3B4D66] hover:text-[#0D7DF2]">กลับเว็บ BAYTIS LAB</a>`;
 
   return `
-    <div class="min-h-screen flex items-center justify-center p-5 bg-gradient-to-br from-[#0B1F3A] via-[#102A4F] to-[#0D3B75]">
-      <div class="bg-white rounded-[28px] shadow-2xl p-7 sm:p-9 max-w-sm w-full text-center animate-fade-up border border-white/10">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0B1F3A] text-white flex items-center justify-center text-2xl font-extrabold font-display shadow-lg shadow-[#0D7DF2]/25 mb-4 tracking-tight">B</div>
+    <div class="min-h-screen flex items-center justify-center p-5 bg-[#0B1F3A]">
+      <div class="bg-white rounded-[28px] p-7 sm:p-9 max-w-sm w-full text-center animate-fade-up border border-white/10">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0B1F3A] text-white flex items-center justify-center text-2xl font-extrabold font-display mb-4 tracking-tight">B</div>
         <h1 class="text-2xl font-extrabold text-[#0B1F3A] font-display tracking-tight">${esc(STATE.brand.coach_name || 'Coach BAY')}</h1>
         <p class="text-[11px] font-semibold tracking-wider uppercase text-[#6B7C93] mt-1 mb-6">${esc(STATE.brand.brand_tagline || 'TRAIN • RECOVER • LEARN')}</p>
 
@@ -1082,7 +1107,7 @@ function renderCoachLogin() {
             เข้าสู่ระบบจัดการลูกค้า
           </button>
         </form>
-        ${!IS_STANDALONE_PWA ? `<button type="button" onclick="openInstallAppModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">📲 วิธีติดตั้งเป็นแอพบนมือถือ</button>` : ''}
+        ${!IS_STANDALONE_PWA ? `<button type="button" onclick="openInstallAppModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">ติดตั้งเป็นแอปบนมือถือ</button>` : ''}
         ${demoHint}
       </div>
     </div>
@@ -1124,6 +1149,16 @@ function getClientActivePackage(clientId, pkgsList) {
   return active[active.length - 1] || pkgs[pkgs.length - 1] || null;
 }
 
+// Re-rendering replaces the input, so put the caret back where the coach was typing
+function handleClientSearch(el, ev) {
+  if (ev && ev.isComposing) return;
+  const pos = el.selectionStart;
+  STATE.clientSearch = el.value;
+  render();
+  const next = document.getElementById('client-search');
+  if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+}
+
 function renderCoachDashboard() {
   const thisMonth = todayISO().slice(0, 7);
   const activeClients = STATE.clients.filter(c => c.status !== 'Completed');
@@ -1151,7 +1186,7 @@ function renderCoachDashboard() {
     const active = STATE.groupFilter === g.id;
     return `<button onclick="STATE.groupFilter='${g.id}';render()"
       class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition ${active ? 'pill-active shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-      ${g.icon} ${esc(g.label)}
+      ${esc(g.label)}
     </button>`;
   }).join('');
 
@@ -1167,44 +1202,44 @@ function renderCoachDashboard() {
       <div class="mt-3 p-3 rounded-2xl ${isLow ? 'bg-rose-50/80 border border-rose-200' : 'bg-slate-50 border border-slate-100'}">
         <div class="flex items-center justify-between text-xs mb-1.5">
           <span class="font-medium text-slate-600 truncate pr-2">${esc(pkg.package_name)}</span>
-          <span class="font-bold num ${isLow ? 'text-rose-600' : 'text-emerald-700'}">เหลือ ${pkg.remaining_hours} ชม.</span>
+          <span class="font-bold num ${isLow ? 'text-rose-600' : 'text-[#0962C2]'}">เหลือ ${pkg.remaining_hours} ชม.</span>
         </div>
         <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-          <div class="h-full rounded-full ${isLow ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+          <div class="h-full rounded-full ${isLow ? 'bg-rose-500' : 'bg-[#0D7DF2]'}" style="width:${pct}%"></div>
         </div>
-        <div class="flex justify-between text-[11px] text-slate-400 mt-1 num">
+        <div class="flex justify-between text-[11px] text-[#6B7C93] mt-1 num">
           <span>ใช้ไป ${pkg.used_hours} / ${pkg.total_hours} ชม.</span>
           <span>${pct}%</span>
         </div>
       </div>
-    ` : `<div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400 text-center">ยังไม่มีแพ็กเกจ PT</div>`;
+    ` : `<div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-[#6B7C93] text-center">ยังไม่มีแพ็กเกจ PT</div>`;
 
     const lastHtml = lastLog ? `
-      <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+      <div class="mt-3 flex items-center justify-between text-xs text-[#6B7C93]">
         <span class="inline-flex items-center gap-1.5 truncate">
           <span>${formatActivitiesIcons(lastLog.activity)}</span>
           <span class="font-medium text-slate-700">${esc(formatActivitiesText(lastLog.activity))}</span>
-          ${lastLog.distance_km ? `<span class="num text-slate-400">• ${lastLog.distance_km} km</span>` : ''}
+          ${lastLog.distance_km ? `<span class="num text-[#6B7C93]">• ${lastLog.distance_km} km</span>` : ''}
         </span>
-        <span class="shrink-0 text-[11px] text-slate-400">${formatThaiDate(lastLog.date)}</span>
+        <span class="shrink-0 text-[11px] text-[#6B7C93]">${formatThaiDate(lastLog.date)}</span>
       </div>
-    ` : `<div class="mt-3 text-xs text-slate-400">ยังไม่มีประวัติกิจกรรม</div>`;
+    ` : `<div class="mt-3 text-xs text-[#6B7C93]">ยังไม่มีประวัติกิจกรรม</div>`;
 
     return `
-      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between animate-fade-up">
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 hover:border-[#0D7DF2]/40 transition flex flex-col justify-between animate-fade-up">
         <div>
           <div class="flex items-start justify-between gap-2">
             <div onclick="openClientWorkspace('${esc(c.client_id)}')" class="cursor-pointer group flex items-center gap-3 min-w-0">
-              ${renderClientAvatar(c, 'w-12 h-12 text-lg', 'ring-2 ring-emerald-500/20')}
+              ${renderClientAvatar(c, 'w-12 h-12 text-lg', 'ring-2 ring-[#0D7DF2]/15')}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-600 transition truncate">${esc(c.name)}</h3>
-                  ${c.nickname ? `<span class="text-xs text-slate-400">(${esc(c.nickname)})</span>` : ''}
+                  <h3 class="text-base font-bold text-slate-900 group-hover:text-[#0D7DF2] transition truncate">${esc(c.name)}</h3>
+                  ${c.nickname ? `<span class="text-xs text-[#6B7C93]">(${esc(c.nickname)})</span>` : ''}
                 </div>
-                ${c.goal ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-1">🎯 ${esc(c.goal)}</p>` : ''}
+                ${c.goal ? `<p class="text-xs text-[#6B7C93] mt-0.5 line-clamp-1">${esc(c.goal)}</p>` : ''}
               </div>
             </div>
-            <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full ${c.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${esc(c.status || 'Active')}</span>
+            <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full ${c.status === 'Active' ? 'bg-[#EBF4FF] text-[#0962C2]' : 'bg-slate-100 text-[#6B7C93]'}">${esc(c.status || 'Active')}</span>
           </div>
           <div class="flex flex-wrap gap-1.5 mt-2.5">${groups.map(getGroupBadge).join('')}</div>
           ${pkgHtml}
@@ -1219,7 +1254,7 @@ function renderCoachDashboard() {
             + บันทึกวันนี้
           </button>
           <button onclick="copyText(getShareUrl('${esc(c.share_token)}'))" class="py-2 px-2 rounded-xl bg-[#F1F5FA] hover:bg-slate-200 text-[#3B4D66] text-xs font-semibold transition">
-            🔗 ลิงก์ลูกค้า
+            คัดลอกลิงก์
           </button>
         </div>
       </div>
@@ -1237,10 +1272,10 @@ function renderCoachDashboard() {
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openClientModal(null)" class="px-3.5 py-2 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-sm transition">
+          <button onclick="openClientModal(null)" class="hidden md:block px-3.5 py-2 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-sm transition">
             + เพิ่มลูกค้า
           </button>
-          <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#0B1F3A] text-sm" title="ตั้งค่าระบบ">⚙️</button>
+          <button onclick="openSettingsModal()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#0B1F3A]" title="ตั้งค่าระบบ" aria-label="ตั้งค่าระบบ">${ic('settings', 18)}</button>
           <button onclick="handleCoachLogout()" class="px-2.5 py-2 rounded-xl bg-[#F1F5FA] hover:bg-rose-50 hover:text-rose-600 text-[#6B7C93] text-xs font-semibold" title="ออกจากระบบ">ออก</button>
         </div>
       </div>
@@ -1249,30 +1284,40 @@ function renderCoachDashboard() {
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
       <!-- Top Summary KPIs -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
-          <div class="text-xs text-slate-500">ลูกค้าดูแลอยู่</div>
-          <div class="text-2xl font-extrabold text-slate-900 num mt-1">${activeClients.length} <span class="text-xs font-normal text-slate-400">คน</span></div>
+        <div class="bg-white rounded-2xl border border-[#0B1F3A]/8 p-4">
+          <div class="text-xs text-[#6B7C93]">ลูกค้าดูแลอยู่</div>
+          <div class="text-2xl font-extrabold text-slate-900 num mt-1">${activeClients.length} <span class="text-xs font-normal text-[#6B7C93]">คน</span></div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
-          <div class="text-xs text-slate-500">ชั่วโมง PT เดือนนี้</div>
-          <div class="text-2xl font-extrabold text-emerald-600 num mt-1">${monthPtHours} <span class="text-xs font-normal text-slate-400">ชม.</span></div>
+        <div class="bg-white rounded-2xl border border-[#0B1F3A]/8 p-4">
+          <div class="text-xs text-[#6B7C93]">ชั่วโมง PT เดือนนี้</div>
+          <div class="text-2xl font-extrabold text-[#0B1F3A] num mt-1">${monthPtHours} <span class="text-xs font-normal text-[#6B7C93]">ชม.</span></div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
-          <div class="text-xs text-slate-500">นวดกีฬาเดือนนี้</div>
-          <div class="text-2xl font-extrabold text-rose-600 num mt-1">${monthMassage} <span class="text-xs font-normal text-slate-400">ครั้ง</span></div>
+        <div class="bg-white rounded-2xl border border-[#0B1F3A]/8 p-4">
+          <div class="text-xs text-[#6B7C93]">นวดกีฬาเดือนนี้</div>
+          <div class="text-2xl font-extrabold text-[#0B1F3A] num mt-1">${monthMassage} <span class="text-xs font-normal text-[#6B7C93]">ครั้ง</span></div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
-          <div class="text-xs text-slate-500">แพ็กเกจใกล้หมด (≤${alertThreshold} ชม.)</div>
-          <div class="text-2xl font-extrabold ${lowCount > 0 ? 'text-amber-600' : 'text-slate-400'} num mt-1">${lowCount} <span class="text-xs font-normal text-slate-400">คน</span></div>
+        <div class="bg-white rounded-2xl border border-[#0B1F3A]/8 p-4">
+          <div class="text-xs text-[#6B7C93]">แพ็กเกจใกล้หมด (≤${alertThreshold} ชม.)</div>
+          <div class="text-2xl font-extrabold ${lowCount > 0 ? 'text-amber-600' : 'text-[#6B7C93]'} num mt-1">${lowCount} <span class="text-xs font-normal text-[#6B7C93]">คน</span></div>
         </div>
       </div>
+
+      <!-- E-book shop admin (coach dashboard only) -->
+      <a id="shop-admin-link" href="${SHOP_ADMIN.url}" ${SHOP_ADMIN.attrs} class="flex items-center gap-3 bg-white rounded-2xl border border-[#0B1F3A]/8 px-4 py-3 hover:border-[#0D7DF2]/40 transition">
+        <span class="w-10 h-10 rounded-xl bg-[#EBF4FF] text-[#0962C2] flex items-center justify-center shrink-0">${ic('shop')}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-bold text-[#0B1F3A]">จัดการร้าน E-Book</span>
+          <span class="block text-xs text-[#6B7C93]">ตรวจสลิปและเปิดสิทธิ์ผู้อ่าน</span>
+        </span>
+        <span class="text-[#6B7C93]">${ic('next', 18)}</span>
+      </a>
 
       <!-- Search + Group Filter -->
       <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${groupPills}</div>
         <div class="relative sm:w-64">
-          <input type="text" value="${esc(STATE.clientSearch)}" oninput="STATE.clientSearch=this.value;render()" placeholder="🔍 ค้นหาชื่อลูกค้า / เป้าหมาย..."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="text" value="${esc(STATE.clientSearch)}" id="client-search" oninput="handleClientSearch(this,event)" oncompositionend="handleClientSearch(this)" aria-label="ค้นหาลูกค้า" placeholder="ค้นหาชื่อหรือเป้าหมาย"
+            class="w-full px-3.5 h-11 rounded-xl border border-[#0B1F3A]/12 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0D7DF2]" />
         </div>
       </div>
 
@@ -1282,7 +1327,7 @@ function renderCoachDashboard() {
         : `<div class="bg-white rounded-3xl border border-slate-200 p-12 text-center">
              <div class="text-3xl mb-2">👥</div>
              <p class="text-sm font-semibold text-slate-700">ยังไม่มีลูกค้าในกลุ่มนี้</p>
-             <button onclick="openClientModal(null)" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ เพิ่มลูกค้าใหม่</button>
+             <button onclick="openClientModal(null)" class="mt-4 px-4 py-2 rounded-xl bg-[#0D7DF2] text-white text-xs font-semibold">+ เพิ่มลูกค้าใหม่</button>
            </div>`}
     </main>
 
@@ -1290,7 +1335,7 @@ function renderCoachDashboard() {
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bottom-nav border-t border-slate-200/90 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
       <div class="grid grid-cols-3 items-center max-w-md mx-auto px-3 pt-1.5 pb-1">
         <button onclick="STATE.groupFilter='ALL';STATE.clientSearch='';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 text-slate-900">
-          <span class="text-lg leading-none">👥</span>
+          ${ic('people', 22)}
           <span class="text-[10px] font-bold mt-1">ลูกค้าทั้งหมด</span>
         </button>
         <div class="flex justify-center -mt-5">
@@ -1299,7 +1344,7 @@ function renderCoachDashboard() {
           </button>
         </div>
         <button onclick="${IS_STANDALONE_PWA ? 'openSettingsModal()' : 'openInstallAppModal()'}" class="flex flex-col items-center py-1 text-slate-600">
-          <span class="text-lg leading-none">${IS_STANDALONE_PWA ? '⚙️' : '📲'}</span>
+          ${ic(IS_STANDALONE_PWA ? 'settings' : 'phone', 22)}
           <span class="text-[10px] font-semibold mt-1">${IS_STANDALONE_PWA ? 'ตั้งค่า' : 'ติดตั้งแอพ'}</span>
         </button>
       </div>
@@ -1381,8 +1426,8 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          ${!IS_STANDALONE_PWA ? `<button onclick="openInstallAppModal()" class="px-2.5 py-1.5 rounded-xl bg-[#EBF4FF] text-[#0D7DF2] border border-[#0D7DF2]/20 text-xs font-bold">📲 ลงแอพ</button>` : ''}
-          <button onclick="refreshCurrentData()" class="px-3 py-1.5 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#3B4D66] text-xs font-semibold">🔄</button>
+          ${!IS_STANDALONE_PWA ? `<button onclick="openInstallAppModal()" class="px-3 h-10 rounded-xl bg-[#EBF4FF] text-[#0962C2] text-xs font-bold whitespace-nowrap">ติดตั้งแอป</button>` : ''}
+          <button onclick="refreshCurrentData()" aria-label="โหลดข้อมูลใหม่" class="w-10 h-10 rounded-xl bg-[#F1F5FA] hover:bg-[#EBF4FF] text-[#3B4D66] flex items-center justify-center">${ic('refresh', 18)}</button>
         </div>
       </div>
     </header>
@@ -1407,16 +1452,16 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
 
   // Hero Package & Client Card — Refined BAYTIS LAB Navy & Sport Blue
   const heroHtml = `
-    <div class="bg-gradient-to-br from-[#0B1F3A] via-[#102A4F] to-[#0D3B75] text-white rounded-[26px] p-5 sm:p-6 shadow-[0_14px_36px_rgba(11,31,58,0.16)] relative overflow-hidden">
+    <div class="bg-[#0B1F3A] text-white rounded-3xl p-5 sm:p-6 relative overflow-hidden">
       <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 min-w-0">
           ${renderClientAvatar(client, 'w-14 h-14 sm:w-16 sm:h-16 text-2xl', 'ring-2 ring-white/25 shadow-lg', true)}
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-lg sm:text-2xl font-extrabold font-display tracking-tight">${isClientView ? 'สวัสดีคุณ ' : ''}${esc(client.name)}</h2>
-              ${totalCheckPoints > 0 ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#0D7DF2]/30 border border-[#60A5FA]/30 text-[#BAE6FD] font-bold num">🏆 ${totalCheckPoints} แต้ม</span>` : ''}
+              ${totalCheckPoints > 0 ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#0D7DF2]/30 border border-[#60A5FA]/30 text-[#BAE6FD] font-bold num">${totalCheckPoints} แต้ม</span>` : ''}
             </div>
-            ${client.goal ? `<p class="text-xs sm:text-sm text-[#BAE6FD] mt-1 line-clamp-2">🎯 ${esc(client.goal)}</p>` : ''}
+            ${client.goal ? `<p class="text-xs sm:text-sm text-[#BAE6FD] mt-1 line-clamp-2">${esc(client.goal)}</p>` : ''}
             ${!isClientView ? `
               <div class="flex flex-wrap gap-1.5 mt-2">
                 ${groups.map(g => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/10 text-slate-200 border border-white/15">${esc(g)}</span>`).join('')}
@@ -1451,7 +1496,7 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
       <div class="relative z-10 mt-5 pt-4 border-t border-white/10 grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
         ${isClientView ? `
           <button onclick="STATE.activeTab='checklist';STATE.checkDate=todayISO();STATE.checkMonth=todayISO().slice(0,7);render()" class="px-4 py-2.5 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-xs font-bold shadow-md shadow-[#0D7DF2]/25 transition">
-            ✅ เช็กลิสต์วันนี้
+            เช็กลิสต์วันนี้
           </button>
           <button onclick="openLogModal('${esc(client.client_id)}', null, true)" class="px-4 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-bold transition">
             ${canClientCoEdit(client) ? '+ บันทึกเทรน / การบ้าน' : '+ ส่งการบ้าน / รูปวิ่ง'}
@@ -1461,29 +1506,50 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
             + บันทึกเทรน / วิ่ง / เวท / นวด
           </button>
           <button onclick="STATE.activeTab='checklist';render()" class="px-3 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-semibold transition">
-            ✅ เช็กลิสต์ & คะแนน
+            เช็กลิสต์ & คะแนน
           </button>
           <button onclick="openPhotoUploadModal('${esc(client.client_id)}', false)" class="px-3 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-semibold transition">
-            📸 รูป / InBody
+            รูป / InBody
           </button>
           <button onclick="openPackageModal('${esc(client.client_id)}', null)" class="col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 text-white text-xs font-semibold transition">
-            📦 แพ็กเกจ
+            แพ็กเกจ
           </button>
         `}
       </div>
     </div>
   `;
 
+  // Clients get a slim summary so their clay character stays above the fold
+  const clientHeroHtml = `
+    <div class="bg-[#0B1F3A] text-white rounded-3xl p-4 sm:p-5">
+      <div class="flex items-center gap-4">
+        <div class="min-w-0 flex-1">
+          <h2 class="text-base sm:text-xl font-bold truncate">สวัสดีคุณ ${esc(client.nickname || client.name)}</h2>
+          ${client.goal ? `<p class="text-xs text-[#C9DDF5] mt-0.5 line-clamp-2">${esc(client.goal)}</p>` : ''}
+        </div>
+        ${activePkg ? `
+          <div class="shrink-0 w-[124px] sm:w-[190px]">
+            <div class="flex items-baseline justify-end gap-1.5"><span class="text-2xl font-extrabold num leading-none">${activePkg.remaining_hours}</span><span class="text-xs text-[#C9DDF5]">ชม. คงเหลือ</span></div>
+            <div class="h-1.5 rounded-full bg-white/15 mt-2 overflow-hidden"><div class="h-full rounded-full ${activePkg.remaining_hours <= 3 ? 'bg-[#FF9A8A]' : 'bg-[#5DB0FF]'}" style="width:${pct}%"></div></div>
+            <div class="text-[11px] text-[#C9DDF5] num mt-1 text-right">ใช้ไป ${activePkg.used_hours}/${activePkg.total_hours} ชม.</div>
+          </div>` : ''}
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-3.5">
+        <button onclick="STATE.activeTab='checklist';STATE.checkDate=todayISO();STATE.checkMonth=todayISO().slice(0,7);render()" class="h-11 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-[13px] font-bold transition">เช็กลิสต์วันนี้</button>
+        <button onclick="openLogModal('${esc(client.client_id)}', null, true)" class="h-11 rounded-xl bg-white/12 hover:bg-white/20 text-white text-[13px] font-bold transition">${canClientCoEdit(client) ? 'บันทึกเทรน / การบ้าน' : 'ส่งการบ้าน / รูปวิ่ง'}</button>
+      </div>
+    </div>`;
+
   // Clean Collapsible Menu Bar (Uncluttered BAYTIS LAB style — tap to expand!)
   const tabs = [
-    { id: 'avatar', icon: '🧍', label: 'ตัวละคร 3D', sub: 'ห้องและหุ่นตามน้ำหนักจริง' },
-    { id: 'checklist', icon: '✅', label: 'เช็กลิสต์ & คะแนน', sub: 'ปฏิทินการบ้านรายวัน' },
-    { id: 'logs', icon: '📋', label: `ประวัติฝึก (${logs.length})`, sub: 'วิ่ง เวท นวด และการบ้าน' },
-    { id: 'charts', icon: '📊', label: 'กราฟพัฒนาการ', sub: 'ระยะทาง Pace HR & น้ำหนัก' },
-    { id: 'photos', icon: '📸', label: `รูป & InBody (${photos.length})`, sub: 'เทียบสูงสุด 4 ช่วงเวลา' },
-    { id: 'kpi', icon: '🎯', label: `น้ำหนัก & KPI (${kpis.length})`, sub: 'เป้าหมาย & เทียบ 4 ช่วง' }
+    { id: 'avatar', icon: ic('avatar'), label: 'ตัวละครของฉัน', sub: 'ห้องและหุ่นตามน้ำหนักจริง' },
+    { id: 'checklist', icon: ic('checklist'), label: 'เช็กลิสต์ & คะแนน', sub: 'ปฏิทินการบ้านรายวัน' },
+    { id: 'logs', icon: ic('logs'), label: `ประวัติฝึก (${logs.length})`, sub: 'วิ่ง เวท นวด และการบ้าน' },
+    { id: 'charts', icon: ic('charts'), label: 'กราฟพัฒนาการ', sub: 'ระยะทาง Pace HR & น้ำหนัก' },
+    { id: 'photos', icon: ic('photos'), label: `รูป & InBody (${photos.length})`, sub: 'เทียบสูงสุด 4 ช่วงเวลา' },
+    { id: 'kpi', icon: ic('kpi'), label: `น้ำหนัก & KPI (${kpis.length})`, sub: 'เป้าหมาย & เทียบ 4 ช่วง' }
   ];
-  if (!isClientView) tabs.push({ id: 'packages', icon: '📦', label: `แพ็กเกจ (${packages.length})`, sub: 'จัดการชั่วโมง PT' });
+  if (!isClientView) tabs.push({ id: 'packages', icon: ic('packages'), label: `แพ็กเกจ (${packages.length})`, sub: 'จัดการชั่วโมง PT' });
 
   const currentTabObj = tabs.find(t => t.id === STATE.activeTab) || tabs[0];
 
@@ -1499,8 +1565,7 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
           </div>
         </div>
         <div class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${STATE.tabMenuOpen ? 'bg-[#0B1F3A] text-white' : 'bg-[#F1F5FA] text-[#0B1F3A]'}">
-          <span>${STATE.tabMenuOpen ? '✕ ปิดเมนู' : '☰ เมนูทั้งหมด'}</span>
-          <span class="text-[10px]">${STATE.tabMenuOpen ? '▴' : '▾'}</span>
+          ${ic(STATE.tabMenuOpen ? 'close' : 'menu', 16)}<span>${STATE.tabMenuOpen ? 'ปิดเมนู' : 'เมนูทั้งหมด'}</span>
         </div>
       </button>
 
@@ -1535,8 +1600,8 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
 
   return `
     ${headerHtml}
-    <main class="${isClientView ? 'max-w-4xl' : 'max-w-5xl'} mx-auto px-4 sm:px-6 pt-5 space-y-5">
-      ${heroHtml}
+    <main class="${isClientView ? 'max-w-4xl' : 'max-w-5xl'} mx-auto px-4 sm:px-6 pt-4 space-y-4">
+      ${isClientView ? clientHeroHtml : heroHtml}
       ${tabBar}
       ${tabContent}
     </main>
@@ -1546,17 +1611,17 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
       <div class="grid grid-cols-5 items-center max-w-lg mx-auto px-1 pt-1.5 pb-1">
         ${!isClientView ? `
           <button onclick="STATE.selectedClientId=null;render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 text-[#6B7C93]">
-            <span class="text-lg leading-none">🏠</span>
+            ${ic('home', 22)}
             <span class="text-[10px] font-bold mt-1">หน้าหลัก</span>
           </button>
         ` : `
           <button onclick="STATE.activeTab='checklist';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='checklist'?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
-            <span class="text-lg leading-none">✅</span>
+            ${ic('checklist', 22)}
             <span class="text-[10px] mt-1">เช็กลิสต์</span>
           </button>
         `}
         <button onclick="STATE.activeTab='${!isClientView ? 'checklist' : 'avatar'}';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab===(!isClientView ? 'checklist' : 'avatar')?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
-          <span class="text-lg leading-none">${!isClientView ? '✅' : '🧍'}</span>
+          ${ic(!isClientView ? 'checklist' : 'avatar', 22)}
           <span class="text-[10px] mt-1">${!isClientView ? 'เช็กลิสต์' : 'ตัวละคร'}</span>
         </button>
         <div class="flex justify-center -mt-6">
@@ -1566,11 +1631,11 @@ function renderClientWorkspace(isClientView, isCoachPreview = false) {
           </button>
         </div>
         <button onclick="STATE.activeTab='charts';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='charts'?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
-          <span class="text-lg leading-none">📊</span>
+          ${ic('charts', 22)}
           <span class="text-[10px] mt-1">กราฟ</span>
         </button>
         <button onclick="STATE.activeTab='photos';render();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center py-1 ${STATE.activeTab==='photos'?'text-[#0D7DF2] font-extrabold':'text-[#6B7C93]'}">
-          <span class="text-lg leading-none">📸</span>
+          ${ic('photos', 22)}
           <span class="text-[10px] mt-1">รูปภาพ</span>
         </button>
       </div>
@@ -1998,13 +2063,1259 @@ async function saveChecklistTemplates() {
   }
 }
 
+/*CLAY:START*/
 /* ============================================================================
- * TAB 0.5: INTERACTIVE 3D CHARACTER & CUSTOMIZABLE ROOM (Three.js WebGL)
- * - Supports Muslim Female (Sport Hijab + Modest Tunic), Muslim Male (Kufi/Sport + Modest Pants),
- *   Standard Female & Standard Male modest athletic styles
- * - Dynamic Body Morph synced with real weight progress (+ Before / Now / Goal Time Machine)
- * - Halal-friendly 3D Pet Companions (Cat, Rabbit, Bird, Turtle, Mini Panda, None — NO dogs)
- * - 5 Customizable 3D Rooms, Equipment Decor & Time-of-Day Lighting
+ * CLAY STAGE — handcrafted 3D clay character, pet & diorama room (Three.js)
+ * One WebGL context is kept alive and re-attached between UI renders, so phones
+ * never run out of contexts and the scene does not restart on every tap.
+ * ========================================================================== */
+const ClayStage = (function () {
+  const MORPH_MAX = 0.6;   // heaviest shape stored in the geometry
+  const MORPH_MIN = -0.3;  // leanest shape stored in the geometry
+  const DEG = Math.PI / 180;
+  let S = null; // live stage state
+
+  /* ---------- small helpers ---------- */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lump = (x, y, z) =>
+    Math.sin(x * 1.7 + y * 2.3 + 0.6) * Math.cos(y * 1.9 - z * 2.1) * 0.55 +
+    Math.sin(z * 2.7 + x * 1.3 + 1.7) * 0.45;
+  function rng(seed) { // deterministic, so decorations never jump between rebuilds
+    let s = seed;
+    return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  }
+  function shade(hex, amt) {
+    const c = new THREE.Color(hex);
+    return '#' + c.lerp(new THREE.Color(amt > 0 ? 0xffffff : 0x000000), Math.abs(amt)).getHexString();
+  }
+
+  function clayTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, 256, 256);
+    const r = rng(77);
+    for (let i = 0; i < 230; i++) {
+      const x = r() * 256, y = r() * 256, rad = 5 + r() * 24;
+      const v = r() > 0.5 ? 255 : 0;
+      [0, -256, 256].forEach(ox => [0, -256, 256].forEach(oy => {
+        if (x + ox < -30 || x + ox > 286 || y + oy < -30 || y + oy > 286) return;
+        const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rad);
+        gr.addColorStop(0, `rgba(${v},${v},${v},0.10)`);
+        gr.addColorStop(1, `rgba(${v},${v},${v},0)`);
+        g.fillStyle = gr;
+        g.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2);
+      }));
+    }
+    // faint fingerprints
+    g.lineWidth = 1.3;
+    for (let k = 0; k < 4; k++) {
+      const x = 40 + r() * 176, y = 40 + r() * 176, a = r() * 3;
+      for (let i = 2; i < 9; i++) {
+        g.strokeStyle = 'rgba(50,50,50,0.16)';
+        g.beginPath();
+        g.ellipse(x, y, i * 2.6, i * 3.6, a, 0.4, Math.PI * 1.75);
+        g.stroke();
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 2);
+    return t;
+  }
+
+  function mat(color, o) {
+    o = o || {};
+    const key = [color, o.rough, o.metal, o.glow, o.glowI, o.alpha, o.smooth].join('|');
+    if (S.mats.has(key)) return S.mats.get(key);
+    const m = new THREE.MeshStandardMaterial({
+      color,
+      roughness: o.rough === undefined ? 0.86 : o.rough,
+      metalness: o.metal || 0
+    });
+    if (!o.smooth) { m.bumpMap = S.bump; m.bumpScale = 1.6; }
+    if (o.glow) { m.emissive = new THREE.Color(o.glow); m.emissiveIntensity = o.glowI || 0.6; }
+    if (o.alpha) { m.transparent = true; m.opacity = o.alpha; m.depthWrite = false; }
+    S.mats.set(key, m);
+    return m;
+  }
+
+  /* Push the surface around a little, then smooth normals across seams. */
+  function knead(geo, amp, freq) {
+    const p = geo.attributes.position;
+    if (amp) {
+      const n = geo.attributes.normal;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const d = lump(x * freq, y * freq, z * freq) * amp;
+        p.setXYZ(i, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d);
+      }
+    }
+    geo.computeVertexNormals();
+    const n = geo.attributes.normal, seen = new Map();
+    const q = v => Math.round(v * 5000);
+    const ids = new Array(p.count);
+    for (let i = 0; i < p.count; i++) {
+      const k = q(p.getX(i)) * 1e10 + q(p.getY(i)) * 1e5 + q(p.getZ(i));
+      let a = seen.get(k);
+      if (!a) { a = [0, 0, 0]; seen.set(k, a); }
+      a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i);
+      ids[i] = a;
+    }
+    for (let i = 0; i < p.count; i++) {
+      const a = ids[i], l = Math.hypot(a[0], a[1], a[2]) || 1;
+      n.setXYZ(i, a[0] / l, a[1] / l, a[2] / l);
+    }
+    return geo;
+  }
+
+  function mesh(geo, m, pos, rot, scale) {
+    const o = new THREE.Mesh(geo, m);
+    if (pos) o.position.set(pos[0], pos[1], pos[2]);
+    if (rot) o.rotation.set(rot[0], rot[1], rot[2]);
+    if (scale) o.scale.set(scale[0], scale[1], scale[2]);
+    o.castShadow = o.receiveShadow = !m.transparent;
+    return o;
+  }
+
+  const ball = (r, m, pos, scale, rot, seg) => {
+    const s = seg || (r > 0.3 ? 40 : r > 0.09 ? 24 : 14);
+    return mesh(knead(new THREE.SphereGeometry(r, s, Math.round(s * 0.75)), r * 0.018, 1.6 / r), m, pos, rot, scale);
+  };
+  const pill = (r, len, m, pos, rot, scale) =>
+    mesh(knead(new THREE.CapsuleGeometry(r, len, 7, 16), r * 0.03, 1.2 / r), m, pos, rot, scale);
+  const ring = (R, r, m, pos, rot, arc, scale) =>
+    mesh(new THREE.TorusGeometry(R, r, 10, 40, arc || Math.PI * 2), m, pos, rot, scale);
+
+  function rbox(w, h, d, r, m, pos, rot) {
+    r = Math.min(r, w / 2, h / 2, d / 2);
+    const seg = 7, g = new THREE.BoxGeometry(1, 1, 1, seg, seg, seg);
+    const p = g.attributes.position, hs = 0.5 / seg;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      const sx = Math.sign(p.getX(i)), sy = Math.sign(p.getY(i)), sz = Math.sign(p.getZ(i));
+      v.set(p.getX(i) - sx * hs, p.getY(i) - sy * hs, p.getZ(i) - sz * hs).normalize().multiplyScalar(r);
+      p.setXYZ(i, sx * (w / 2 - r) + v.x, sy * (h / 2 - r) + v.y, sz * (d / 2 - r) + v.z);
+    }
+    return mesh(knead(g, 0), m, pos, rot);
+  }
+
+  /* Surface of revolution around Y from [radius, y] points; `warp` may edit each vertex. */
+  function revolve(pts, o) {
+    o = o || {};
+    const seg = o.seg || 32, rows = o.rows || pts.length * 4;
+    let line = pts.map(p => new THREE.Vector3(p[0], p[1], 0));
+    if (!o.sharp) line = new THREE.CatmullRomCurve3(line, false, 'centripetal').getPoints(rows);
+    const pos = [], uv = [], idx = [], v = new THREE.Vector3();
+    line.forEach((p, i) => {
+      for (let j = 0; j <= seg; j++) {
+        const a = (j / seg) * Math.PI * 2, r = Math.max(0, p.x);
+        v.set(Math.sin(a) * r, p.y, Math.cos(a) * r);
+        if (o.warp) o.warp(v, a % (Math.PI * 2), i / (line.length - 1));
+        pos.push(v.x, v.y, v.z);
+        uv.push(j / seg, i / (line.length - 1));
+      }
+    });
+    const w = seg + 1, down = pts[pts.length - 1][1] < pts[0][1]; // keep faces pointing outward
+    for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < seg; j++) {
+      const a = i * w + j, b = a + 1, c = a + w, d = c + 1;
+      if (down) idx.push(a, d, b, a, c, d); else idx.push(a, b, d, a, d, c);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return knead(g, o.amp || 0, o.freq || 6);
+  }
+
+  const cyl = (rt, rb, h, m, pos, rot, bevel) => {
+    const b = Math.min(bevel === undefined ? 0.03 : bevel, h / 2, Math.max(rt, rb) / 2), k = b * 0.3;
+    return mesh(revolve([
+      [0, -h / 2], [rb - b, -h / 2], [rb - k, -h / 2 + k], [rb, -h / 2 + b],
+      [rt, h / 2 - b], [rt - k, h / 2 - k], [rt - b, h / 2], [0, h / 2]
+    ], { sharp: true, seg: 28 }), m, pos, rot);
+  };
+
+  function tube(points, r, m) {
+    const g = new THREE.Group();
+    const curve = new THREE.CatmullRomCurve3(points.map(p => p.isVector3 ? p : new THREE.Vector3(...p)));
+    g.add(mesh(new THREE.TubeGeometry(curve, 18, r, 8), m));
+    [0, 1].forEach(t => { const e = curve.getPoint(t); g.add(ball(r, m, [e.x, e.y, e.z], null, null, 8)); });
+    return g;
+  }
+
+  /* Mesh whose shape is baked at three body weights and blended on the GPU. */
+  function bodyMesh(build, m, pos, rot) {
+    const base = build(0), heavy = build(MORPH_MAX), lean = build(MORPH_MIN);
+    base.morphAttributes.position = [heavy.attributes.position, lean.attributes.position];
+    base.morphAttributes.normal = [heavy.attributes.normal, lean.attributes.normal];
+    const o = mesh(base, m, pos, rot);
+    o.frustumCulled = false;
+    o.userData.keep = true;
+    S.parts.morphs.push(o);
+    return o;
+  }
+
+  /* Bake every still mesh in a group into one mesh per material (few draw calls). */
+  function bake(group) {
+    group.updateMatrixWorld(true);
+    const inv = group.matrixWorld.clone().invert(), buckets = new Map(), used = [];
+    (function walk(o) {
+      if (o.userData.keep) return;
+      if (o.isMesh) {
+        const k = o.material.uuid + (o.castShadow ? 1 : 0);
+        if (!buckets.has(k)) buckets.set(k, { m: o.material, cast: o.castShadow, list: [] });
+        buckets.get(k).list.push({ g: o.geometry, x: inv.clone().multiply(o.matrixWorld) });
+        used.push(o);
+      }
+      o.children.slice().forEach(walk);
+    })(group);
+    used.forEach(o => o.parent.remove(o));
+    buckets.forEach(b => {
+      let nv = 0, ni = 0;
+      b.list.forEach(e => { nv += e.g.attributes.position.count; ni += e.g.index ? e.g.index.count : e.g.attributes.position.count; });
+      const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = new Uint32Array(ni);
+      let vo = 0, io = 0;
+      b.list.forEach(e => {
+        const g = e.g.clone().applyMatrix4(e.x), c = g.attributes.position.count;
+        P.set(g.attributes.position.array, vo * 3);
+        N.set(g.attributes.normal.array, vo * 3);
+        if (g.attributes.uv) U.set(g.attributes.uv.array, vo * 2);
+        if (g.index) for (let i = 0; i < g.index.count; i++) I[io++] = g.index.getX(i) + vo;
+        else for (let i = 0; i < c; i++) I[io++] = i + vo;
+        vo += c;
+        g.dispose(); e.g.dispose();
+      });
+      const out = new THREE.BufferGeometry();
+      out.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      out.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+      out.setIndex(new THREE.BufferAttribute(I, 1));
+      const o = new THREE.Mesh(out, b.m);
+      o.castShadow = b.cast; o.receiveShadow = b.cast;
+      group.add(o);
+    });
+    return group;
+  }
+
+  function dispose(o) {
+    o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.userData.ownMat) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } });
+    if (o.parent) o.parent.remove(o);
+  }
+
+  /* Soft contact shadow under feet / furniture. */
+  function contact(r, x, z, op) {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 28), S.contactMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.042, z);
+    m.scale.setScalar(op || 1);
+    m.renderOrder = 2;
+    return m;
+  }
+
+  function label(draw, w, h, pw, ph) {
+    const c = document.createElement('canvas');
+    c.width = pw; c.height = ph;
+    draw(c.getContext('2d'), pw, ph);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.9 }));
+    o.userData.keep = o.userData.ownMat = true;
+    return o;
+  }
+
+  /* Place things on an ellipsoid head by yaw / pitch degrees. */
+  function onHead(H) {
+    const at = (yaw, pitch, lift) => {
+      const y = yaw * DEG, p = pitch * DEG;
+      const d = new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p));
+      const n = new THREE.Vector3(d.x / H[0], d.y / H[1], d.z / H[2]).normalize();
+      return { p: new THREE.Vector3(d.x * H[0], d.y * H[1], d.z * H[2]).addScaledVector(n, lift || 0), n };
+    };
+    const put = (o, yaw, pitch, lift, roll) => {
+      const s = at(yaw, pitch, lift);
+      o.position.copy(s.p);
+      o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), s.n);
+      if (roll) o.rotateZ(roll);
+      return o;
+    };
+    return { at, put };
+  }
+
+  /* ======================================================================
+   * CHARACTER
+   * ==================================================================== */
+  const HEAD = [0.5, 0.455, 0.47];
+  const HEAD_Y = 1.39;
+
+  /* A shell around the head, open where the face is. */
+  function hood(R, openDeg, m, tilt, scale) {
+    const end = Math.PI - openDeg * DEG, pts = [];
+    for (let i = 0; i <= 16; i++) { const a = (i / 16) * end; pts.push([R * Math.sin(a), -R * Math.cos(a)]); }
+    pts.push([R * 0.965 * Math.sin(end + 0.05), -R * 0.985 * Math.cos(end + 0.05)]);
+    pts.push([R * 0.9 * Math.sin(end + 0.02), -R * 0.9 * Math.cos(end + 0.02)]);
+    const g = revolve(pts, { sharp: true, seg: 44, amp: 0.006, freq: 6 });
+    g.rotateX(Math.PI / 2); // profile axis Y -> face axis Z
+    return mesh(g, m, [0, 0, 0], [tilt || 0, 0, 0], scale || [1.02, 0.95, 0.98]);
+  }
+
+  function buildFace(head, c, male, hairMat) {
+    const skin = mat(c.skinTone || '#F1C7A8');
+    const eyeMat = mat('#2A1A18', { rough: 0.16, smooth: true });
+    const white = mat('#FFFFFF', { rough: 0.25, smooth: true, glow: '#FFFFFF', glowI: 0.5 });
+    const H = onHead(HEAD);
+    const still = new THREE.Group();
+
+    const skull = ball(1, skin, null, HEAD, null, 48);
+    still.add(skull);
+    still.add(H.put(ball(0.034, mat(shade(c.skinTone || '#F1C7A8', -0.07)), null, [1.1, 0.85, 0.8]), 0, -9, 0.004));
+
+    const blush = mat('#F9828F', { alpha: 0.62, smooth: true });
+    [-1, 1].forEach(s => still.add(H.put(ball(0.078, blush, null, [1.1, 0.68, 0.16]), s * 37, -15, -0.003)));
+
+    // eyes
+    S.parts.eyes = [];
+    [-1, 1].forEach(s => {
+      const yaw = s * 21;
+      if (c.expression === 'wink' && s === 1) {
+        const pts = [-8, -4, 0, 4, 8].map(d => H.at(yaw + d, 1 - (d * d) / 12, 0.008).p);
+        still.add(tube(pts, 0.013, eyeMat));
+        return;
+      }
+      const eye = new THREE.Group();
+      eye.userData.keep = true;
+      eye.add(ball(1, eyeMat, null, [0.064, 0.088, 0.032], null, 22));
+      eye.add(ball(0.023, white, [0.02, 0.034, 0.026], [1, 1.1, 0.5]));
+      eye.add(ball(0.011, white, [-0.022, -0.032, 0.026], [1, 1, 0.5]));
+      if (!male) {
+        [0.9, 0.55].forEach((a, i) => {
+          eye.add(pill(0.008, 0.034, eyeMat, [s * (0.058 + i * -0.012), 0.058 + i * 0.02, 0.012], [0, 0, -s * a]));
+        });
+      }
+      H.put(eye, yaw, -1, 0.001);
+      head.add(eye);
+      S.parts.eyes.push(eye);
+    });
+
+    // brows
+    const browMat = male ? hairMat : mat('#5A3E36');
+    const firm = c.expression === 'determined';
+    [-1, 1].forEach(s => {
+      const pts = [12, 17, 22, 27].map((y, i) => H.at(s * y, (firm ? [13.5, 16, 18, 18.5] : [17, 19, 19.2, 17])[i], 0.006).p);
+      still.add(tube(pts, male ? 0.0155 : 0.0115, browMat));
+    });
+
+    // mouth
+    const lip = mat('#A63F4B', { rough: 0.5, smooth: true });
+    if (c.expression === 'happy') {
+      const sh = new THREE.Shape();
+      sh.moveTo(-0.08, 0.028);
+      sh.quadraticCurveTo(0, 0.012, 0.08, 0.028);
+      sh.bezierCurveTo(0.078, -0.075, -0.078, -0.075, -0.08, 0.028);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3, curveSegments: 16 });
+      const m = new THREE.Group();
+      m.add(mesh(g, mat('#7E2836', { rough: 0.5, smooth: true })));
+      m.add(ball(0.036, mat('#F47C8A', { rough: 0.5, smooth: true }), [0, -0.026, 0.012], [1.1, 0.55, 0.35]));
+      still.add(H.put(m, 0, -21, -0.004));
+    } else {
+      const w = firm ? 6 : 9.5, sag = firm ? 0.8 : 5;
+      const pts = [-1, -0.5, 0, 0.5, 1].map(t => H.at(t * w, -20.5 - sag * (1 - t * t), 0.005).p);
+      still.add(tube(pts, 0.0125, lip));
+    }
+
+    if (c.glasses) {
+      const gm = mat('#22304A', { rough: 0.35, smooth: true });
+      [-1, 1].forEach(s => {
+        still.add(H.put(ring(0.118, 0.0125, gm), s * 21, -1, 0.04));
+        still.add(tube([H.at(s * 36, 1, 0.045).p, H.at(s * 60, 2, 0.05).p, H.at(s * 84, 1, 0.035).p], 0.011, gm));
+      });
+      still.add(tube([H.at(-6.5, 2, 0.05).p, H.at(0, 4, 0.052).p, H.at(6.5, 2, 0.05).p], 0.011, gm));
+    }
+
+    if (male && c.beard) {
+      for (let y = -70; y <= 70; y += 10) {
+        const t = Math.abs(y) / 70;
+        still.add(H.put(ball(0.075, hairMat, null, [1.05, 1.0 - t * 0.12, 0.42]), y, -41 + 33 * Math.pow(t, 2.1), 0.002));
+      }
+      for (let y = -32; y <= 32; y += 16) still.add(H.put(ball(0.075, hairMat, null, [1.2, 0.9, 0.4]), y, -51, 0));
+    }
+    return still;
+  }
+
+  function buildHeadwear(head, still, c, archetype) {
+    const H = onHead(HEAD);
+    const male = archetype === 'muslim_m' || archetype === 'general_m';
+    const main = mat(c.headColor || '#0B1F3A');
+    const trim = mat(c.topColor || '#0D7DF2');
+    const cream = mat('#FFF8EE');
+    const hairOf = hat => (hat ? mat('#33241F') : main); // hats use headColor, hair under them stays natural
+    const style = c.headStyle;
+
+    const brim = (m, y, tilt) => { // sits above the brows; no hard shadow across the eyes
+      const b = ball(1, m, [0, y, 0.5], [0.36, 0.036, 0.27], [tilt || 0.1, 0, 0], 30);
+      b.castShadow = false;
+      return b;
+    };
+    if (archetype === 'muslim_f') {
+      const R = 0.545, open = 49, tilt = 0.1;
+      still.add(hood(R, open, main, tilt));
+      const lipAt = (rad, z, r, m) => {
+        const g = new THREE.Group();
+        g.add(ring(rad, r, m, [0, 0, z]));
+        g.rotation.x = tilt;
+        g.scale.set(1.02, 0.95, 0.98);
+        return g;
+      };
+      const rad = R * Math.sin(open * DEG), z = R * Math.cos(open * DEG);
+      still.add(lipAt(rad, z - 0.004, 0.034, main));
+      still.add(lipAt(rad - 0.028, z - 0.034, 0.03, cream)); // soft under-scarf edge
+      // folds pressed into the clay at the sides
+      const F = onHead([R * 1.02, R * 0.95, R * 0.98]);
+      [-1, 1].forEach(s => {
+        still.add(tube([F.at(s * 62, 28, -0.012).p, F.at(s * 78, 2, -0.008).p, F.at(s * 74, -30, -0.012).p], 0.02, main));
+        still.add(tube([F.at(s * 84, 38, -0.014).p, F.at(s * 100, 4, -0.01).p, F.at(s * 96, -34, -0.014).p], 0.02, main));
+      });
+      if (style === 'hijab_visor') {
+        still.add(brim(trim, 0.285, 0.3), ring(0.485, 0.03, trim, [0, 0.235, 0.0], [Math.PI / 2 - 0.04, 0, 0], null, [1.04, 1.02, 1.5]));
+      }
+      if (style === 'hijab_band') {
+        still.add(ring(0.487, 0.034, trim, [0, 0.25, 0.0], [Math.PI / 2 - 0.02, 0, 0], null, [1.03, 1.0, 1.7]));
+        still.add(ring(0.492, 0.012, cream, [0, 0.25, 0.0], [Math.PI / 2 - 0.02, 0, 0], null, [1.04, 1.02, 1.2]));
+      }
+      return;
+    }
+
+    // ears
+    [-1, 1].forEach(s => still.add(ball(0.085, mat(c.skinTone || '#F1C7A8'), [s * 0.505, -0.03, -0.01], [0.6, 1, 0.85])));
+
+    const hat = style === 'cap' || style === 'kufi';
+    const hair = hairOf(hat);
+    still.add(hood(0.515, male ? 79 : 76, hair, 0.62));
+
+    const lock = (yaw, pitch, w, h, roll, lift) => still.add(H.put(ball(1, hair, null, [w, h, 0.055], null, 18), yaw, pitch, lift || 0.014, roll));
+    const sweptFringe = () => {
+      [[-34, 37, 0.13, 0.085, 0.75], [-17, 42, 0.15, 0.085, 0.42], [2, 44, 0.15, 0.085, 0.18], [20, 42, 0.14, 0.085, -0.3], [36, 36, 0.12, 0.085, -0.8]]
+        .forEach(a => lock(...a));
+    };
+
+    if (style === 'kufi') {
+      const g = revolve([[0.455, 0.185], [0.468, 0.2], [0.462, 0.3], [0.445, 0.42], [0.41, 0.468], [0.3, 0.49], [0, 0.5]], { seg: 40, amp: 0.004 });
+      still.add(mesh(g, main, [0, 0, -0.02], [-0.05, 0, 0], [1.05, 1, 1]));
+      still.add(ring(0.463, 0.022, cream, [0, 0.205, -0.02], [Math.PI / 2 - 0.05, 0, 0], null, [1.05, 1, 1]));
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        still.add(ball(0.02, cream, [Math.sin(a) * 0.483, 0.315, Math.cos(a) * 0.46 - 0.02], [1, 1.3, 1]));
+      }
+    } else if (style === 'cap') {
+      const pts = [];
+      for (let i = 0; i <= 12; i++) { const a = (20 + (i / 12) * 70) * DEG; pts.push([0.545 * Math.cos(a), 0.515 * Math.sin(a)]); }
+      pts.unshift([0.5, 0.165]);
+      still.add(mesh(revolve(pts, { sharp: true, seg: 40, amp: 0.005 }), main, [0, 0.015, -0.015], [-0.06, 0, 0], [1, 1, 0.97]));
+      still.add(brim(trim, 0.225));
+      still.add(ball(0.04, trim, [0, 0.535, -0.04], [1, 0.6, 1]));
+      const f = onHead([0.545, 0.515, 0.53]);
+      still.add(f.put(ball(0.075, cream, null, [1, 1, 0.25]), 0, 40, 0.012));
+      if (!male) ponytail(head, hair, trim, true);
+    } else if (style === 'ponytail') {
+      sweptFringe(); ponytail(head, hair, trim);
+    } else if (style === 'bun') {
+      sweptFringe();
+      still.add(ball(0.2, hair, [0, 0.52, -0.2], [1.05, 0.9, 1]));
+      still.add(ring(0.12, 0.034, trim, [0, 0.41, -0.16], [Math.PI / 2 - 0.4, 0, 0]));
+    } else if (style === 'bob') {
+      sweptFringe();
+      [-1, 1].forEach(s => still.add(ball(1, hair, [s * 0.47, -0.15, -0.07], [0.115, 0.33, 0.24], [0, 0, s * 0.08], 24)));
+      still.add(ball(1, hair, [0, -0.13, -0.24], [0.49, 0.36, 0.3], null, 30));
+    } else if (style === 'wavy_neat') {
+      const r = rng(9);
+      [[-40, 38], [-24, 44], [-8, 47], [9, 46], [25, 43], [40, 37], [-30, 60], [-6, 64], [18, 62], [40, 57], [-60, 52], [64, 50], [0, 80]]
+        .forEach(p => still.add(H.put(ball(0.105 + r() * 0.025, hair, null, [1.1, 0.9, 0.75]), p[0], p[1], 0.03, r())));
+    } else {
+      // short sport / headband: chunky tufts swept to one side
+      [[-36, 38, 0.115, 0.08, 0.9], [-20, 45, 0.14, 0.09, 0.6], [-2, 48, 0.15, 0.095, 0.45], [17, 47, 0.14, 0.09, 0.3], [34, 41, 0.12, 0.08, -0.4]]
+        .forEach(a => lock(...a, 0.03));
+      [[-16, 66], [12, 70], [36, 62]].forEach(p => lock(p[0], p[1], 0.16, 0.11, 0.5, 0.03));
+      if (style === 'headband') still.add(ring(0.492, 0.03, trim, [0, 0.235, -0.01], [Math.PI / 2 - 0.05, 0, 0], null, [1.04, 1, 1.8]));
+    }
+  }
+
+  function ponytail(head, hair, tie, low) {
+    const g = new THREE.Group();
+    g.userData.keep = true;
+    // high and swept to one side so it reads from the front too
+    g.position.set(low ? 0.2 : 0.1, low ? -0.02 : 0.4, low ? -0.42 : -0.28);
+    g.add(ring(0.075, 0.034, tie, [0.03, 0.02, -0.02], [Math.PI / 2 - 0.5, 0.5, 0]));
+    [[0.08, 0.07, -0.05, 0.12], [0.21, 0.1, -0.07, 0.13], [0.35, 0.02, -0.06, 0.135], [0.44, -0.13, -0.03, 0.125], [0.48, -0.29, 0, 0.1], [0.48, -0.42, 0.02, 0.066], [0.46, -0.5, 0.03, 0.034]]
+      .forEach(p => g.add(ball(p[3], hair, [p[0], p[1] - (low ? 0.06 : 0), p[2]], [1, 1.15, 0.95])));
+    S.parts.tail = bakeKeep(g);
+    head.add(g);
+  }
+  const bakeKeep = g => { g.userData.keep = false; bake(g); g.userData.keep = true; return g; };
+
+  function buildCharacter(c) {
+    const P = S.parts;
+    P.morphs = []; P.tail = null; P.badge = null;
+    const root = new THREE.Group();
+    const arch = c.archetype;
+    const male = arch === 'muslim_m' || arch === 'general_m';
+    const hijab = arch === 'muslim_f';
+    const longTop = hijab || c.outfitStyle === 'tunic_sport';
+    const shortSleeve = arch !== 'muslim_f' && c.outfitStyle === 'sport_tee';
+    const suit = c.outfitStyle === 'tracksuit';
+
+    const skin = mat(c.skinTone || '#F1C7A8');
+    const top = mat(c.topColor || '#0D7DF2');
+    const topDark = mat(shade(c.topColor || '#0D7DF2', -0.16));
+    const pants = mat(c.pantsColor || '#1E293B');
+    const pantsDark = mat(shade(c.pantsColor || '#1E293B', -0.18));
+    const shoe = mat(c.shoeColor || '#FFFFFF');
+    const cream = mat('#FFF8EE');
+
+    /* torso: one soft lump of clay, reshaped by body weight */
+    const torso = m => {
+      const k = m * 0.22;
+      const pts = longTop
+        ? [[0, 0.27], [0.24 + k, 0.255], [0.335 + k * 1.05, 0.26], [0.345 + k * 1.1, 0.31], [0.31 + k * 1.15, 0.5], [0.275 + k * 0.95, 0.7], [0.235 + k * 0.5, 0.85], [0.16 + k * 0.2, 0.95], [0.1, 1.02]]
+        : [[0, 0.36], [0.2 + k, 0.35], [0.275 + k * 1.05, 0.365], [0.29 + k * 1.15, 0.42], [0.29 + k * 1.2, 0.55], [0.27 + k * 0.95, 0.71], [0.235 + k * 0.5, 0.85], [0.16 + k * 0.2, 0.95], [0.1, 1.02]];
+      return revolve(pts, {
+        rows: 34, seg: 36, amp: 0.006, freq: 7,
+        warp: (v, a) => {
+          if (longTop && v.y < 0.5) { const f = 1 + Math.cos(a * 8) * 0.022 * (0.5 - v.y) / 0.24; v.x *= f; v.z *= f; }
+          v.z *= 0.86;
+          const belly = Math.exp(-Math.pow((v.y - 0.53) / 0.16, 2));
+          if (v.z > 0) v.z += (0.012 + Math.max(0, m) * 0.13) * belly * Math.cos(Math.atan2(v.x, v.z));
+        }
+      });
+    };
+    root.add(bodyMesh(torso, top));
+
+    /* hem and collar details */
+    const hem = m => {
+      const k = m * 0.22, g = new THREE.TorusGeometry(1, 0.05, 8, 40);
+      g.rotateX(Math.PI / 2);
+      const r = (longTop ? 0.33 : 0.282) + k * 1.08;
+      g.scale(r, 0.45, r * 0.86);
+      g.translate(0, longTop ? 0.272 : 0.375, Math.max(0, m) * 0.02);
+      return knead(g, 0);
+    };
+    root.add(bodyMesh(hem, suit ? cream : topDark));
+    if (!hijab) root.add(ring(0.155, 0.03, suit ? cream : topDark, [0, 0.945, 0.0], [Math.PI / 2, 0, 0], null, [1, 0.9, 1]));
+
+    const frontZ = (m, y) => { // front surface of the torso, for pinned details
+      const k = m * 0.22, t = clamp((y - 0.55) / 0.3, 0, 1);
+      const r = 0.285 + k * 1.15 + t * (0.235 + k * 0.5 - 0.285 - k * 1.15);
+      return r * 0.86 + (0.012 + Math.max(0, m) * 0.13) * Math.exp(-Math.pow((y - 0.53) / 0.16, 2));
+    };
+    if (suit && !hijab) {
+      root.add(bodyMesh(m => {
+        const pts = [0.42, 0.52, 0.62, 0.72, 0.82, 0.9].map(y => new THREE.Vector3(0, y, frontZ(m, y) + 0.004));
+        return knead(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.013, 8), 0);
+      }, cream));
+    } else if (!hijab) {
+      // little pressed "B" badge
+      const b = new THREE.Group();
+      b.userData.keep = true;
+      b.add(ball(0.052, cream, null, [1, 1, 0.22]));
+      const l = label((g, w, h) => {
+        g.fillStyle = '#0B1F3A'; g.font = '800 92px "Plus Jakarta Sans", Arial, sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('B', w / 2, h / 2 + 6);
+      }, 0.08, 0.08, 128, 128);
+      l.position.z = 0.0135;
+      b.add(l);
+      P.badge = b;
+      P.badgeAt = m => {
+        const x = 0.11 + Math.max(0, m) * 0.04, y = 0.765, r = frontZ(m, y), side = 0.3 + Math.max(0, m) * 0.3;
+        const z = r * Math.sqrt(Math.max(0.2, 1 - (x * x) / (side * side)));
+        b.position.set(x, y, z + 0.012 + Math.max(0, m) * 0.03);
+        b.rotation.set(-0.2, Math.atan2(x, z) * 0.9, 0);
+      };
+      root.add(b);
+    }
+
+    /* hijab cape over the shoulders and chest */
+    if (hijab) {
+      const long = c.headStyle === 'hijab_drape';
+      const y0 = long ? 0.5 : 0.7, r0 = long ? 0.425 : 0.385;
+      root.add(bodyMesh(m => {
+        const k = m * 0.17;
+        return revolve([[r0 - 0.07 + k, y0 + 0.03], [r0 - 0.012 + k, y0], [r0 + k, y0 + 0.03], [r0 - 0.02 + k * 0.95, y0 + 0.13], [0.345 + k * 0.7, 0.88], [0.31 + k * 0.4, 0.97], [0.28, 1.1]], {
+          rows: 24, seg: 56, amp: 0.004,
+          warp: (v, a, t) => {
+            const f = 1 + Math.sin(a * 9 + 0.6) * 0.028 * Math.pow(1 - t, 1.3);
+            v.x *= f; v.z *= f * 0.95;
+            if (long) v.y -= Math.cos(a) * 0.05 * (1 - t); // slightly longer at the front
+          }
+        });
+      }, mat(c.headColor || '#0B1F3A')));
+    }
+
+    /* legs */
+    [-1, 1].forEach(s => {
+      const leg = new THREE.Group();
+      leg.position.set(s * 0.125, 0.45, 0);
+      leg.add(bodyMesh(m => {
+        const r = 0.118 + m * 0.05;
+        return revolve([[0, 0.08], [r * 0.7, 0.06], [r, -0.02], [r * 1.0, -0.15], [r * 0.94, -0.27], [r * 0.8, -0.33], [r * 0.55, -0.345], [0, -0.345]], { rows: 22, seg: 22, amp: 0.006, freq: 9 });
+      }, pants));
+      const st = new THREE.Group();
+      st.add(ring(0.09, 0.022, pantsDark, [0, -0.325, 0], [Math.PI / 2, 0, 0]));
+      if (suit) st.add(pill(0.012, 0.22, cream, [s * 0.117, -0.15, 0]));
+      st.add(ball(1, shoe, [0, -0.375, 0.045], [0.112, 0.078, 0.165], null, 24));
+      st.add(rbox(0.225, 0.05, 0.345, 0.025, cream, [0, -0.425, 0.045]));
+      st.add(pill(0.01, 0.07, top, [0, -0.312, 0.1], [0.5, 0, Math.PI / 2]), pill(0.01, 0.07, top, [0, -0.33, 0.135], [0.6, 0, Math.PI / 2]));
+      st.add(ball(0.03, top, [s * 0.1, -0.375, 0.02], [0.35, 0.8, 1.6]));
+      leg.add(bake(st));
+      root.add(leg);
+      P[s < 0 ? 'legL' : 'legR'] = leg;
+    });
+
+    /* arms with a soft elbow */
+    [-1, 1].forEach(s => {
+      const arm = new THREE.Group(), fore = new THREE.Group();
+      arm.position.set(s * 0.24, 0.845, 0);
+      const sleeve = (r0, r1, len) => m => {
+        const g = m * 0.032;
+        return revolve([[0, 0.075], [(r0 + g) * 0.72, 0.055], [r0 + g, 0], [r1 + g, -len], [(r1 + g) * 0.7, -len - 0.05], [0, -len - 0.06]], { rows: 18, seg: 20, amp: 0.004, freq: 9 });
+      };
+      if (shortSleeve) {
+        arm.add(bodyMesh(sleeve(0.085, 0.098, 0.1), top));
+        arm.add(bodyMesh(sleeve(0.062, 0.06, 0.17), skin));
+        fore.add(bodyMesh(sleeve(0.06, 0.055, 0.13), skin, [0, 0, 0]));
+      } else {
+        arm.add(bodyMesh(sleeve(0.085, 0.08, 0.17), top));
+        fore.add(bodyMesh(sleeve(0.08, 0.074, 0.12), top));
+      }
+      fore.position.y = -0.185;
+      const st = new THREE.Group();
+      if (!shortSleeve) st.add(ring(0.06, 0.02, suit ? cream : topDark, [0, -0.145, 0], [Math.PI / 2, 0, 0]));
+      st.add(ball(0.078, skin, [0, -0.205, 0], [0.95, 1, 0.9]));
+      st.add(ball(0.032, skin, [-s * 0.055, -0.185, 0.035], [0.9, 1.3, 0.9], [0, 0, -s * 0.5]));
+      if (s < 0) st.add(ring(0.062, 0.016, mat('#22304A'), [0, -0.12, 0], [Math.PI / 2, 0, 0]), rbox(0.05, 0.045, 0.022, 0.01, mat('#0D7DF2'), [0, -0.12, 0.068]));
+      fore.add(bake(st));
+      // hand weight, shown in the lifting pose
+      const db = new THREE.Group();
+      db.add(pill(0.018, 0.2, mat('#CBD5E1'), null, [0, 0, Math.PI / 2]));
+      [-1, 1].forEach(e => {
+        db.add(cyl(0.075, 0.075, 0.055, mat('#0D7DF2'), [e * 0.105, 0, 0], [0, 0, Math.PI / 2], 0.02));
+        db.add(cyl(0.055, 0.055, 0.04, mat('#22304A'), [e * 0.145, 0, 0], [0, 0, Math.PI / 2], 0.015));
+      });
+      db.position.set(0, -0.215, 0.05);
+      fore.add(bake(db));
+      db.visible = false;
+      arm.add(fore);
+      root.add(arm);
+      const L = s < 0 ? 'L' : 'R';
+      P['arm' + L] = arm; P['fore' + L] = fore; P['db' + L] = db;
+    });
+
+    /* head */
+    const head = new THREE.Group();
+    head.position.y = HEAD_Y;
+    const hatOn = c.headStyle === 'cap' || c.headStyle === 'kufi';
+    const beardMat = hatOn ? mat('#33241F') : mat(c.headColor || '#0B1F3A');
+    const still = buildFace(head, c, male, beardMat);
+    buildHeadwear(head, still, c, arch);
+    head.add(bake(still));
+    root.add(head);
+    P.head = head;
+    root.add(cyl(0.1, 0.11, 0.12, hijab ? mat(c.headColor || '#0B1F3A') : skin, [0, 0.97, 0]));
+    return root;
+  }
+
+  function applyMorph(m) {
+    const P = S.parts;
+    if (!P.morphs) return;
+    const heavy = Math.max(0, m) / MORPH_MAX, lean = Math.max(0, -m) / -MORPH_MIN;
+    P.morphs.forEach(o => { o.morphTargetInfluences[0] = heavy; o.morphTargetInfluences[1] = lean; });
+    P.armL.position.x = -(0.24 + m * 0.1); P.armR.position.x = 0.24 + m * 0.1;
+    P.legL.position.x = -(0.125 + m * 0.055); P.legR.position.x = 0.125 + m * 0.055;
+    P.head.scale.set(1 + m * 0.07, 1 + m * 0.02, 1 + m * 0.04);
+    if (P.badge) P.badgeAt(m);
+  }
+
+  /* ======================================================================
+   * PETS — cat, rabbit, bird, turtle, panda (no dogs)
+   * ==================================================================== */
+  function buildPet(c) {
+    const P = S.parts, g = new THREE.Group(), type = c.petType || 'cat';
+    P.petHead = P.petTail = null; P.petEyes = [];
+    if (type === 'none') return g;
+    const col = c.petColor || '#F59E0B';
+    const main = mat(col), deep = mat(shade(col, -0.18)), pale = mat('#FFF8EE');
+    const dark = mat('#2A2224'), pink = mat('#F9A3AE');
+    const eyeM = mat('#241817', { rough: 0.16, smooth: true }), white = mat('#FFFFFF', { rough: 0.25, smooth: true, glow: '#FFFFFF', glowI: 0.5 });
+    const head = new THREE.Group(), body = new THREE.Group(), face = new THREE.Group();
+    head.userData.keep = true;
+
+    const eyes = (H, yaw, pitch, r) => [-1, 1].forEach(s => {
+      const e = new THREE.Group();
+      e.userData.keep = true;
+      e.add(ball(1, eyeM, null, [r, r * 1.2, r * 0.5], null, 16), ball(r * 0.36, white, [r * 0.3, r * 0.42, r * 0.42], [1, 1, 0.5]));
+      H.put(e, s * yaw, pitch, 0);
+      head.add(e); P.petEyes.push(e);
+    });
+    const blush = (H, yaw, pitch, r) => [-1, 1].forEach(s => face.add(H.put(ball(r, mat('#F9828F', { alpha: 0.6, smooth: true }), null, [1.1, 0.7, 0.18]), s * yaw, pitch, 0)));
+    const smile = (H, pitch) => [-1, 1].forEach(s => face.add(tube([H.at(0, pitch, 0.004).p, H.at(s * 5, pitch - 5, 0.004).p, H.at(s * 11, pitch - 2, 0.004).p], 0.006, eyeM)));
+    const tail = (x, y, z) => { const t = new THREE.Group(); t.userData.keep = true; t.position.set(x, y, z); g.add(t); P.petTail = t; return t; };
+
+    if (type === 'cat') {
+      const R = [0.245, 0.21, 0.215], H = onHead(R);
+      body.add(ball(1, main, [0, 0.17, -0.02], [0.185, 0.2, 0.18], null, 26), ball(1, pale, [0, 0.16, 0.07], [0.115, 0.14, 0.1], null, 18));
+      [-1, 1].forEach(s => { body.add(ball(0.058, pale, [s * 0.075, 0.045, 0.14], [1, 0.8, 1.25]), ball(0.085, main, [s * 0.14, 0.075, 0.02], [0.8, 0.9, 1.25])); });
+      face.add(ball(1, main, null, R, null, 32));
+      [-1, 1].forEach(s => {
+        const ear = (r, h, m) => mesh(revolve([[0, 0], [r, 0], [r * 0.8, h * 0.4], [r * 0.4, h * 0.82], [0.012, h]], { seg: 18, rows: 14 }), m);
+        const a = ear(0.085, 0.15, main), b = ear(0.052, 0.105, pink);
+        a.position.set(s * 0.145, 0.13, -0.01); a.rotation.z = -s * 0.36; a.scale.z = 0.62;
+        b.position.set(s * 0.146, 0.142, 0.035); b.rotation.z = -s * 0.36; b.scale.z = 0.35;
+        face.add(a, b);
+        [-3, 5].forEach(p => face.add(tube([H.at(s * 40, -14 + p, 0.004).p, H.at(s * 58, -12 + p * 1.8, 0.05).p], 0.004, pale)));
+      });
+      [-14, 0, 14].forEach(y => face.add(tube([H.at(y, 36, 0.002).p, H.at(y * 0.9, 56, 0.002).p], 0.011, deep)));
+      face.add(H.put(ball(0.075, pale, null, [1.25, 0.72, 0.4]), 0, -21, -0.006), H.put(ball(0.018, pink, null, [1.3, 0.9, 0.8]), 0, -11, 0.018));
+      eyes(H, 25, 2, 0.032); blush(H, 46, -14, 0.034); smile(onHead([0.25, 0.215, 0.24]), -17);
+      head.position.set(0, 0.47, 0.03);
+      body.add(ring(0.115, 0.022, mat('#0D7DF2'), [0, 0.325, 0.02], [Math.PI / 2, 0, 0]), ball(0.03, mat('#F7C948', { rough: 0.4, metal: 0.25 }), [0, 0.3, 0.145]));
+      const t = tail(0.1, 0.08, -0.15);
+      t.add(tube([[0, 0, 0], [0.12, 0.03, -0.06], [0.2, 0.15, -0.04], [0.18, 0.28, 0]], 0.036, main), ball(0.042, pale, [0.18, 0.29, 0]));
+    } else if (type === 'rabbit') {
+      const R = [0.215, 0.2, 0.2], H = onHead(R);
+      body.add(ball(1, main, [0, 0.165, 0], [0.18, 0.18, 0.18], null, 26), ball(1, pale, [0, 0.155, 0.08], [0.11, 0.12, 0.1], null, 18), ball(0.075, pale, [0, 0.12, -0.18]));
+      [-1, 1].forEach(s => { body.add(ball(0.06, pale, [s * 0.09, 0.04, 0.13], [0.95, 0.7, 1.5]), ball(0.042, main, [s * 0.09, 0.2, 0.13], [1, 1.3, 1])); });
+      face.add(ball(1, main, null, R, null, 32));
+      [-1, 1].forEach(s => {
+        const ear = new THREE.Group();
+        ear.add(ball(1, main, [0, 0.19, 0], [0.062, 0.2, 0.042], null, 20), ball(1, pink, [0, 0.19, 0.026], [0.034, 0.145, 0.022], null, 16));
+        ear.position.set(s * 0.085, 0.14, -0.02); ear.rotation.set(-0.12, 0, -s * 0.2);
+        face.add(ear);
+      });
+      face.add(H.put(ball(0.06, pale, null, [1.3, 0.8, 0.4]), 0, -19, -0.005), H.put(ball(0.016, pink, null, [1.3, 0.9, 0.8]), 0, -9, 0.012));
+      eyes(H, 27, 3, 0.03); blush(H, 47, -13, 0.034); smile(onHead([0.22, 0.205, 0.222]), -15);
+      head.position.set(0, 0.44, 0.03);
+    } else if (type === 'bird') {
+      const R = [0.2, 0.19, 0.19], H = onHead(R), wood = mat('#B98555');
+      body.add(cyl(0.2, 0.22, 0.06, wood, [0, 0.03, 0]), pill(0.026, 0.3, wood, [0, 0.2, 0]), pill(0.028, 0.34, wood, [0, 0.375, 0], [0, 0, Math.PI / 2]));
+      face.add(ball(1, main, null, R, null, 32), ball(1, pale, [0, -0.04, 0.05], [0.145, 0.135, 0.155], null, 24));
+      face.add(mesh(revolve([[0, 0.075], [0.022, 0.045], [0.045, 0], [0, -0.01]], { seg: 14, rows: 12 }), mat('#F59331'), [0, -0.005, 0.175], [Math.PI / 2, 0, 0], [1.1, 1, 0.75]));
+      [-1, 1].forEach(s => face.add(ball(1, deep, [s * 0.185, -0.03, -0.01], [0.045, 0.1, 0.12], [0.35, 0, s * 0.2], 18), ball(0.028, mat('#F59331'), [s * 0.065, -0.185, 0.05], [1, 0.7, 1.4])));
+      [-1, 0, 1].forEach(s => face.add(ball(1, deep, [s * 0.03, 0.2 - Math.abs(s) * 0.012, -0.01], [0.02, 0.05, 0.025], [0, 0, -s * 0.5], 12)));
+      face.add(ball(1, deep, [0, -0.05, -0.22], [0.06, 0.03, 0.12], [0.35, 0, 0], 16));
+      eyes(H, 30, 12, 0.028); blush(H, 52, -4, 0.032);
+      head.position.set(0, 0.59, 0);
+    } else if (type === 'turtle') {
+      const green = mat('#A8D98A'), R = [0.15, 0.14, 0.15], H = onHead(R);
+      const shell = revolve([[0, 0.34], [0.12, 0.325], [0.215, 0.25], [0.262, 0.13], [0.25, 0.095], [0, 0.09]], { seg: 34, rows: 26, amp: 0.004 });
+      body.add(mesh(shell, main, null, null, [1, 1, 1.1]), ring(0.255, 0.034, pale, [0, 0.115, 0], [Math.PI / 2, 0, 0], null, [1, 1.1, 1]));
+      [[0, 0.335, 0, 1.15], [0.13, 0.285, 0.06, 0.9], [-0.13, 0.285, 0.06, 0.9], [0.09, 0.285, -0.13, 0.9], [-0.09, 0.285, -0.13, 0.9], [0, 0.285, 0.16, 0.9]]
+        .forEach(p => body.add(ball(0.055 * p[3], deep, [p[0], p[1], p[2]], [1, 0.42, 1], [p[2] * 2.2, 0, -p[0] * 2.4])));
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(q => body.add(ball(0.075, green, [q[0] * 0.185, 0.06, q[1] * 0.17], [1, 0.82, 1.15])));
+      face.add(ball(1, green, null, R, null, 28));
+      eyes(H, 30, 10, 0.028); blush(H, 52, -12, 0.026); smile(H, -14);
+      head.position.set(0, 0.26, 0.33);
+      const t = tail(0, 0.09, -0.29);
+      t.add(ball(0.04, green, null, [0.8, 0.7, 1.4]));
+    } else if (type === 'panda') {
+      const R = [0.25, 0.215, 0.215], H = onHead(R);
+      body.add(ball(1, pale, [0, 0.185, 0], [0.205, 0.205, 0.185], null, 28));
+      [-1, 1].forEach(s => {
+        body.add(ball(1, dark, [s * 0.18, 0.225, 0.05], [0.06, 0.11, 0.07], [0.5, 0, s * 0.55], 18), ball(0.08, dark, [s * 0.115, 0.06, 0.14], [0.95, 0.85, 1.1]), ball(0.036, pink, [s * 0.115, 0.065, 0.215], [1, 1, 0.4]));
+        face.add(ball(0.08, dark, [s * 0.185, 0.165, -0.02], [1, 1, 0.65]));
+        face.add(H.put(ball(1, dark, null, [0.062, 0.074, 0.018], null, 18), s * 26, 0, 0.001, s * 0.55));
+      });
+      face.add(ball(1, pale, null, R, null, 32), H.put(ball(0.022, dark, null, [1.35, 0.9, 0.8]), 0, -11, 0.008));
+      [-1, 1].forEach(s => {
+        const e = new THREE.Group(); e.userData.keep = true;
+        e.add(ball(0.026, white, null, [1, 1.15, 0.5]), ball(0.017, eyeM, [0, 0, 0.009], [1, 1.15, 0.6]), ball(0.006, white, [0.006, 0.008, 0.018]));
+        H.put(e, s * 25, 1, 0.018); head.add(e); P.petEyes.push(e);
+      });
+      blush(H, 48, -17, 0.034); smile(H, -17);
+      head.position.set(0, 0.475, 0.03);
+      body.add(ring(0.135, 0.036, main, [0, 0.325, 0.02], [Math.PI / 2, 0, 0], null, [1, 1, 1]), ball(1, main, [0.08, 0.255, 0.155], [0.036, 0.08, 0.024], [0, 0, 0.25], 14));
+    }
+    head.add(bake(face));
+    g.add(bake(body), head);
+    if (P.petTail) bakeKeep(P.petTail);
+    P.petHead = head;
+    P.petHeadY = head.position.y;
+    g.position.set(0.86, 0.035, 0.5);
+    g.rotation.y = -0.32;
+    g.scale.setScalar(1.08);
+    return g;
+  }
+
+  /* ======================================================================
+   * ROOMS
+   * ==================================================================== */
+  const SKY = {
+    morning: { top: '#BFE0FF', bottom: '#F4F9FF', hemi: '#FFFFFF', ground: '#F1E4D8', key: '#FFF6EA', keyI: 2.15, hemiI: 2.2, rim: '#CFE5FF', rimI: 0.7, glass: '#A9D8FF', glow: 0.12 },
+    warm:    { top: '#FFE3B8', bottom: '#FFF8EB', hemi: '#FFF6E8', ground: '#E2C6A0', key: '#FFDFAE', keyI: 2.35, hemiI: 1.95, rim: '#FFE9CF', rimI: 0.6, glass: '#FFDf9E', glow: 0.18 },
+sunset:  { top: '#F6B49A', bottom: '#FFEBD9', hemi: '#FFEDE2', ground: '#E3C3C0', key: '#FFCBA0', keyI: 2.3, hemiI: 1.95, rim: '#D9A8E8', rimI: 0.9, glass: '#FFB98A', glow: 0.25 },
+night:   { top: '#1B2E5C', bottom: '#4A629A', hemi: '#C9D5FA', ground: '#8E86A8', key: '#FFE4BC', keyI: 1.9, hemiI: 2.0, rim: '#7FA8FF', rimI: 1.3, glass: '#2B4888', glow: 0.35 }
+  };
+
+  function applyLight(name) {
+    const p = SKY[name] || SKY.morning;
+    const c = document.createElement('canvas');
+    c.width = 4; c.height = 256;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, p.top); gr.addColorStop(1, p.bottom);
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+    if (S.scene.background && S.scene.background.dispose) S.scene.background.dispose();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    S.scene.background = t;
+    S.hemi.color.set(p.hemi); S.hemi.groundColor.set(p.ground); S.hemi.intensity = p.hemiI;
+    S.key.color.set(p.key); S.key.intensity = p.keyI;
+    S.fill.intensity = name === 'night' ? 0.75 : 0.3;
+    S.rim.color.set(p.rim); S.rim.intensity = p.rimI;
+  }
+
+  function tree(sc, leaf, x, z) {
+    const g = new THREE.Group(), a = mat(leaf), b = mat(shade(leaf, 0.14));
+    g.add(mesh(revolve([[0, 0], [0.15, 0.01], [0.1, 0.12], [0.08, 0.5], [0.09, 0.8]], { seg: 16, amp: 0.01 }), mat('#A9744F')));
+    g.add(ball(0.42, a, [0, 1.02, 0]), ball(0.3, b, [0.28, 0.86, 0.12]), ball(0.29, a, [-0.28, 0.88, 0.08]), ball(0.26, b, [0.05, 1.36, 0.05]));
+    g.position.set(x, 0, z); g.scale.setScalar(sc);
+    return g;
+  }
+  function cloud(x, y, z, sc) {
+    const g = new THREE.Group(), m = mat('#FFFFFF');
+    g.add(ball(0.2, m, [0, 0, 0]), ball(0.15, m, [0.2, -0.03, 0]), ball(0.15, m, [-0.2, -0.04, 0]), ball(0.12, m, [0.08, 0.1, 0.04]));
+    g.position.set(x, y, z); g.scale.setScalar(sc);
+    return g;
+  }
+  function plant(x, z, pot) {
+    const g = new THREE.Group(), l1 = mat('#5FA777'), l2 = mat('#7CBF8C');
+    g.add(mesh(revolve([[0, 0.03], [0.13, 0.03], [0.15, 0.06], [0.2, 0.3], [0.205, 0.33], [0.17, 0.34], [0.16, 0.29], [0, 0.29]], { sharp: true, seg: 24, amp: 0.005 }), mat(pot)));
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.785 + 0.3, up = i % 2, L = new THREE.Group();
+      L.add(tube([[0, 0, 0], [0, 0.2, 0.03], [0, 0.34, 0.1]], 0.012, l1), ball(1, up ? l1 : l2, [0, 0.42, 0.14], [0.095, 0.17, 0.03], [0.5, 0, 0], 16));
+      L.position.y = 0.28; L.rotation.set(0, a, 0); L.children.forEach(o => { o.rotation.x += up ? 0.12 : 0.55; });
+      L.scale.setScalar(up ? 1.15 : 0.95);
+      g.add(L);
+    }
+    g.position.set(x, 0, z);
+    return g;
+  }
+  function trophy(x, z) {
+    const g = new THREE.Group(), gold = mat('#F2B632', { rough: 0.42, metal: 0.3 });
+    g.add(rbox(0.46, 0.44, 0.46, 0.07, mat('#FFF8EE'), [0, 0.25, 0]), rbox(0.24, 0.1, 0.24, 0.03, mat('#22304A'), [0, 0.52, 0]));
+    g.add(mesh(revolve([[0, 0.57], [0.08, 0.575], [0.035, 0.62], [0.03, 0.68], [0.1, 0.74], [0.155, 0.86], [0.165, 0.98], [0.14, 0.985], [0.12, 0.86], [0, 0.8]], { seg: 26, rows: 40 }), gold));
+    [-1, 1].forEach(s => g.add(ring(0.07, 0.02, gold, [s * 0.165, 0.88, 0], null, null)));
+    const st = new THREE.Shape();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.028 : 0.058, a = i * Math.PI / 5 + Math.PI / 2; st[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    g.add(mesh(new THREE.ExtrudeGeometry(st, { depth: 0.01, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 3 }), mat('#0D7DF2'), [0, 0.28, 0.235]));
+    g.position.set(x, 0.02, z);
+    return g;
+  }
+  function dumbbell(m, x, y, z, sc) {
+    const g = new THREE.Group();
+    g.add(pill(0.022, 0.2, mat('#D5DCE6'), null, [0, 0, Math.PI / 2]));
+    [-1, 1].forEach(s => g.add(cyl(0.085, 0.085, 0.08, m, [s * 0.13, 0, 0], [0, 0, Math.PI / 2], 0.028)));
+    g.position.set(x, y, z); g.scale.setScalar(sc || 1);
+    return g;
+  }
+  function equipment(kind) {
+    const g = new THREE.Group(), navy = mat('#22395E'), blue = mat('#0D7DF2'), sky = mat('#8CC4FA'), cream = mat('#FFF8EE'), coral = mat('#F2866B');
+    if (kind === 'dumbbells') {
+      const r = new THREE.Group();
+      [-1, 1].forEach(s => r.add(rbox(0.07, 0.68, 0.36, 0.03, cream, [s * 0.5, 0.36, 0])));
+      [0.2, 0.52].forEach(y => r.add(rbox(1.0, 0.055, 0.34, 0.025, cream, [0, y, 0], [0.12, 0, 0])));
+      [blue, coral, navy].forEach((m, i) => { r.add(dumbbell(m, -0.31 + i * 0.31, 0.315, 0.02, 0.72), dumbbell([sky, navy, blue][i], -0.31 + i * 0.31, 0.635, 0.02, 0.72)); });
+      r.position.set(-1.33, 0.02, -0.55); r.rotation.y = Math.PI / 2 - 0.1;
+      const k = new THREE.Group();
+      k.add(ball(0.155, blue, [0, 0.15, 0], [1, 0.95, 1]), ring(0.085, 0.026, navy, [0, 0.29, 0], null, null, [1, 1.1, 1]));
+      k.position.set(-1.12, 0.03, 0.55);
+      g.add(r, k, contact(0.24, -1.12, 0.55), contact(0.62, -1.28, -0.55));
+    } else if (kind === 'yoga_mat') {
+      const roll = new THREE.Group(), m = mat('#7CCBA2');
+      roll.add(cyl(0.12, 0.12, 0.72, m, null, [0, 0, Math.PI / 2], 0.03), ring(0.122, 0.018, cream, [-0.2, 0, 0], [0, Math.PI / 2, 0]), ring(0.122, 0.018, cream, [0.2, 0, 0], [0, Math.PI / 2, 0]), ring(0.055, 0.012, mat('#5FAE86'), [0.362, 0, 0], [0, Math.PI / 2, 0]));
+      roll.position.set(-1.12, 0.15, 0.6); roll.rotation.y = 0.5;
+      g.add(roll, ball(0.4, sky, [-1.3, 0.42, -0.45]), rbox(0.3, 0.13, 0.18, 0.035, coral, [-0.72, 0.1, -0.95], [0, 0.3, 0]), rbox(0.3, 0.13, 0.18, 0.035, cream, [-0.7, 0.23, -0.95], [0, -0.1, 0]));
+      g.add(contact(0.42, -1.3, -0.45), contact(0.36, -1.12, 0.6));
+    } else if (kind === 'treadmill') {
+      const t = new THREE.Group();
+      t.add(rbox(0.68, 0.13, 1.3, 0.06, navy, [0, 0.1, 0.1]), rbox(0.5, 0.05, 1.18, 0.022, mat('#3E4C66'), [0, 0.165, 0.12]));
+      [-1, 1].forEach(s => t.add(rbox(0.08, 0.05, 1.2, 0.02, blue, [s * 0.295, 0.18, 0.12]), pill(0.036, 0.85, cream, [s * 0.29, 0.6, -0.5], [-0.12, 0, 0]), pill(0.034, 0.3, cream, [s * 0.29, 0.88, -0.36], [Math.PI / 2, 0, 0])));
+      t.add(rbox(0.7, 0.3, 0.1, 0.045, navy, [0, 1.12, -0.55], [-0.35, 0, 0]), rbox(0.42, 0.18, 0.04, 0.02, mat('#9FD4FF', { glow: '#5DB4FF', glowI: 0.4 }), [0, 1.135, -0.5], [-0.35, 0, 0]));
+      t.position.set(-1.25, 0.02, -0.45); t.rotation.y = 0.42; t.scale.setScalar(0.92);
+      g.add(t, contact(0.75, -1.22, -0.4));
+    }
+    return g;
+  }
+
+  function windowFrame(p, w, h, arch) {
+    const g = new THREE.Group(), glass = mat(p.glass, { glow: p.glass, glowI: p.glow, smooth: true }), fr = mat(arch ? '#D08A60' : '#FFFFFF');
+    if (arch) {
+      const s = (a, b) => { const q = new THREE.Shape(); q.moveTo(-a, 0); q.lineTo(-a, b); q.absarc(0, b, a, Math.PI, 0, true); q.lineTo(a, 0); q.closePath(); return q; };
+      const ex = (q, d, m, z) => { const o = mesh(new THREE.ExtrudeGeometry(q, { depth: d, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 4, curveSegments: 20 }), m); o.position.z = z; return o; };
+      g.add(ex(s(w / 2, h * 0.62), 0.03, fr, 0), ex(s(w / 2 - 0.09, h * 0.6), 0.02, glass, 0.035));
+      g.children[1].position.y = 0.07;
+      g.add(pill(0.018, h * 0.95, fr, [0, h * 0.58, 0.085]), pill(0.018, w * 0.72, fr, [0, h * 0.5, 0.085], [0, 0, Math.PI / 2]), rbox(w + 0.16, 0.08, 0.18, 0.035, fr, [0, -0.02, 0.06]));
+    } else {
+      g.add(rbox(w, h, 0.09, 0.045, fr), rbox(w - 0.16, h - 0.16, 0.05, 0.02, glass, [0, 0, 0.035]));
+      g.add(pill(0.02, h - 0.2, fr, [0, 0, 0.06]), pill(0.02, w - 0.2, fr, [0, 0.02, 0.06], [0, 0, Math.PI / 2]), rbox(w + 0.14, 0.08, 0.2, 0.035, fr, [0, -h / 2 - 0.02, 0.07]));
+    }
+    return g;
+  }
+
+  function buildRoom(c) {
+    const P = S.parts, room = new THREE.Group(), theme = c.roomTheme || 'cozy_gym', p = SKY[c.roomLighting] || SKY.morning;
+    const still = new THREE.Group(), rugCol = c.matColor || '#0D7DF2', night = c.roomLighting === 'night';
+    P.walls = [];
+    const outdoor = theme === 'morning_park' || theme === 'beach_sunrise';
+    const cream = mat('#FFF8EE');
+
+    if (theme === 'morning_park') {
+      still.add(cyl(2.2, 2.05, 0.26, mat('#8CCB7F'), [0, -0.1, -0.15], null, 0.1), cyl(2.04, 1.75, 0.34, mat('#B98A63'), [0, -0.36, -0.15], null, 0.14));
+      const track = new THREE.Mesh(new THREE.RingGeometry(1.38, 1.95, 60, 1), mat('#EE9077'));
+      track.rotation.x = -Math.PI / 2; track.position.set(0, 0.038, -0.15); track.receiveShadow = true;
+      const lane = new THREE.Mesh(new THREE.RingGeometry(1.65, 1.68, 60, 1), cream);
+      lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.043, -0.15); lane.receiveShadow = true;
+      still.add(track, lane, tree(1.05, '#6DB06B', -1.3, -1.35), tree(0.85, '#7FBF6E', 1.45, -1.2), tree(0.6, '#5FA777', 0.5, -1.85));
+      const wood = mat('#C68E5C'), bench = new THREE.Group();
+      [-0.1, 0.06].forEach(z => bench.add(rbox(1.0, 0.06, 0.13, 0.028, wood, [0, 0.36, z])));
+      [0.54, 0.7].forEach(y => bench.add(rbox(1.0, 0.11, 0.05, 0.024, wood, [0, y, -0.2], [-0.12, 0, 0])));
+      [-1, 1].forEach(s => bench.add(rbox(0.07, 0.36, 0.3, 0.03, mat('#5B6B84'), [s * 0.4, 0.17, -0.03])));
+      bench.position.set(-0.15, 0.02, -1.3); still.add(bench);
+      const r = rng(5);
+      for (let i = 0; i < 12; i++) {
+        const a = r() * 6.28, d = 0.75 + r() * 0.5, x = Math.sin(a) * d, z = Math.cos(a) * d - 0.15, m = mat(['#FFFFFF', '#FFD66B', '#F9A3AE'][i % 3]);
+        if (z > -0.2 && Math.abs(x) < 0.8) continue;
+        for (let k = 0; k < 5; k++) still.add(ball(0.024, m, [x + Math.cos(k * 1.257) * 0.03, 0.09, z + Math.sin(k * 1.257) * 0.03], [1, 0.6, 1]));
+        still.add(ball(0.02, mat('#F7B733'), [x, 0.1, z]), pill(0.008, 0.05, mat('#5FA777'), [x, 0.055, z]));
+      }
+    } else if (theme === 'beach_sunrise') {
+      still.add(cyl(2.35, 2.2, 0.24, mat('#6CC6EA', { rough: 0.45 }), [0, -0.16, -0.15], null, 0.1), cyl(2.0, 2.05, 0.05, mat('#EAF9FF'), [0.12, -0.03, -0.28], null, 0.02), cyl(1.84, 1.95, 0.24, mat('#F7DDB2'), [0.1, -0.085, -0.3], null, 0.1));
+      const palm = new THREE.Group(), leaf = mat('#66B36E'), leaf2 = mat('#82C784');
+      for (let i = 0; i < 8; i++) palm.add(cyl(0.085 - i * 0.004, 0.105 - i * 0.004, 0.25, mat(i % 2 ? '#B98A5E' : '#C79A6C'), [Math.pow(i / 7, 2) * -0.3, 0.13 + i * 0.22, 0], [0, 0, i * 0.03], 0.03));
+      for (let f = 0; f < 7; f++) {
+        const fr = new THREE.Group();
+        for (let k = 0; k < 6; k++) fr.add(ball(1, f % 2 ? leaf : leaf2, [0, 0.06 - k * k * 0.014, 0.09 + k * 0.125], [0.13 - k * 0.014, 0.03, 0.11], [0.12 + k * 0.13, 0, 0], 12));
+        fr.position.set(-0.3, 1.8, 0); fr.rotation.y = f * 0.9; palm.add(fr);
+      }
+      [0, 2, 4].forEach(a => palm.add(ball(0.085, mat('#8A5A3B'), [-0.3 + Math.cos(a) * 0.1, 1.68, Math.sin(a) * 0.1])));
+      palm.position.set(1.4, 0.02, -1.15); still.add(palm);
+      const um = new THREE.Group();
+      um.add(pill(0.028, 1.5, cream, [0, 0.76, 0]));
+      for (let i = 0; i < 8; i++) {
+        const g = new THREE.SphereGeometry(0.72, 8, 10, i * Math.PI / 4, Math.PI / 4, 0, Math.PI / 2.5);
+        um.add(mesh(g, mat(i % 2 ? '#FFF8EE' : '#F2866B'), [0, 1.0, 0], null, [1, 0.75, 1]));
+      }
+      um.children.forEach(o => { if (o.material) o.material.side = THREE.DoubleSide; });
+      um.add(ball(0.05, cream, [0, 1.56, 0]));
+      um.position.set(-1.05, 0.02, -1.15); um.rotation.z = 0.12; still.add(um);
+      for (let k = 0; k < 5; k++) still.add(ball(1, mat('#F2866B'), [1.25 + Math.cos(k * 1.257) * 0.07, 0.055, -0.25 + Math.sin(k * 1.257) * 0.07], [0.075, 0.025, 0.035], [0, -k * 1.257, 0], 12));
+    } else {
+      const studio = theme === 'baytis_studio', arch = theme === 'moroccan_minimal';
+      const wallC = studio ? '#234777' : arch ? '#F6E6D2' : '#E6F0FA', dado = studio ? '#17335C' : arch ? '#DFA07A' : '#C9DFF5';
+      still.add(rbox(4.0, 0.26, 3.6, 0.11, mat(studio ? '#17335C' : arch ? '#D08A60' : '#D9B48A'), [0, -0.13, -0.05]));
+      // floor
+      const fl = !c.floorStyle || c.floorStyle === 'auto' ? (studio ? 'mat' : arch ? 'terrazzo' : 'wood') : c.floorStyle;
+      if (fl === 'wood') {
+        const tones = ['#E9C79B', '#E2BC8C', '#EDCFA6', '#DEB583'], r = rng(3);
+        for (let i = 0; i < 9; i++) { const cut = -0.6 + r() * 1.2, z = -1.62 + i * 0.395;
+          const a = cut + 1.88, b = 1.88 - cut;
+          still.add(rbox(a - 0.015, 0.06, 0.38, 0.02, mat(tones[i % 4]), [-1.88 + a / 2, 0.0, z]), rbox(b - 0.015, 0.06, 0.38, 0.02, mat(tones[(i + 2) % 4]), [cut + b / 2, 0.0, z])); }
+      } else if (fl === 'terrazzo') {
+        still.add(rbox(3.78, 0.06, 3.38, 0.03, mat('#FAF1E4'), [0, 0, -0.05]));
+        const r = rng(11);
+        for (let i = 0; i < 90; i++) still.add(ball(0.045 + r() * 0.04, mat(['#E2A07C', '#A9C4DF', '#D9C3A0', '#7E93AE'][i % 4]), [-1.75 + r() * 3.5, 0.026, -1.6 + r() * 3.1], [1, 0.14, 0.7], [0, r() * 3, 0], null));
+      } else {
+        const a = mat(studio ? '#3E6295' : '#B9D3EE'), b = mat(studio ? '#355786' : '#CFE2F6');
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) still.add(rbox(0.75, 0.06, 0.84, 0.025, (i + j) % 2 ? a : b, [-1.52 + i * 0.76, 0, -1.33 + j * 0.85]));
+      }
+      // walls — each folds down when it would block the camera
+      const back = new THREE.Group(), left = new THREE.Group();
+      const wall = (g, w) => g.add(rbox(w, 2.7, 0.16, 0.07, mat(wallC), [0, 1.33, 0]), rbox(w - 0.06, 0.72, 0.06, 0.028, mat(dado), [0, 0.38, 0.085]), rbox(w - 0.04, 0.07, 0.11, 0.03, mat(studio ? '#0D7DF2' : '#FFFFFF'), [0, 0.76, 0.085]));
+      wall(back, 4.0); wall(left, 3.6);
+      back.position.set(0, 0, -1.82); left.position.set(-1.96, 0, -0.05); left.rotation.y = Math.PI / 2;
+      if (studio) {
+        const sign = label((g, w, h) => {
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF';
+          g.font = '800 118px "Plus Jakarta Sans", Arial, sans-serif'; g.fillText('BAYTIS LAB', w / 2, h * 0.42);
+          g.fillStyle = '#8CC4FA'; g.font = '700 40px "Plus Jakarta Sans", Arial, sans-serif'; g.fillText('TRAIN  •  RECOVER  •  LEARN', w / 2, h * 0.82);
+        }, 1.8, 0.45, 1024, 256);
+        sign.position.set(0, 2.28, 0.09); back.add(sign);
+        [-1, 1].forEach(s => back.add(rbox(0.62, 1.12, 0.07, 0.035, mat('#0D7DF2'), [s * 1.3, 1.45, 0.09]), rbox(0.52, 1.02, 0.05, 0.025, mat('#B9DAF8', { rough: 0.3, smooth: true }), [s * 1.3, 1.45, 0.115])));
+        const led = mat('#7CC0FF', { glow: '#2F95FF', glowI: 1.1, smooth: true });
+        left.add(pill(0.028, 2.6, led, [0, 2.38, 0.1], [0, 0, Math.PI / 2]));
+        left.add(windowFrame(p, 1.15, 1.0)); left.children[left.children.length - 1].position.set(0.2, 1.55, 0.1);
+      } else {
+        const w = windowFrame(p, arch ? 1.0 : 1.25, arch ? 1.35 : 1.05, arch);
+        w.position.set(arch ? -1.1 : 1.05, arch ? 0.98 : 1.68, 0.09); back.add(w);
+        if (!arch) [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) back.add(pill(0.052, 0.98, mat(i % 2 ? '#FFFFFF' : '#F4F8FD'), [1.05 + s * (0.74 + i * 0.075), 1.66, 0.13])); });
+        if (!arch) back.add(pill(0.02, 1.85, mat('#D9B48A'), [1.05, 2.29, 0.15], [0, 0, Math.PI / 2]));
+        // shelf
+        const sx = arch ? 1.15 : -1.12, wood = mat(arch ? '#C98B5F' : '#D9B48A');
+        back.add(rbox(1.05, 0.07, 0.26, 0.03, wood, [sx, 1.55, 0.2]));
+        [['#0D7DF2', 0.28], ['#F2866B', 0.24], ['#FFFFFF', 0.3], ['#8CC4FA', 0.25]].forEach((b, i) => back.add(rbox(0.07, b[1], 0.17, 0.018, mat(b[0]), [sx - 0.4 + i * 0.085, 1.59 + b[1] / 2, 0.2], [0, 0, i === 3 ? -0.14 : 0])));
+        back.add(mesh(revolve([[0, 0], [0.07, 0], [0.1, 0.09], [0.05, 0.19], [0.06, 0.23]], { seg: 18, rows: 18 }), mat(arch ? '#DFA07A' : '#8CC4FA'), [sx + 0.12, 1.585, 0.2]));
+        back.add(ball(0.075, mat('#F2B632', { rough: 0.45, metal: 0.2 }), [sx + 0.36, 1.665, 0.2]));
+        // framed art
+        const art = new THREE.Group();
+        art.add(rbox(0.72, 0.86, 0.06, 0.03, mat(arch ? '#C98B5F' : '#FFFFFF')), rbox(0.6, 0.74, 0.03, 0.012, mat('#FFF8EE'), [0, 0, 0.025]), ball(0.15, mat('#F2866B'), [0.08, 0.12, 0.045], [1, 1, 0.12]), ball(1, mat('#0D7DF2'), [-0.05, -0.2, 0.04], [0.24, 0.11, 0.02]), ball(1, mat('#8CC4FA'), [0.1, -0.25, 0.045], [0.18, 0.08, 0.02]));
+        art.position.set(0.35, 1.68, 0.1); left.add(art);
+        if (arch) {
+          const lamp = new THREE.Group(), glow = mat('#FFD98A', { glow: '#FFB84D', glowI: night ? 1.4 : 0.7, smooth: true });
+          lamp.add(pill(0.008, 0.6, mat('#8A5A3B'), [0, 0.48, 0]), mesh(revolve([[0, -0.2], [0.1, -0.18], [0.17, 0], [0.09, 0.15], [0.03, 0.2]], { seg: 20, rows: 20 }), glow));
+          [0, 1, 2, 3, 4, 5].forEach(i => { const o = new THREE.Group(); o.add(tube([[0.1, -0.18, 0], [0.175, 0, 0], [0.09, 0.15, 0]], 0.012, mat('#B87333'))); o.rotation.y = i * 1.047; lamp.add(o); });
+          lamp.position.set(-0.85, 1.85, 0.42); left.add(lamp);
+        }
+      }
+      if (night) { // string of bulbs
+        const bulb = mat('#FFE2A1', { glow: '#FFC45E', glowI: 1.5, smooth: true }), pts = [];
+        for (let i = 0; i <= 8; i++) pts.push([-1.8 + i * 0.45, 2.52 - Math.sin((i % 4) / 4 * Math.PI) * 0.1, 0.14]);
+        back.add(tube(pts, 0.007, mat('#22304A')));
+        pts.forEach(q => back.add(ball(0.04, bulb, [q[0], q[1] - 0.05, q[2]], [1, 1.25, 1])));
+      }
+      [back, left].forEach(w => { w.userData.keep = true; room.add(w); w.userData.keep = false; bake(w); w.userData.keep = true; });
+      P.walls = [{ g: back, n: new THREE.Vector3(0, 0, 1) }, { g: left, n: new THREE.Vector3(1, 0, 0) }];
+    }
+
+    // sky toys for the outdoor islands
+    if (outdoor) {
+      still.add(cloud(-1.25, 2.5, -1.7, 0.95), cloud(1.05, 2.72, -1.8, 0.75));
+      if (night) still.add(ball(0.2, mat('#FFEFC2', { glow: '#FFE19A', glowI: 0.8 }), [0.1, 2.75, -1.9]));
+      else still.add(ball(0.22, mat('#FFCF5C', { glow: '#FFB938', glowI: 0.45 }), [-0.35, 2.75, -2.0]));
+    }
+
+    // rug
+    const rug = c.rugShape || 'rect', rm = mat(rugCol), rl = mat(shade(rugCol, 0.55));
+    if (rug === 'rect') {
+      still.add(rbox(2.0, 0.05, 1.42, 0.024, rm, [0, 0.03, 0.2]), rbox(1.78, 0.05, 1.2, 0.024, rl, [0, 0.033, 0.2]), rbox(1.68, 0.05, 1.1, 0.024, rm, [0, 0.036, 0.2]));
+      if (!outdoor) for (let i = 0; i < 11; i++) [-1, 1].forEach(s => still.add(pill(0.014, 0.06, rl, [s * 1.02, 0.03, -0.42 + i * 0.124], [0, 0, Math.PI / 2])));
+    } else if (rug === 'round') {
+      still.add(cyl(1.02, 1.02, 0.05, rm, [0, 0.03, 0.2], null, 0.02), cyl(0.86, 0.86, 0.05, rl, [0, 0.033, 0.2], null, 0.02), cyl(0.76, 0.76, 0.05, rm, [0, 0.036, 0.2], null, 0.02));
+    } else if (rug === 'cloud') {
+      [[0, 0.2, 0.75], [0.62, 0.3, 0.5], [-0.62, 0.3, 0.5], [0.35, -0.15, 0.48], [-0.35, -0.15, 0.48], [0.3, 0.65, 0.42], [-0.3, 0.65, 0.42]].forEach(q => still.add(cyl(q[2], q[2], 0.055, rm, [q[0], 0.033, q[1]], null, 0.026)));
+    }
+
+    still.add(equipment(c.roomDecor));
+    const acc = c.roomAccent || 'plant';
+    if (acc === 'plant' || acc === 'both') still.add(plant(outdoor ? 1.5 : 1.5, outdoor ? -0.35 : -1.3, theme === 'moroccan_minimal' ? '#D9825B' : '#FFF8EE'), contact(0.3, 1.5, outdoor ? -0.35 : -1.3));
+    if (acc === 'trophy' || acc === 'both') still.add(trophy(outdoor ? 0.75 : 0.8, -1.05), contact(0.38, outdoor ? 0.75 : 0.8, -1.05));
+    room.add(bake(still));
+    return room;
+  }
+
+  /* ======================================================================
+   * STAGE LIFECYCLE
+   * ==================================================================== */
+  function create() {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.LinearToneMapping;
+    renderer.toneMappingExposure = 0.95;
+    renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;';
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(27, 1, 0.1, 40);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1), key = new THREE.DirectionalLight(0xffffff, 1), rim = new THREE.DirectionalLight(0xffffff, 1);
+    key.position.set(2.6, 5.2, 4.6); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.025;
+    Object.assign(key.shadow.camera, { left: -2.9, right: 2.9, top: 3.1, bottom: -2.4, near: 1, far: 14 });
+    rim.position.set(-4, 3, -2.5);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.3); // gentle front light so faces always read
+    fill.position.set(0, 1.2, 6);
+    scene.add(hemi, key, rim, fill);
+    const pivot = new THREE.Group();
+    scene.add(pivot);
+
+    const cc = document.createElement('canvas');
+    cc.width = cc.height = 128;
+    const g = cc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(40,28,40,0.42)'); gr.addColorStop(0.55, 'rgba(40,28,40,0.17)'); gr.addColorStop(1, 'rgba(40,28,40,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+
+    S = {
+      renderer, scene, camera, hemi, key, rim, fill, pivot, mats: new Map(), bump: clayTexture(),
+      contactMat: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, depthWrite: false }),
+      parts: {}, keys: {}, pose: 'idle', autoRotate: false, rot: -0.1, rotShown: -0.1, vel: 0, drag: false,
+      zoom: 'near', cam: null, morph: 0, target: 0, pop: 0, petPop: 0, cur: null, raf: 0, last: 0, t: 0, onScreen: true, mount: null, blink: 2
+    };
+
+    const dom = renderer.domElement;
+    let lx = 0;
+    dom.addEventListener('pointerdown', e => { S.drag = true; lx = e.clientX; S.vel = 0; try { dom.setPointerCapture(e.pointerId); } catch (x) {} });
+    dom.addEventListener('pointermove', e => { if (!S.drag) return; const d = (e.clientX - lx) * 0.011; lx = e.clientX; S.rot += d; S.vel = d; });
+    ['pointerup', 'pointercancel'].forEach(n => dom.addEventListener(n, () => { S.drag = false; }));
+    dom.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); });
+    dom.addEventListener('webglcontextrestored', () => resume());
+    document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
+    if (window.ResizeObserver) S.ro = new ResizeObserver(resize); else window.addEventListener('resize', resize);
+    if (window.IntersectionObserver) S.io = new IntersectionObserver(en => { S.onScreen = en[en.length - 1].isIntersecting; S.onScreen ? resume() : pause(); });
+  }
+
+  function resize() {
+    if (!S || !S.mount) return;
+    const w = S.mount.clientWidth, h = S.mount.clientHeight;
+    if (!w || !h) return;
+    S.renderer.setSize(w, h, false);
+    S.camera.aspect = w / h;
+    S.camera.updateProjectionMatrix();
+  }
+
+  function update(cfg, morph) {
+    const c = cfg, key = (...k) => k.map(n => c[n]).join('|');
+    const room = key('roomTheme', 'roomLighting', 'roomDecor', 'roomAccent', 'floorStyle', 'rugShape', 'matColor');
+    const pet = key('petType', 'petColor');
+    const who = key('archetype', 'skinTone', 'headStyle', 'headColor', 'expression', 'glasses', 'beard', 'outfitStyle', 'topColor', 'pantsColor', 'shoeColor');
+    const first = !S.keys.who;
+    if (S.keys.room !== room) {
+      if (S.room) dispose(S.room);
+      applyLight(c.roomLighting);
+      S.room = buildRoom(c); S.pivot.add(S.room); S.keys.room = room;
+    }
+    if (S.keys.pet !== pet) {
+      if (S.pet) dispose(S.pet);
+      S.pet = buildPet(c); S.pivot.add(S.pet); S.keys.pet = pet; if (!first) S.petPop = 1;
+      if (S.petShadow) dispose(S.petShadow);
+      S.petShadow = null;
+      if (c.petType !== 'none') { S.petShadow = contact(0.34, 0.86, 0.5); S.petShadow.position.y = 0.066; S.pivot.add(S.petShadow); }
+    }
+    if (S.keys.who !== who) {
+      if (S.who) dispose(S.who);
+      S.who = buildCharacter(c); S.pivot.add(S.who); S.keys.who = who; if (!first) S.pop = 1;
+      if (!S.whoShadow) { S.whoShadow = contact(0.55, 0, 0.06); S.whoShadow.position.y = 0.066; S.pivot.add(S.whoShadow); }
+      applyMorph(S.morph);
+    }
+    if (typeof morph === 'number') { S.target = morph; if (first) { S.morph = morph; applyMorph(morph); } }
+  }
+
+  /* Pose targets; the animator eases between them so poses blend. */
+  function poseAt(name, t, m) {
+    const out = 0.2 + Math.max(0, m) * 0.42;
+    const o = { y: 0, ax: 0, az: out, e: -0.18, bx: 0, bz: out, f: -0.18, l: 0, r: 0, hx: 0, hy: 0, hz: 0, lean: 0, sq: Math.sin(t * 2.2) * 0.008, sway: 0 };
+    if (name === 'workout') {
+      const u = Math.sin(t * 3), v = Math.sin(t * 3 + Math.PI);
+      o.az = o.bz = out + 0.1; o.e = -1.25 - u * 0.95; o.f = -1.25 - v * 0.95; o.ax = o.bx = -0.15; o.hz = u * 0.05; o.sq = 0;
+    } else if (name === 'run') {
+      const s = Math.sin(t * 8.5);
+      o.y = Math.abs(Math.cos(t * 8.5)) * 0.09; o.ax = s * 0.85; o.bx = -s * 0.85; o.e = o.f = -1.45; o.l = -s * 0.75; o.r = s * 0.75; o.lean = 0.1; o.hy = s * 0.05; o.hx = -0.05;
+    } else if (name === 'cheer') {
+      const s = Math.abs(Math.sin(t * 5));
+      o.y = s * 0.2; o.az = o.bz = 2.25 + Math.sin(t * 10) * 0.12; o.e = o.f = -0.1; o.l = -0.15 * s; o.r = 0.15 * s; o.hz = Math.sin(t * 5) * 0.09; o.sq = s * 0.04 - 0.015;
+    } else if (name === 'wave') {
+      o.bz = 2.2; o.fz = Math.sin(t * 7) * 0.38; o.f = -0.1; o.hz = -0.09 + Math.sin(t * 3.5) * 0.03; o.sway = 0.02;
+    } else if (name === 'stretch') {
+      const s = Math.sin(t * 1.3);
+      o.az = 2.35 + s * 0.12; o.bz = 0.55 - s * 0.1; o.sway = -0.16 + s * 0.05; o.hz = -0.08; o.e = 0; o.f = -0.9;
+    } else {
+      o.ax = Math.sin(t * 1.5) * 0.05; o.bx = -o.ax; o.hy = Math.sin(t * 0.8) * 0.13; o.hz = Math.sin(t * 1.1) * 0.025;
+    }
+    if (o.fz === undefined) o.fz = 0;
+    return o;
+  }
+
+  function frame(now) {
+    S.raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000);
+    S.last = now; S.t += dt;
+    const t = S.t, P = S.parts, ease = k => 1 - Math.exp(-dt * k);
+
+    if (Math.abs(S.target - S.morph) > 0.0005) { S.morph += (S.target - S.morph) * ease(3.4); applyMorph(S.morph); }
+
+    if (!S.drag) { S.rot += S.vel; S.vel *= Math.exp(-dt * 5); if (S.autoRotate) S.rot += dt * 0.5; }
+    S.rotShown += (S.rot - S.rotShown) * ease(12);
+    S.pivot.rotation.y = S.rotShown;
+
+    // camera framing: narrow phones step back so nothing is cut off
+    const asp = S.camera.aspect, far = S.zoom === 'far';
+    const want = far ? { d: asp < 1.25 ? 10.2 : 9.2, y: 3.6, ly: 0.98 } : { d: asp < 0.95 ? 6.6 : 6.1, y: 1.95, ly: 1.03 };
+    if (!S.cam) S.cam = want;
+    ['d', 'y', 'ly'].forEach(k => { S.cam[k] += (want[k] - S.cam[k]) * ease(5); });
+    S.camera.position.set(0, S.cam.y, S.cam.d); S.camera.lookAt(0, S.cam.ly, 0);
+
+    P.walls.forEach(w => {
+      const facing = w.n.x * Math.cos(S.rotShown) * 0 + (w.n.z * Math.cos(S.rotShown) - w.n.x * Math.sin(S.rotShown));
+      const h = facing > -0.12 ? 1 : 0.045;
+      w.g.scale.y += (h - w.g.scale.y) * ease(8);
+    });
+
+    const o = poseAt(S.pose, t, S.morph);
+    if (!S.cur) S.cur = o;
+    Object.keys(o).forEach(k => { S.cur[k] += (o[k] - S.cur[k]) * ease(14); });
+    const q = S.cur;
+    P.armL.rotation.set(q.ax, 0, -q.az); P.armR.rotation.set(q.bx, 0, q.bz);
+    P.foreL.rotation.set(q.e, 0, 0); P.foreR.rotation.set(q.f, 0, q.fz);
+    P.legL.rotation.x = q.l; P.legR.rotation.x = q.r;
+    P.head.rotation.set(q.hx, q.hy, q.hz);
+    P.dbL.visible = P.dbR.visible = S.pose === 'workout';
+    S.pop *= Math.exp(-dt * 4.5); S.petPop *= Math.exp(-dt * 4.5);
+    const pop = Math.sin(t * 19) * S.pop * 0.07;
+    S.who.position.y = 0.065 + q.y;
+    S.who.rotation.set(q.lean, 0, q.sway);
+    S.who.scale.set(1 - q.sq * 0.6 - pop * 0.6, 1 + q.sq + pop, 1 - q.sq * 0.6 - pop * 0.6);
+    S.whoShadow.scale.setScalar((1 + S.morph * 0.5) * (1 - q.y * 1.6));
+    if (P.tail) { P.tail.rotation.x = Math.sin(t * 2.2) * 0.05 + (S.pose === 'run' ? Math.sin(t * 17) * 0.16 - 0.25 : 0); P.tail.rotation.z = Math.sin(t * 1.7) * 0.07; }
+
+    // blinking keeps the face alive
+    S.blink -= dt; if (S.blink < -0.13) S.blink = 2.2 + Math.random() * 2.6;
+    const lid = S.blink < 0 ? 0.1 : 1;
+    P.eyes.forEach(e => { e.scale.y += (lid - e.scale.y) * ease(38); });
+
+    if (P.petHead) {
+      const jump = S.pose === 'cheer' || S.pose === 'wave' ? Math.abs(Math.sin(t * 5.4 + 0.6)) * 0.12 : 0, pp = Math.sin(t * 19) * S.petPop * 0.09;
+      S.pet.position.y = 0.035 + jump;
+      S.pet.scale.set(1.08 - pp * 0.6, 1.08 + Math.sin(t * 2.6) * 0.012 + pp, 1.08 - pp * 0.6);
+      P.petHead.rotation.set(0, Math.sin(t * 0.9) * 0.16, Math.sin(t * 1.4 + 1) * 0.07);
+      P.petEyes.forEach(e => { e.scale.y += ((Math.sin(t * 0.9 + 2) > 0.992 ? 0.1 : 1) - e.scale.y) * ease(30); });
+      if (P.petTail) P.petTail.rotation.set(0, Math.sin(t * 2.6) * 0.3, Math.sin(t * 2.6) * 0.1);
+    }
+    S.renderer.render(S.scene, S.camera);
+  }
+
+  function pause() { if (S && S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; } }
+  function resume() { if (S && !S.raf && S.mount && S.onScreen && !document.hidden) { S.last = 0; S.raf = requestAnimationFrame(frame); } }
+
+  return {
+    mount(el, cfg, morph, opts) {
+      if (!S) create();
+      if (S.mount) { if (S.ro) S.ro.unobserve(S.mount); if (S.io) S.io.unobserve(S.mount); }
+      el.innerHTML = '';
+      el.appendChild(S.renderer.domElement);
+      S.mount = el; S.onScreen = true;
+      if (opts.who !== S.owner) { S.owner = opts.who; S.keys = {}; S.rot = S.rotShown = -0.1; }
+      S.pose = opts.pose; S.autoRotate = opts.autoRotate; S.zoom = opts.zoom;
+      update(cfg, morph);
+      resize();
+      if (S.ro) S.ro.observe(el);
+      if (S.io) S.io.observe(el);
+      resume();
+    },
+    detach() {
+      if (!S || !S.mount) return;
+      pause();
+      if (S.ro) S.ro.unobserve(S.mount);
+      if (S.io) S.io.unobserve(S.mount);
+      S.renderer.domElement.remove();
+      S.mount = null;
+    },
+    update(cfg, morph) { if (S && S.mount) update(cfg, morph); },
+    setMorph(m) { if (S) S.target = clamp(m, MORPH_MIN, MORPH_MAX); },
+    set(k, v) { if (S) S[k] = v; },
+    get active() { return Boolean(S && S.mount); },
+    get info() { return S && { calls: S.renderer.info.render.calls, tris: S.renderer.info.render.triangles, geos: S.renderer.info.memory.geometries, tex: S.renderer.info.memory.textures, raf: !!S.raf }; },
+    get debug() { return S; },
+    // test hook: draw one frame at a chosen angle and time
+    snap(rot, time) {
+      if (!S) return;
+      pause();
+      S.rot = rot; S.rotShown = rot; S.vel = 0; S.pop = S.petPop = 0;
+      for (let i = 0; i < 70; i++) { S.t = time || 1; S.last = -50; frame(0); pause(); }
+    }
+  };
+})();
+
+/* ============================================================================
+ * TAB 0.5: CLAY CHARACTER & ROOM
+ * - Muslim women / men and general women / men, always in modest sportswear
+ * - Body follows real weight records, with a before / now / goal time machine
+ * - Pets: cat, rabbit, bird, turtle, panda or none (NO dogs)
+ * - Everything is stored as JSON in Clients.avatar_config (same column as before)
  * ========================================================================== */
 const DEFAULT_AVATAR_CONFIG = {
   archetype: 'muslim_f', // 'muslim_f' | 'muslim_m' | 'general_f' | 'general_m'
@@ -2022,7 +3333,10 @@ const DEFAULT_AVATAR_CONFIG = {
   petColor: '#F59E0B',
   petName: 'น้องมีมี่',
   roomTheme: 'cozy_gym', // 'cozy_gym' | 'morning_park' | 'beach_sunrise' | 'baytis_studio' | 'moroccan_minimal'
-  roomDecor: 'dumbbells', // 'dumbbells' | 'yoga_mat' | 'trophy' | 'minimal'
+  roomDecor: 'dumbbells', // 'dumbbells' | 'yoga_mat' | 'treadmill' | 'minimal'
+  roomAccent: '', // 'plant' | 'trophy' | 'both' | 'none'
+  floorStyle: 'auto', // 'auto' | 'wood' | 'terrazzo' | 'mat'
+  rugShape: 'rect', // 'rect' | 'round' | 'cloud' | 'none'
   roomLighting: 'morning', // 'morning' | 'warm' | 'sunset' | 'night'
   matColor: '#0D7DF2',
   heightCm: '',
@@ -2038,16 +3352,20 @@ const AVATAR_SKIN_TONES = [
 ];
 
 const AVATAR_COLORS = [
-  { id: '#0B1F3A', label: 'Deep Navy' },
-  { id: '#0D7DF2', label: 'Sport Blue' },
-  { id: '#059669', label: 'Emerald' },
-  { id: '#334155', label: 'Charcoal' },
-  { id: '#E11D48', label: 'Rose Sport' },
-  { id: '#7C3AED', label: 'Lavender' },
-  { id: '#D97706', label: 'Sand Amber' },
-  { id: '#F8FAFC', label: 'Pure White' },
-  { id: '#C8A98E', label: 'Warm Beige' },
-  { id: '#111827', label: 'Jet Black' }
+  { id: '#0B1F3A', label: 'กรมท่า' },
+  { id: '#0D7DF2', label: 'ฟ้าสปอร์ต' },
+  { id: '#8CC4FA', label: 'ฟ้าอ่อน' },
+  { id: '#059669', label: 'เขียวมรกต' },
+  { id: '#9CCFB0', label: 'เขียวมิ้นต์' },
+  { id: '#E11D48', label: 'ชมพูเข้ม' },
+  { id: '#F4B6C2', label: 'ชมพูอ่อน' },
+  { id: '#D97706', label: 'อำพัน' },
+  { id: '#C8A98E', label: 'เบจอุ่น' },
+  { id: '#6B4632', label: 'น้ำตาล' },
+  { id: '#F8FAFC', label: 'ขาว' },
+  { id: '#334155', label: 'เทาเข้ม' },
+  { id: '#1E293B', label: 'เทาดำ' },
+  { id: '#111827', label: 'ดำ' }
 ];
 
 const PET_COLORS = [
@@ -2055,7 +3373,46 @@ const PET_COLORS = [
   { id: '#F8FAFC', label: 'ขาวนุ่ม' },
   { id: '#94A3B8', label: 'เทาบริติช' },
   { id: '#D6B896', label: 'ครีมลาเต้' },
-  { id: '#334155', label: 'เทาดำ' }
+  { id: '#7CBF8C', label: 'เขียวใบไม้' },
+  { id: '#8CC4FA', label: 'ฟ้าอ่อน' },
+  { id: '#F4B6C2', label: 'ชมพูอ่อน' },
+  { id: '#475569', label: 'เทาดำ' }
+];
+
+const AVATAR_HEAD_STYLES = {
+  muslim_f: [
+    { id: 'hijab_sport', label: 'ฮิญาบสปอร์ต' },
+    { id: 'hijab_drape', label: 'ฮิญาบคลุมยาว' },
+    { id: 'hijab_visor', label: 'ฮิญาบ + หมวกบังแดด' },
+    { id: 'hijab_band', label: 'ฮิญาบ + ผ้าคาด' }
+  ],
+  muslim_m: [
+    { id: 'kufi', label: 'หมวกกูปียะห์' },
+    { id: 'cap', label: 'หมวกแก๊ป' },
+    { id: 'short_sport', label: 'ผมสั้น' },
+    { id: 'wavy_neat', label: 'ผมหยักศก' }
+  ],
+  general_f: [
+    { id: 'ponytail', label: 'มัดหางม้า' },
+    { id: 'bun', label: 'มวยผม' },
+    { id: 'bob', label: 'ผมบ๊อบ' },
+    { id: 'cap', label: 'หมวกแก๊ป' }
+  ],
+  general_m: [
+    { id: 'short_sport', label: 'ผมสั้นสปอร์ต' },
+    { id: 'wavy_neat', label: 'ผมหยักศก' },
+    { id: 'cap', label: 'หมวกแก๊ป' },
+    { id: 'headband', label: 'ผ้าคาดหัว' }
+  ]
+};
+
+const AVATAR_POSES = [
+  { id: 'idle', label: 'ยืน' },
+  { id: 'wave', label: 'ทักทาย' },
+  { id: 'workout', label: 'ยกเวท' },
+  { id: 'run', label: 'วิ่ง' },
+  { id: 'stretch', label: 'ยืดตัว' },
+  { id: 'cheer', label: 'ดีใจ' }
 ];
 
 function parseAvatarConfig(client) {
@@ -2065,7 +3422,13 @@ function parseAvatarConfig(client) {
       parsed = typeof client.avatar_config === 'string' ? JSON.parse(client.avatar_config) : client.avatar_config;
     } catch (e) { parsed = {}; }
   }
-  return { ...DEFAULT_AVATAR_CONFIG, ...(parsed || {}) };
+  const cfg = { ...DEFAULT_AVATAR_CONFIG, ...(parsed || {}) };
+  // Rooms saved before plants / trophies became their own option
+  if (!cfg.roomAccent) cfg.roomAccent = cfg.roomDecor === 'trophy' ? 'both' : 'plant';
+  if (cfg.roomDecor === 'trophy') cfg.roomDecor = 'minimal';
+  const heads = AVATAR_HEAD_STYLES[cfg.archetype] || AVATAR_HEAD_STYLES.muslim_f;
+  if (!heads.some(h => h.id === cfg.headStyle)) cfg.headStyle = heads[0].id;
+  return cfg;
 }
 
 function getOrInitAvatarDraft(client) {
@@ -2073,7 +3436,8 @@ function getOrInitAvatarDraft(client) {
     return STATE.avatarDraft.cfg;
   }
   const cfg = parseAvatarConfig(client);
-  STATE.avatarDraft = { clientId: client.client_id, cfg };
+  STATE.avatarDraft = { clientId: client.client_id, cfg, dirty: false };
+  STATE.avatarBodyPreview = 'current';
   return cfg;
 }
 
@@ -2081,158 +3445,233 @@ function computeBodyMetrics(client, kpis, photos, cfg) {
   const entries = [];
   (kpis || []).forEach(k => {
     const w = Number(k.weight_kg || 0);
-    if (w > 20 && w < 250) entries.push({ date: String(k.date || ''), w, src: 'KPI' });
+    if (w > 20 && w < 250) entries.push({ date: String(k.date || ''), w });
   });
   (photos || []).forEach(p => {
     const w = Number(p.weight_kg || 0);
-    if (w > 20 && w < 250) entries.push({ date: String(p.date || ''), w, src: 'Photo' });
+    if (w > 20 && w < 250) entries.push({ date: String(p.date || ''), w });
   });
   entries.sort((a, b) => a.date.localeCompare(b.date));
 
   const startW = entries.length ? entries[0].w : null;
   const currentW = entries.length ? entries[entries.length - 1].w : null;
   const heightCm = Number(cfg.heightCm || 0);
-  const targetW = Number(cfg.targetWeightKg || 0) || (startW ? Math.max(45, Math.round((startW - 7) * 10) / 10) : null);
-  const hasComparison = entries.length >= 2 || (currentW !== null && (heightCm > 100 || Number(cfg.targetWeightKg || 0) > 25));
+  const hasHeight = heightCm >= 120 && heightCm <= 220;
+  const typedGoal = Number(cfg.targetWeightKg || 0);
+  const targetW = typedGoal > 25 && typedGoal < 250 ? typedGoal : null; // never guessed
+  const hasHistory = entries.length >= 2;
+  const hasComparison = hasHistory || (currentW !== null && (hasHeight || targetW !== null));
 
   const clampMorph = (v) => Math.max(-0.28, Math.min(0.58, v));
   const morphForWeight = (w) => {
     if (!w || !hasComparison) return 0;
-    if (heightCm >= 120 && heightCm <= 220) {
-      const bmi = w / Math.pow(heightCm / 100, 2);
-      return clampMorph((bmi - 21.5) * 0.048);
-    }
-    if (targetW && targetW > 25) {
-      return clampMorph((w - targetW) * 0.036);
-    }
-    // Fallback relative to start weight
-    const diffFromStart = w - startW;
-    return clampMorph(0.24 + diffFromStart * 0.04);
+    if (hasHeight) return clampMorph((w / Math.pow(heightCm / 100, 2) - 21.5) * 0.048);
+    if (targetW) return clampMorph((w - targetW) * 0.036);
+    return clampMorph((w - startW) * 0.04); // no height, no goal: day one is the standard shape
   };
 
-  const startMorph = hasComparison ? morphForWeight(startW) : 0;
-  const currentMorph = hasComparison ? morphForWeight(currentW) : 0;
-  const goalMorph = hasComparison ? morphForWeight(targetW) : -0.1;
-  const deltaW = (startW !== null && currentW !== null && entries.length >= 2) ? Number((currentW - startW).toFixed(2)) : null;
+  let mode = STATE.avatarBodyPreview;
+  if ((mode === 'start' && !hasHistory) || (mode === 'goal' && (!targetW || !hasComparison))) mode = 'current';
+  const shownW = mode === 'start' ? startW : mode === 'goal' ? targetW : currentW;
+  const activeMorph = morphForWeight(shownW);
 
-  let activeMorph = currentMorph;
-  let activeWeightLabel = currentW ? currentW + ' kg' : 'มาตรฐาน';
-  if (STATE.avatarBodyPreview === 'start' && hasComparison) {
-    activeMorph = startMorph;
-    activeWeightLabel = startW + ' kg (วันแรก)';
-  } else if (STATE.avatarBodyPreview === 'goal' && hasComparison) {
-    activeMorph = goalMorph;
-    activeWeightLabel = targetW + ' kg (เป้าหมาย)';
+  let bodyStageText = 'หุ่นมาตรฐาน — รอข้อมูลน้ำหนักเพื่อเปรียบเทียบ';
+  if (hasComparison) {
+    bodyStageText = mode === 'start' ? 'หุ่นจากน้ำหนักที่บันทึกครั้งแรก'
+      : mode === 'goal' ? 'หุ่นตามน้ำหนักเป้าหมายที่ตั้งไว้'
+      : 'หุ่นจากน้ำหนักล่าสุดที่บันทึก';
   }
-
-  let bodyStageText = 'หุ่นมาตรฐาน';
-  if (!hasComparison) bodyStageText = 'หุ่นมาตรฐาน (รอข้อมูลเปรียบเทียบ)';
-  else if (activeMorph >= 0.34) bodyStageText = 'ช่วงเริ่มต้นสร้างวินัย';
-  else if (activeMorph >= 0.14) bodyStageText = 'กำลังปั้นหุ่นต่อเนื่อง';
-  else if (activeMorph >= -0.06) bodyStageText = 'หุ่นสมส่วนฟิตแอนด์เฟิร์ม';
-  else bodyStageText = 'หุ่นลีนแข็งแรงระดับนักกีฬา';
-
   return {
-    entriesCount: entries.length,
-    hasComparison,
-    startW,
-    currentW,
-    targetW,
-    deltaW,
-    heightCm,
-    startMorph,
-    currentMorph,
-    goalMorph,
+    entriesCount: entries.length, hasComparison, hasHistory, mode, startW, currentW, targetW, heightCm,
+    deltaW: hasHistory ? Number((currentW - startW).toFixed(2)) : null,
+    toGoalW: targetW && currentW ? Number((targetW - currentW).toFixed(2)) : null,
     activeMorph,
-    activeWeightLabel,
+    activeWeightLabel: shownW ? shownW + ' kg' : 'มาตรฐาน',
     bodyStageText
   };
 }
 
-function updateAvatarField(field, value, needsFullRender) {
+/* ---------- small view helpers ---------- */
+const AV_PILL = 'rounded-xl font-semibold border transition whitespace-nowrap active:scale-[0.97]';
+const AV_ON = 'bg-[#0B1F3A] text-white border-[#0B1F3A]';
+const AV_OFF = 'bg-white text-[#3B4D66] border-[#0B1F3A]/10 hover:border-[#0D7DF2]/40';
+
+function avPills(field, options, current) {
+  return `<div class="flex flex-wrap gap-2">${options.map(o => `
+    <button type="button" aria-pressed="${current === o.id}" onclick="updateAvatarField('${field}','${o.id}')"
+      class="px-3.5 min-h-[40px] text-xs ${AV_PILL} ${current === o.id ? AV_ON : AV_OFF}">${o.label}</button>`).join('')}</div>`;
+}
+function avCards(field, options, current) {
+  return `<div class="grid grid-cols-2 gap-2">${options.map(o => `
+    <button type="button" aria-pressed="${current === o.id}" onclick="updateAvatarField('${field}','${o.id}')"
+      class="px-3.5 py-3 rounded-2xl border text-left transition active:scale-[0.98] ${current === o.id ? 'bg-[#EBF4FF] border-[#0D7DF2]' : 'bg-white border-[#0B1F3A]/10 hover:border-[#0D7DF2]/40'}">
+      <span class="block text-[13px] font-bold text-[#0B1F3A]">${o.label}</span>
+      <span class="block text-[11px] text-[#6B7C93] mt-0.5 leading-snug">${o.sub}</span>
+    </button>`).join('')}</div>`;
+}
+function avSwatches(field, palette, current) {
+  return `<div class="flex flex-wrap gap-2.5">${palette.map(c => `
+    <button type="button" aria-pressed="${current === c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}" onclick="updateAvatarField('${field}','${c.id}')"
+      class="w-9 h-9 rounded-full transition active:scale-95" style="background:${c.id};box-shadow:${current === c.id ? '0 0 0 2px #fff, 0 0 0 4px #0D7DF2' : 'inset 0 0 0 1px rgba(11,31,58,0.14)'}"></button>`).join('')}</div>`;
+}
+const avGroup = (title, body) => `<section><h4 class="text-xs font-bold text-[#0B1F3A] mb-2.5">${title}</h4>${body}</section>`;
+
+function renderAvatarPanel(cfg, metrics) {
+  const tab = STATE.avatarSubTab;
+  const male = cfg.archetype === 'muslim_m' || cfg.archetype === 'general_m';
+  const hijab = cfg.archetype === 'muslim_f';
+  if (tab === 'outfit') {
+    const outfits = [
+      { id: 'tunic_sport', label: 'เสื้อคลุมสะโพก', sub: 'แขนยาว ทรงยาวมิดชิด' },
+      { id: 'modest_long', label: 'แขนยาวสปอร์ต', sub: 'เรียบง่าย คล่องตัว' },
+      { id: 'tracksuit', label: 'แทร็กสูท', sub: 'แขนยาว มีแถบข้าง' },
+      { id: 'sport_tee', label: 'เสื้อยืดกีฬา', sub: 'แขนสั้น กางเกงขายาว' }
+    ].filter(o => !hijab || o.id !== 'sport_tee').map(o => (hijab && o.id === 'modest_long' ? { ...o, sub: 'แขนยาว คลุมสะโพก' } : o));
+    return avGroup('ทรงชุด', avCards('outfitStyle', outfits, cfg.outfitStyle))
+      + avGroup('สีเสื้อ', avSwatches('topColor', AVATAR_COLORS, cfg.topColor))
+      + avGroup('สีกางเกงขายาว', avSwatches('pantsColor', AVATAR_COLORS, cfg.pantsColor))
+      + avGroup('สีรองเท้า', avSwatches('shoeColor', AVATAR_COLORS, cfg.shoeColor));
+  }
+  if (tab === 'pet') {
+    return avGroup('เพื่อนคู่ใจ', avPills('petType', [
+      { id: 'cat', label: 'น้องแมว' }, { id: 'rabbit', label: 'น้องกระต่าย' }, { id: 'bird', label: 'นกน้อย' },
+      { id: 'turtle', label: 'น้องเต่า' }, { id: 'panda', label: 'หมีแพนด้า' }, { id: 'none', label: 'ไม่แสดง' }
+    ], cfg.petType)) + (cfg.petType === 'none' ? '' :
+      avGroup(cfg.petType === 'panda' ? 'สีผ้าพันคอ' : cfg.petType === 'turtle' ? 'สีกระดอง' : 'สีน้อง', avSwatches('petColor', PET_COLORS, cfg.petColor))
+      + avGroup('ชื่อน้อง', `<input type="text" maxlength="20" value="${esc(cfg.petName || '')}" placeholder="เช่น น้องมีมี่" aria-label="ชื่อสัตว์เลี้ยง"
+          oninput="updateAvatarField('petName', this.value, true)" class="w-full px-4 h-12 rounded-2xl border border-[#0B1F3A]/12 bg-white text-base font-semibold focus:outline-none focus:ring-2 focus:ring-[#0D7DF2]" />`));
+  }
+  if (tab === 'room') {
+    const indoor = !['morning_park', 'beach_sunrise'].includes(cfg.roomTheme);
+    return avGroup('ธีมห้อง', avCards('roomTheme', [
+      { id: 'cozy_gym', label: 'ห้องฟิตเนสโคซี่', sub: 'หน้าต่างกว้าง พื้นไม้' },
+      { id: 'baytis_studio', label: 'BAYTIS LAB Studio', sub: 'กรมท่า-ฟ้า สปอร์ต' },
+      { id: 'moroccan_minimal', label: 'ห้องอบอุ่น', sub: 'หน้าต่างโค้ง โคมไฟ' },
+      { id: 'morning_park', label: 'สวนวิ่งเช้า', sub: 'สนามหญ้าและลู่วิ่ง' },
+      { id: 'beach_sunrise', label: 'ริมทะเล', sub: 'หาดทราย ต้นมะพร้าว' }
+    ], cfg.roomTheme))
+      + avGroup('ช่วงเวลา', avPills('roomLighting', [{ id: 'morning', label: 'เช้า' }, { id: 'warm', label: 'บ่าย' }, { id: 'sunset', label: 'เย็น' }, { id: 'night', label: 'กลางคืน' }], cfg.roomLighting))
+      + (indoor ? avGroup('พื้นห้อง', avPills('floorStyle', [{ id: 'auto', label: 'ตามธีม' }, { id: 'wood', label: 'ไม้' }, { id: 'terrazzo', label: 'หินขัด' }, { id: 'mat', label: 'พื้นยิม' }], cfg.floorStyle)) : '')
+      + avGroup('พรม', avPills('rugShape', [{ id: 'rect', label: 'สี่เหลี่ยม' }, { id: 'round', label: 'กลม' }, { id: 'cloud', label: 'ก้อนเมฆ' }, { id: 'none', label: 'ไม่ปู' }], cfg.rugShape)
+        + (cfg.rugShape === 'none' ? '' : `<div class="mt-3">${avSwatches('matColor', AVATAR_COLORS, cfg.matColor)}</div>`))
+      + avGroup('อุปกรณ์ออกกำลังกาย', avPills('roomDecor', [{ id: 'dumbbells', label: 'ดัมเบล' }, { id: 'yoga_mat', label: 'เสื่อโยคะและบอล' }, { id: 'treadmill', label: 'ลู่วิ่ง' }, { id: 'minimal', label: 'ไม่วาง' }], cfg.roomDecor))
+      + avGroup('ของตกแต่ง', avPills('roomAccent', [{ id: 'plant', label: 'ต้นไม้' }, { id: 'trophy', label: 'ถ้วยรางวัล' }, { id: 'both', label: 'ทั้งสองอย่าง' }, { id: 'none', label: 'ไม่วาง' }], cfg.roomAccent));
+  }
+  const num = (field, label, ph, min, max, step) => `
+    <label class="block"><span class="block text-[11px] font-medium text-[#6B7C93] mb-1.5">${label}</span>
+      <input type="number" inputmode="decimal" step="${step}" min="${min}" max="${max}" value="${esc(cfg[field] || '')}" placeholder="${ph}" onchange="updateAvatarField('${field}', this.value)"
+        class="w-full px-4 h-12 rounded-2xl border border-[#0B1F3A]/12 bg-white text-base font-bold num focus:outline-none focus:ring-2 focus:ring-[#0D7DF2]" /></label>`;
+  return avGroup('ตัวละคร', avCards('archetype', [
+    { id: 'muslim_f', label: 'หญิงมุสลิม', sub: 'ฮิญาบสปอร์ต ชุดคลุมสะโพก' },
+    { id: 'muslim_m', label: 'ชายมุสลิม', sub: 'กูปียะห์ ชุดขายาว' },
+    { id: 'general_f', label: 'หญิงทั่วไป', sub: 'ชุดกีฬาสุภาพ' },
+    { id: 'general_m', label: 'ชายทั่วไป', sub: 'ชุดกีฬาสุภาพ' }
+  ], cfg.archetype))
+    + avGroup(hijab ? 'ทรงฮิญาบ' : 'ทรงผมและหมวก', avPills('headStyle', AVATAR_HEAD_STYLES[cfg.archetype], cfg.headStyle))
+    + avGroup(hijab ? 'สีฮิญาบ' : (cfg.headStyle === 'cap' || cfg.headStyle === 'kufi') ? 'สีหมวก' : 'สีผม', avSwatches('headColor', AVATAR_COLORS, cfg.headColor))
+    + avGroup('สีผิว', avSwatches('skinTone', AVATAR_SKIN_TONES, cfg.skinTone))
+    + avGroup('สีหน้า', avPills('expression', [{ id: 'smile', label: 'ยิ้มละมุน' }, { id: 'happy', label: 'ยิ้มกว้าง' }, { id: 'determined', label: 'มุ่งมั่น' }, { id: 'wink', label: 'ขยิบตา' }], cfg.expression)
+      + `<div class="flex flex-wrap gap-2 mt-2">
+          <button type="button" aria-pressed="${!!cfg.glasses}" onclick="updateAvatarField('glasses',${!cfg.glasses})" class="px-3.5 min-h-[40px] text-xs ${AV_PILL} ${cfg.glasses ? AV_ON : AV_OFF}">แว่นตา</button>
+          ${male ? `<button type="button" aria-pressed="${!!cfg.beard}" onclick="updateAvatarField('beard',${!cfg.beard})" class="px-3.5 min-h-[40px] text-xs ${AV_PILL} ${cfg.beard ? AV_ON : AV_OFF}">เครา</button>` : ''}
+        </div>`)
+    + avGroup('ข้อมูลสำหรับปรับหุ่น', `<div class="grid grid-cols-2 gap-3">${num('heightCm', 'ส่วนสูง (ซม.)', 'เช่น 162', 120, 220, 1)}${num('targetWeightKg', 'น้ำหนักเป้าหมาย (กก.)', 'เช่น 58', 35, 150, 0.5)}</div>
+      <p class="text-[11px] text-[#6B7C93] mt-2 leading-relaxed">${metrics.currentW ? 'หุ่นจะปรับตามน้ำหนักล่าสุดในแท็บ KPI และ InBody' : 'บันทึกน้ำหนักในแท็บ KPI หรือ InBody ก่อน แล้วหุ่นจะปรับตามจริง'}</p>`);
+}
+
+function renderAvatarTimeMachine(m) {
+  const modes = [
+    { id: 'start', label: 'วันแรก', w: m.startW, ok: m.hasHistory, why: 'ต้องมีน้ำหนัก 2 ครั้งขึ้นไป' },
+    { id: 'current', label: 'ปัจจุบัน', w: m.currentW, ok: true, why: '' },
+    { id: 'goal', label: 'เป้าหมาย', w: m.targetW, ok: Boolean(m.targetW && m.hasComparison), why: m.targetW ? 'ต้องบันทึกน้ำหนักก่อน' : 'ยังไม่ได้ตั้งเป้า' }
+  ];
+  const sum = m.deltaW !== null ? `${m.deltaW > 0 ? '+' : ''}${m.deltaW} กก. จากวันแรก` : '';
+  const goal = m.toGoalW !== null ? (Math.abs(m.toGoalW) < 0.05 ? 'ถึงเป้าหมายแล้ว' : `อีก ${Math.abs(m.toGoalW)} กก. ถึงเป้าหมาย`) : '';
+  return `
+    <div class="flex items-baseline justify-between gap-3 mb-3">
+      <h3 class="text-sm font-bold text-[#0B1F3A]">ไทม์แมชชีนหุ่น</h3>
+      <span class="text-xs font-semibold text-[#3B4D66] num text-right">${[sum, goal].filter(Boolean).join(' · ')}</span>
+    </div>
+    <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#F1F5FA]" role="group" aria-label="เลือกช่วงเวลาของหุ่น">
+      ${modes.map(x => `<button type="button" ${x.ok ? '' : 'disabled'} aria-pressed="${m.mode === x.id}" onclick="setAvatarBodyPreviewMode('${x.id}')"
+        class="py-2 px-1 rounded-xl text-center transition ${m.mode === x.id ? 'bg-white shadow-sm text-[#0B1F3A]' : x.ok ? 'text-[#3B4D66]' : 'text-[#6B7C93]'}">
+        <span class="block text-xs font-bold">${x.label}</span>
+        <span class="block text-[11px] num ${x.ok ? '' : 'leading-tight'}">${x.ok ? (x.w ? x.w + ' กก.' : 'หุ่นมาตรฐาน') : x.why}</span></button>`).join('')}
+    </div>
+    <p class="text-[11px] text-[#6B7C93] mt-2.5">${esc(m.bodyStageText)}</p>`;
+}
+
+/* Refresh only the pieces that changed; the 3D canvas is never torn down. */
+function refreshAvatarView(ctx, cfg, keepPanel) {
+  const m = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
+  const put = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  if (!keepPanel) put('av-panel', renderAvatarPanel(cfg, m));
+  put('av-time', renderAvatarTimeMachine(m));
+  const w = document.getElementById('av-weight-label');
+  if (w) w.textContent = m.activeWeightLabel;
+  const pet = document.getElementById('av-pet-badge');
+  if (pet) { pet.textContent = cfg.petName || 'เพื่อนคู่ใจ'; pet.classList.toggle('hidden', cfg.petType === 'none'); }
+  const save = document.getElementById('av-save');
+  if (save) save.textContent = STATE.avatarDraft && STATE.avatarDraft.dirty ? 'บันทึกการเปลี่ยนแปลง' : 'บันทึกแล้ว';
+  if (save) save.disabled = !(STATE.avatarDraft && STATE.avatarDraft.dirty);
+  return m;
+}
+
+function updateAvatarField(field, value, keepPanel) {
   const ctx = getCurrentWorkspaceContext();
   if (!ctx) return;
   const cfg = getOrInitAvatarDraft(ctx.client);
+  if (cfg[field] === value) return;
   cfg[field] = value;
-  // Auto-select sensible default headStyle & outfit when switching archetype
-  if (field === 'archetype') {
-    if (value === 'muslim_f') {
-      cfg.headStyle = 'hijab_sport';
-      cfg.outfitStyle = 'tunic_sport';
-      cfg.beard = false;
-    } else if (value === 'muslim_m') {
-      cfg.headStyle = 'kufi';
-      cfg.outfitStyle = 'modest_long';
-    } else if (value === 'general_f') {
-      cfg.headStyle = 'ponytail';
-      cfg.outfitStyle = 'modest_long';
-      cfg.beard = false;
-    } else {
-      cfg.headStyle = 'short_sport';
-      cfg.outfitStyle = 'sport_tee';
-    }
-    needsFullRender = true;
+  if (field === 'archetype') { // sensible, modest defaults for each group
+    cfg.headStyle = AVATAR_HEAD_STYLES[value][0].id;
+    cfg.outfitStyle = value === 'muslim_f' ? 'tunic_sport' : value === 'general_m' ? 'sport_tee' : 'modest_long';
+    if (value === 'muslim_f' || value === 'general_f') cfg.beard = false;
   }
-  if (needsFullRender) {
-    render();
-  } else {
-    if (window._avatar3d && typeof window._avatar3d.rebuild === 'function') {
-      const m = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
-      window._avatar3d.rebuild(cfg, m.activeMorph);
-      updateAvatarHudLabels(cfg, m);
-    } else {
-      render();
-    }
-  }
+  STATE.avatarDraft.dirty = true;
+  const m = refreshAvatarView(ctx, cfg, keepPanel);
+  ClayStage.update(cfg, m.activeMorph);
 }
+
+function setAvatarSubTab(id) {
+  STATE.avatarSubTab = id;
+  document.querySelectorAll('[data-av-tab]').forEach(b => {
+    const on = b.dataset.avTab === id;
+    b.setAttribute('aria-selected', on);
+    b.className = avTabClass(on);
+  });
+  const ctx = getCurrentWorkspaceContext();
+  if (ctx) refreshAvatarView(ctx, getOrInitAvatarDraft(ctx.client));
+}
+const avTabClass = on => `flex-1 min-h-[44px] text-[13px] font-bold border-b-2 transition ${on ? 'text-[#0B1F3A] border-[#0D7DF2]' : 'text-[#6B7C93] border-transparent hover:text-[#0B1F3A]'}`;
 
 function setAvatarBodyPreviewMode(mode) {
   STATE.avatarBodyPreview = mode;
   const ctx = getCurrentWorkspaceContext();
   if (!ctx) return;
-  const cfg = getOrInitAvatarDraft(ctx.client);
-  const m = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
-  if (window._avatar3d && typeof window._avatar3d.setTargetMorph === 'function') {
-    window._avatar3d.setTargetMorph(m.activeMorph);
-    updateAvatarHudLabels(cfg, m);
-    ['start', 'current', 'goal'].forEach(id => {
-      const btn = document.getElementById('av-tm-' + id);
-      if (!btn) return;
-      btn.className = mode === id
-        ? 'flex-1 py-2 px-2 rounded-xl text-[11px] font-bold bg-[#0D7DF2] text-white shadow transition'
-        : 'flex-1 py-2 px-2 rounded-xl text-[11px] font-bold bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF] transition';
-    });
-  } else {
-    render();
-  }
+  const m = refreshAvatarView(ctx, getOrInitAvatarDraft(ctx.client), true);
+  ClayStage.setMorph(m.activeMorph);
 }
 
+const avPoseClass = on => `px-3.5 min-h-[36px] rounded-full text-xs font-bold transition whitespace-nowrap ${on ? 'bg-[#0B1F3A] text-white' : 'bg-white/90 text-[#0B1F3A] hover:bg-white'}`;
 function setAvatarPoseMode(pose) {
   STATE.avatarPose = pose;
-  if (window._avatar3d) window._avatar3d.pose = pose;
-  ['idle', 'workout', 'run', 'cheer'].forEach(p => {
-    const btn = document.getElementById('av-pose-' + p);
-    if (!btn) return;
-    btn.className = pose === p
-      ? 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#0D7DF2] text-white shadow transition'
-      : 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/85 text-[#0B1F3A] hover:bg-white transition';
+  ClayStage.set('pose', pose);
+  AVATAR_POSES.forEach(p => {
+    const b = document.getElementById('av-pose-' + p.id);
+    if (b) { b.className = avPoseClass(p.id === pose); b.setAttribute('aria-pressed', p.id === pose); }
   });
 }
-
-function updateAvatarHudLabels(cfg, m) {
-  const stageEl = document.getElementById('av-stage-label');
-  const weightEl = document.getElementById('av-weight-label');
-  const petBadge = document.getElementById('av-pet-badge');
-  if (stageEl) stageEl.textContent = m.bodyStageText;
-  if (weightEl) weightEl.textContent = m.activeWeightLabel;
-  if (petBadge) {
-    if (cfg.petType === 'none') petBadge.classList.add('hidden');
-    else {
-      petBadge.classList.remove('hidden');
-      const icons = { cat: '🐱', rabbit: '🐇', bird: '🐦', turtle: '🐢', panda: '🐼' };
-      petBadge.textContent = (icons[cfg.petType] || '🐾') + ' ' + (cfg.petName || 'เพื่อนคู่ใจ');
-    }
-  }
+function toggleAvatarSpin(btn) {
+  STATE.avatarAutoRotate = !STATE.avatarAutoRotate;
+  ClayStage.set('autoRotate', STATE.avatarAutoRotate);
+  btn.className = avPoseClass(STATE.avatarAutoRotate);
+  btn.setAttribute('aria-pressed', STATE.avatarAutoRotate);
+}
+function toggleAvatarZoom(btn) {
+  STATE.avatarZoom = STATE.avatarZoom === 'far' ? 'near' : 'far';
+  ClayStage.set('zoom', STATE.avatarZoom);
+  btn.textContent = STATE.avatarZoom === 'far' ? 'ดูใกล้' : 'ดูทั้งห้อง';
 }
 
 function getCurrentWorkspaceContext() {
@@ -2263,7 +3702,7 @@ async function handleSaveAvatar(isClientView) {
   const ctx = getCurrentWorkspaceContext();
   if (!ctx) return;
   const cfg = getOrInitAvatarDraft(ctx.client);
-  setLoading(true, 'กำลังบันทึกตัวละคร 3D และห้องของคุณ...');
+  setLoading(true, 'กำลังบันทึกตัวละครและห้อง...');
   try {
     if (isClientView && STATE.mode === 'client' && !STATE.previewingClient) {
       await API.clientSaveAvatar(STATE.clientToken, cfg);
@@ -2271,8 +3710,10 @@ async function handleSaveAvatar(isClientView) {
       await API.coachSaveAvatar(STATE.coachPin, ctx.client.client_id, cfg);
     }
     ctx.client.avatar_config = JSON.stringify(cfg);
+    STATE.avatarDraft.dirty = false;
+    refreshAvatarView(ctx, cfg, true);
     setLoading(false);
-    showToast('บันทึกตัวละคร 3D และห้องเรียบร้อย! ✨');
+    showToast('บันทึกตัวละครและห้องแล้ว');
   } catch (err) {
     setLoading(false);
     showToast('บันทึกไม่สำเร็จ: ' + err.message);
@@ -2281,1213 +3722,70 @@ async function handleSaveAvatar(isClientView) {
 
 function renderAvatarTab(client, kpis, photos, checkLogs, logs, isClientView) {
   const cfg = getOrInitAvatarDraft(client);
-  const metrics = computeBodyMetrics(client, kpis, photos, cfg);
-  const totalPts = (checkLogs || []).reduce((s, r) => s + (Number(r.points_earned) || 0), 0);
+  const m = computeBodyMetrics(client, kpis, photos, cfg);
+  const points = (checkLogs || []).reduce((s, r) => s + (Number(r.points_earned) || 0), 0);
   const streak = calcChecklistStreak(checkLogs);
-  const level = Math.max(1, Math.floor(totalPts / 200) + 1);
-  const nextLvPct = Math.min(100, Math.round(((totalPts % 200) / 200) * 100));
-
-  const petIcons = { cat: '🐱', rabbit: '🐇', bird: '🐦', turtle: '🐢', panda: '🐼' };
-  const headOptionsByArch = {
-    muslim_f: [
-      { id: 'hijab_sport', label: '🧕 ฮิญาบสปอร์ต (คลุมกระชับ)' },
-      { id: 'hijab_drape', label: '🧕 ฮิญาบคลุมยาวสุภาพ' },
-      { id: 'hijab_visor', label: '🧢 ฮิญาบ + หมวกวิ่งบังแดด' }
-    ],
-    muslim_m: [
-      { id: 'kufi', label: '🕌 หมวกกูปียะห์สุภาพ' },
-      { id: 'cap', label: '🧢 หมวกแก๊ปสปอร์ต' },
-      { id: 'short_sport', label: '💇‍♂️ ผมสั้นเรียบร้อย' },
-      { id: 'wavy_neat', label: '💇‍♂️ ผมหยักศกสุภาพ' }
-    ],
-    general_f: [
-      { id: 'ponytail', label: '👱‍♀️ มัดหางม้าสปอร์ต' },
-      { id: 'bun', label: '👩 มวยผมออกกำลังกาย' },
-      { id: 'bob', label: '👩 ผมบ๊อบสั้น' },
-      { id: 'cap', label: '🧢 หมวกแก๊ปสปอร์ต' }
-    ],
-    general_m: [
-      { id: 'short_sport', label: '💇‍♂️ ผมสั้นสปอร์ต' },
-      { id: 'wavy_neat', label: '💇‍♂️ ผมรองทรง' },
-      { id: 'cap', label: '🧢 หมวกแก๊ปสปอร์ต' },
-      { id: 'headband', label: '🏃 ผ้าคาดหัววิ่ง' }
-    ]
-  };
-  const curHeadOpts = headOptionsByArch[cfg.archetype] || headOptionsByArch.muslim_f;
-
-  const subTabs = [
-    { id: 'character', label: '👤 ตัวละคร & หุ่น' },
-    { id: 'outfit', label: '👕 ชุดกีฬา' },
-    { id: 'pet', label: '🐱 เพื่อนสัตว์เลี้ยง' },
-    { id: 'room', label: '🏡 ห้อง & พื้นหลัง' }
-  ];
-
-  const colorSwatches = (field, palette, currentVal) => `
-    <div class="flex flex-wrap gap-2">
-      ${palette.map(c => `
-        <button type="button" onclick="updateAvatarField('${field}','${c.id}',true)" title="${esc(c.label)}"
-          class="w-8 h-8 rounded-full border-2 transition transform ${currentVal === c.id ? 'border-[#0D7DF2] scale-110 ring-2 ring-[#0D7DF2]/30' : 'border-slate-200 hover:scale-105'}"
-          style="background-color:${c.id}"></button>
-      `).join('')}
-    </div>
-  `;
-
-  let customizerHtml = '';
-  if (STATE.avatarSubTab === 'character') {
-    customizerHtml = `
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">รูปแบบตัวละคร (ชุดกีฬาเรียบร้อยทุกแบบ)</label>
-          <div class="grid grid-cols-2 gap-2">
-            ${[
-              { id: 'muslim_f', icon: '🧕', title: 'หญิงมุสลิม', sub: 'ฮิญาบสปอร์ต + ชุดคลุมสุภาพ' },
-              { id: 'muslim_m', icon: '🕌', title: 'ชายมุสลิม', sub: 'สุภาพสปอร์ต + ขายาวคลุมเข่า' },
-              { id: 'general_f', icon: '👩', title: 'หญิงทั่วไป', sub: 'ชุดกีฬาเรียบร้อยสบายตัว' },
-              { id: 'general_m', icon: '👨', title: 'ชายทั่วไป', sub: 'ชุดวิ่ง/เวทสปอร์ตเรียบร้อย' }
-            ].map(a => `
-              <button type="button" onclick="updateAvatarField('archetype','${a.id}',true)"
-                class="p-2.5 rounded-2xl border text-left transition ${cfg.archetype === a.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
-                <div class="text-sm font-extrabold text-[#0B1F3A]">${a.icon} ${a.title}</div>
-                <div class="text-[10px] text-[#6B7C93] mt-0.5">${a.sub}</div>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีผิวตัวละคร</label>
-            ${colorSwatches('skinTone', AVATAR_SKIN_TONES, cfg.skinTone)}
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">${cfg.archetype === 'muslim_f' ? 'สีผ้าฮิญาบสปอร์ต' : 'สีผม / หมวก'}</label>
-            ${colorSwatches('headColor', AVATAR_COLORS, cfg.headColor)}
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">${cfg.archetype === 'muslim_f' ? 'ทรงฮิญาบสปอร์ต' : 'ทรงผม / หมวก'}</label>
-          <div class="flex flex-wrap gap-1.5">
-            ${curHeadOpts.map(h => `
-              <button type="button" onclick="updateAvatarField('headStyle','${h.id}',true)"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.headStyle === h.id ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">${h.label}</button>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีหน้า / อารมณ์</label>
-            <div class="flex flex-wrap gap-1.5">
-              ${[
-                { id: 'smile', label: '😊 ยิ้มสดใส' },
-                { id: 'happy', label: '😄 ดีใจสุดๆ' },
-                { id: 'determined', label: '😤 มุ่งมั่น' },
-                { id: 'wink', label: '😉 ขยิบตา' }
-              ].map(ex => `
-                <button type="button" onclick="updateAvatarField('expression','${ex.id}',true)"
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.expression === ex.id ? 'bg-[#0D7DF2] text-white border-[#0D7DF2]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">${ex.label}</button>
-              `).join('')}
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">รายละเอียดใบหน้า</label>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="updateAvatarField('glasses',${!cfg.glasses},true)"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.glasses ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">👓 แว่นตา ${cfg.glasses ? '✓' : ''}</button>
-              ${(cfg.archetype === 'muslim_m' || cfg.archetype === 'general_m') ? `
-                <button type="button" onclick="updateAvatarField('beard',${!cfg.beard},true)"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${cfg.beard ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">🧔 เคราเรียบร้อย ${cfg.beard ? '✓' : ''}</button>
-              ` : ''}
-            </div>
-          </div>
-        </div>
-
-        <!-- Real-Weight Sync Settings -->
-        <div class="p-3.5 rounded-2xl bg-[#F7F9FC] border border-[#0B1F3A]/8 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="text-xs font-extrabold text-[#0B1F3A]">⚖️ ตั้งค่าซิงก์หุ่นตามน้ำหนักตัวจริง</div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${metrics.hasComparison ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
-              ${metrics.hasComparison ? 'ซิงก์อัตโนมัติแล้ว' : 'โหมดหุ่นมาตรฐาน'}
-            </span>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[10px] font-semibold text-[#6B7C93] mb-1">ส่วนสูง (ซม.) — ช่วยคำนวณสัดส่วน</label>
-              <input type="number" step="1" min="120" max="220" value="${esc(cfg.heightCm || '')}" placeholder="เช่น 162"
-                onchange="updateAvatarField('heightCm', this.value, true)"
-                class="w-full px-3 py-2 rounded-xl border border-[#0B1F3A]/12 bg-white text-xs font-bold num" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-[#6B7C93] mb-1">น้ำหนักเป้าหมาย (kg)</label>
-              <input type="number" step="0.5" min="35" max="150" value="${esc(cfg.targetWeightKg || '')}" placeholder="เช่น 58"
-                onchange="updateAvatarField('targetWeightKg', this.value, true)"
-                class="w-full px-3 py-2 rounded-xl border border-[#0B1F3A]/12 bg-white text-xs font-bold num" />
-            </div>
-          </div>
-          <p class="text-[10px] text-[#6B7C93]">* หากยังไม่มีข้อมูลน้ำหนักเปรียบเทียบ ระบบจะแสดงหุ่นระดับมาตรฐานก่อน และเมื่อบันทึกน้ำหนักในแท็บ KPI หรือ InBody หุ่น 3D จะปรับผอม/กระชับตามจริงอัตโนมัติ</p>
-        </div>
-      </div>
-    `;
-  } else if (STATE.avatarSubTab === 'outfit') {
-    customizerHtml = `
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สไตล์ชุดออกกำลังกายเรียบร้อย</label>
-          <div class="grid grid-cols-2 gap-2">
-            ${[
-              { id: 'tunic_sport', label: '🧥 เสื้อสปอร์ตคลุมสะโพก', sub: 'มิดชิด คล่องตัว เหมาะกับทุกท่า' },
-              { id: 'modest_long', label: '👕 แขนยาวสปอร์ตสุภาพ', sub: 'ระบายอากาศดี กันแดด' },
-              { id: 'tracksuit', label: '🏃 แทร็กสูทแขนยาว', sub: 'ทรงสปอร์ตแถบข้างเท่ๆ' },
-              { id: 'sport_tee', label: '🎽 เสื้อวิ่งโอเวอร์ไซส์', sub: 'ทรงหลวมสบาย + กางเกงขายาว' }
-            ].map(o => `
-              <button type="button" onclick="updateAvatarField('outfitStyle','${o.id}',true)"
-                class="p-2.5 rounded-2xl border text-left transition ${cfg.outfitStyle === o.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
-                <div class="text-xs font-extrabold text-[#0B1F3A]">${o.label}</div>
-                <div class="text-[10px] text-[#6B7C93] mt-0.5">${o.sub}</div>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีเสื้อกีฬา</label>
-          ${colorSwatches('topColor', AVATAR_COLORS, cfg.topColor)}
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีกางเกงวอร์มขายาว</label>
-          ${colorSwatches('pantsColor', AVATAR_COLORS, cfg.pantsColor)}
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีรองเท้าวิ่ง</label>
-          ${colorSwatches('shoeColor', AVATAR_COLORS, cfg.shoeColor)}
-        </div>
-      </div>
-    `;
-  } else if (STATE.avatarSubTab === 'pet') {
-    customizerHtml = `
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-1">เพื่อนสัตว์เลี้ยงคู่ใจ (มุสลิมเลี้ยงได้สบายใจ 100%)</label>
-          <p class="text-[11px] text-[#6B7C93] mb-2.5">น้องจะคอยอยู่เชียร์ข้างๆ ในห้อง และกระโดดดีใจเวลาคุณทำเช็กลิสต์ครบ!</p>
-          <div class="grid grid-cols-3 gap-2">
-            ${[
-              { id: 'cat', icon: '🐱', label: 'น้องแมว', sub: 'น่ารักขี้อ้อน' },
-              { id: 'rabbit', icon: '🐇', label: 'น้องกระต่าย', sub: 'หูยาวดุ๊กดิ๊ก' },
-              { id: 'bird', icon: '🐦', label: 'นกน้อย', sub: 'เกาะคอนสดใส' },
-              { id: 'turtle', icon: '🐢', label: 'น้องเต่า', sub: 'สม่ำเสมอไม่ยอมแพ้' },
-              { id: 'panda', icon: '🐼', label: 'หมีแพนด้า', sub: 'บัดดี้สายฟิต' },
-              { id: 'none', icon: '✨', label: 'ไม่แสดง', sub: 'อยู่คนเดียวชิลๆ' }
-            ].map(p => `
-              <button type="button" onclick="updateAvatarField('petType','${p.id}',true)"
-                class="p-2.5 rounded-2xl border text-center transition ${cfg.petType === p.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
-                <div class="text-2xl leading-none mb-1">${p.icon}</div>
-                <div class="text-xs font-extrabold text-[#0B1F3A]">${p.label}</div>
-                <div class="text-[10px] text-[#6B7C93]">${p.sub}</div>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-        ${cfg.petType !== 'none' ? `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีขน / สีน้องสัตว์เลี้ยง</label>
-              ${colorSwatches('petColor', PET_COLORS, cfg.petColor)}
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-[#0B1F3A] mb-2">ตั้งชื่อเพื่อนสัตว์เลี้ยง</label>
-              <input type="text" maxlength="20" value="${esc(cfg.petName || '')}" placeholder="เช่น น้องมีมี่, น้องส้ม"
-                onchange="updateAvatarField('petName', this.value, false)"
-                class="w-full px-3 py-2 rounded-xl border border-[#0B1F3A]/15 bg-[#F7F9FC] text-xs font-bold" />
-            </div>
-          </div>
-        ` : ''}
-      </div>
-    `;
-  } else {
-    customizerHtml = `
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">เลือกธีมห้อง & พื้นหลัง 3D</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${[
-              { id: 'cozy_gym', icon: '🏠', title: 'ห้องฟิตเนสโคซี่', sub: 'พื้นไม้ หน้าต่างสว่าง ต้นไม้' },
-              { id: 'baytis_studio', icon: '🏋️', title: 'BAYTIS LAB Studio', sub: 'สตูดิโอเนวี-ฟ้า สปอร์ตพรีเมียม' },
-              { id: 'morning_park', icon: '🌤️', title: 'สวนสาธารณะวิ่งเช้า', sub: 'สนามหญ้า ลู่วิ่ง ต้นไม้สีเขียว' },
-              { id: 'beach_sunrise', icon: '🌊', title: 'ริมทะเลสดใส', sub: 'หาดทราย ต้นมะพร้าว น้ำทะเลฟ้า' },
-              { id: 'moroccan_minimal', icon: '🌙', title: 'ห้องมินิมอลอบอุ่น', sub: 'หน้าต่างโค้ง โคมไฟ พรมทออบอุ่น' }
-            ].map(r => `
-              <button type="button" onclick="updateAvatarField('roomTheme','${r.id}',true)"
-                class="p-2.5 rounded-2xl border text-left transition ${cfg.roomTheme === r.id ? 'bg-[#EBF4FF] border-[#0D7DF2] ring-2 ring-[#0D7DF2]/20' : 'bg-[#F7F9FC] border-[#0B1F3A]/8 hover:bg-white'}">
-                <div class="text-xs font-extrabold text-[#0B1F3A]">${r.icon} ${r.title}</div>
-                <div class="text-[10px] text-[#6B7C93] mt-0.5">${r.sub}</div>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">ของตกแต่งในห้อง</label>
-            <div class="grid grid-cols-2 gap-1.5">
-              ${[
-                { id: 'dumbbells', label: '🏋️ ดัมเบล & เคตเทิล' },
-                { id: 'yoga_mat', label: '🧘 เสื่อโยคะ & บอล' },
-                { id: 'trophy', label: '🏆 ถ้วยรางวัล & ต้นไม้' },
-                { id: 'minimal', label: '✨ โล่งมินิมอล' }
-              ].map(d => `
-                <button type="button" onclick="updateAvatarField('roomDecor','${d.id}',true)"
-                  class="px-2.5 py-2 rounded-xl text-[11px] font-bold border transition ${cfg.roomDecor === d.id ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">${d.label}</button>
-              `).join('')}
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0B1F3A] mb-2">บรรยากาศแสงเวลา</label>
-            <div class="grid grid-cols-2 gap-1.5">
-              ${[
-                { id: 'morning', label: '☀️ เช้าสดใส' },
-                { id: 'warm', label: '🌤️ บ่ายอบอุ่น' },
-                { id: 'sunset', label: '🌇 เย็นสีทอง' },
-                { id: 'night', label: '🌙 ค่ำโคซี่' }
-              ].map(l => `
-                <button type="button" onclick="updateAvatarField('roomLighting','${l.id}',true)"
-                  class="px-2.5 py-2 rounded-xl text-[11px] font-bold border transition ${cfg.roomLighting === l.id ? 'bg-[#0D7DF2] text-white border-[#0D7DF2]' : 'bg-white text-[#3B4D66] border-[#0B1F3A]/10'}">${l.label}</button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#0B1F3A] mb-2">สีเสื่อ / พรมในห้อง</label>
-          ${colorSwatches('matColor', AVATAR_COLORS, cfg.matColor)}
-        </div>
-      </div>
-    `;
-  }
-
+  const level = Math.max(1, Math.floor(points / 200) + 1);
+  const dirty = STATE.avatarDraft.dirty;
+  const tabs = [{ id: 'character', label: 'ตัวละคร' }, { id: 'outfit', label: 'ชุด' }, { id: 'pet', label: 'สัตว์เลี้ยง' }, { id: 'room', label: 'ห้อง' }];
   return `
-    <div class="space-y-4 animate-fade-up">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- LEFT / TOP: Interactive 3D Stage -->
-        <div class="lg:col-span-6 space-y-3">
-          <div class="relative rounded-3xl overflow-hidden border border-[#0B1F3A]/10 shadow-xl bg-gradient-to-b from-[#DBEAFE] to-[#EFF6FF]">
-            <!-- Top Floating HUD -->
-            <div class="absolute top-3 left-3 right-3 z-10 flex items-start justify-between gap-2 pointer-events-none">
-              <div class="bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-sm border border-[#0B1F3A]/8">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded-md bg-[#0B1F3A] text-white text-[10px] font-extrabold num">LV.${level}</span>
-                  <span class="text-xs font-extrabold text-[#0B1F3A]">${esc(client.nickname || client.name)}</span>
-                  <span class="text-[11px] font-bold text-[#0D7DF2] num">🏆 ${totalPts} แต้ม</span>
-                </div>
-                <div class="flex items-center gap-2 mt-1">
-                  <div class="w-24 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-[#0D7DF2] rounded-full" style="width:${nextLvPct}%"></div></div>
-                  <span class="text-[10px] font-bold text-amber-600 num">🔥 ${streak} วัน</span>
-                </div>
-              </div>
-              <div class="flex flex-col items-end gap-1">
-                <span id="av-weight-label" class="bg-[#0B1F3A]/85 backdrop-blur-md text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold num shadow-sm">
-                  ⚖️ ${esc(metrics.activeWeightLabel)}
-                </span>
-                <span id="av-pet-badge" class="${cfg.petType === 'none' ? 'hidden' : ''} bg-white/90 backdrop-blur-md text-[#0B1F3A] px-2.5 py-0.5 rounded-xl text-[10px] font-bold shadow-sm">
-                  ${(petIcons[cfg.petType] || '🐾')} ${esc(cfg.petName || 'เพื่อนคู่ใจ')}
-                </span>
-              </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-fade-up">
+      <div class="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+        <div class="relative rounded-[28px] overflow-hidden bg-[#EBF4FF]">
+          <div id="avatar-3d-stage" role="img" aria-label="ตัวละครดินเผาของ ${esc(client.nickname || client.name)} ลากซ้ายขวาเพื่อหมุน" class="w-full h-[430px] sm:h-[520px] cursor-grab active:cursor-grabbing select-none">
+            <div class="h-full flex items-center justify-center text-xs text-[#6B7C93]">กำลังปั้นตัวละคร...</div>
+          </div>
+          <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
+            <div class="bg-white/90 rounded-2xl px-3.5 py-2">
+              <div class="text-sm font-bold text-[#0B1F3A] leading-tight">${esc(client.nickname || client.name)}</div>
+              <div class="text-[11px] text-[#3B4D66] num mt-0.5">เลเวล ${level} · ${points} แต้ม${streak ? ` · ต่อเนื่อง ${streak} วัน` : ''}</div>
             </div>
-
-            <!-- 3D WebGL Canvas Mount -->
-            <div id="avatar-3d-stage" class="w-full h-[360px] sm:h-[420px] cursor-grab active:cursor-grabbing select-none touch-none relative">
-              <div class="absolute inset-0 flex items-center justify-center text-xs text-[#6B7C93]">กำลังสร้างห้อง 3D...</div>
-            </div>
-
-            <!-- Bottom Pose & Rotate Controls -->
-            <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1.5">
-                ${[
-                  { id: 'idle', label: '🧍 ยืน' },
-                  { id: 'workout', label: '💪 ยกเวท' },
-                  { id: 'run', label: '🏃 วิ่ง' },
-                  { id: 'cheer', label: '🎉 ดีใจ' }
-                ].map(p => `
-                  <button type="button" id="av-pose-${p.id}" onclick="setAvatarPoseMode('${p.id}')"
-                    class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${STATE.avatarPose === p.id ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white/85 text-[#0B1F3A] hover:bg-white'}">
-                    ${p.label}
-                  </button>
-                `).join('')}
-              </div>
-              <button type="button" onclick="STATE.avatarAutoRotate=!STATE.avatarAutoRotate;if(window._avatar3d)window._avatar3d.autoRotate=STATE.avatarAutoRotate;this.classList.toggle('bg-[#0B1F3A]');this.classList.toggle('text-white')"
-                class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white/85 text-[#0B1F3A] shadow-sm">
-                🔄 หมุน 360°
-              </button>
+            <div class="flex flex-col items-end gap-1.5">
+              <span id="av-weight-label" class="bg-[#0B1F3A] text-white px-3 py-1.5 rounded-full text-xs font-bold num">${esc(m.activeWeightLabel)}</span>
+              <span id="av-pet-badge" class="${cfg.petType === 'none' ? 'hidden' : ''} bg-white/90 text-[#0B1F3A] px-3 py-1 rounded-full text-[11px] font-semibold">${esc(cfg.petName || 'เพื่อนคู่ใจ')}</span>
             </div>
           </div>
-
-          <!-- Body Sync & Time-Machine Card -->
-          <div class="bg-white rounded-2xl border border-[#0B1F3A]/8 p-3.5 shadow-sm space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-extrabold text-[#0B1F3A]">⏱️ ซิงก์หุ่นตามน้ำหนักจริง & ไทม์แมชชีน</div>
-                <div id="av-stage-label" class="text-[11px] text-[#6B7C93]">${esc(metrics.bodyStageText)}</div>
-              </div>
-              ${metrics.deltaW !== null ? `
-                <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold num ${metrics.deltaW <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-                  ${metrics.deltaW > 0 ? '+' : ''}${metrics.deltaW} kg
-                </span>
-              ` : ''}
-            </div>
-            ${metrics.hasComparison ? `
-              <div class="flex gap-1.5">
-                <button type="button" id="av-tm-start" onclick="setAvatarBodyPreviewMode('start')"
-                  class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarBodyPreview==='start' ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">
-                  ⏮️ วันแรก (${metrics.startW} kg)
-                </button>
-                <button type="button" id="av-tm-current" onclick="setAvatarBodyPreviewMode('current')"
-                  class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarBodyPreview==='current' ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">
-                  📍 ปัจจุบัน (${metrics.currentW} kg)
-                </button>
-                <button type="button" id="av-tm-goal" onclick="setAvatarBodyPreviewMode('goal')"
-                  class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarBodyPreview==='goal' ? 'bg-[#0D7DF2] text-white shadow' : 'bg-white text-[#3B4D66] border border-[#0B1F3A]/10 hover:bg-[#EBF4FF]'}">
-                  🎯 เป้าหมาย (${metrics.targetW} kg)
-                </button>
-              </div>
-            ` : `
-              <div class="p-2.5 rounded-xl bg-[#F7F9FC] text-[11px] text-[#6B7C93]">
-                💡 ตอนนี้แสดง <strong>หุ่นมาตรฐาน</strong> — เมื่อบันทึกน้ำหนักอย่างน้อย 2 ครั้ง หรือกรอกส่วนสูง/เป้าหมายด้านขวา ตัวละคร 3D จะปรับรูปร่างตามจริงให้อัตโนมัติครับ
-              </div>
-            `}
-            <div class="text-[10px] text-[#6B7C93] text-center">👆 ลากบนหน้าจอ 3D เพื่อหมุนดูรอบตัว 360° ได้เลย!</div>
+          <div class="absolute bottom-3 left-0 right-0 px-3 flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${AVATAR_POSES.map(p => `<button type="button" id="av-pose-${p.id}" aria-pressed="${STATE.avatarPose === p.id}" onclick="setAvatarPoseMode('${p.id}')" class="${avPoseClass(STATE.avatarPose === p.id)}">${p.label}</button>`).join('')}
+            <span class="w-px shrink-0 bg-[#0B1F3A]/15 my-1.5 mx-1"></span>
+            <button type="button" aria-pressed="${!!STATE.avatarAutoRotate}" onclick="toggleAvatarSpin(this)" class="${avPoseClass(STATE.avatarAutoRotate)}">หมุน 360°</button>
+            <button type="button" onclick="toggleAvatarZoom(this)" class="${avPoseClass(false)}">${STATE.avatarZoom === 'far' ? 'ดูใกล้' : 'ดูทั้งห้อง'}</button>
           </div>
         </div>
+        <div id="av-time" class="bl-card rounded-3xl p-4">${renderAvatarTimeMachine(m)}</div>
+      </div>
 
-        <!-- RIGHT / BOTTOM: Customization Studio -->
-        <div class="lg:col-span-6 bg-white rounded-3xl border border-[#0B1F3A]/8 p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-[#0B1F3A]">🎨 แต่งตัวละคร & ห้องของฉัน</h3>
-              <p class="text-[11px] text-[#6B7C93]">ปรับแต่งได้ตามสไตล์ แล้วกดบันทึกเก็บไว้เป็นห้องส่วนตัวได้เลย</p>
-            </div>
-            <button type="button" onclick="handleSaveAvatar(${isClientView})"
-              class="px-4 py-2 rounded-xl bg-[#0D7DF2] hover:bg-[#0962C2] active:scale-95 text-white text-xs font-extrabold shadow-md shadow-[#0D7DF2]/25 transition">
-              💾 บันทึก
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-[#F1F5FA] p-1.5 rounded-2xl">
-            ${subTabs.map(t => `
-              <button type="button" onclick="STATE.avatarSubTab='${t.id}';render()"
-                class="py-2 px-2 rounded-xl text-[11px] font-bold transition ${STATE.avatarSubTab === t.id ? 'bg-white text-[#0B1F3A] shadow-sm' : 'text-[#6B7C93] hover:text-[#0B1F3A]'}">
-                ${t.label}
-              </button>
-            `).join('')}
-          </div>
-
-          ${customizerHtml}
+      <div class="lg:col-span-5 bl-card rounded-3xl overflow-hidden">
+        <div class="flex px-2 border-b border-[#0B1F3A]/8" role="tablist">
+          ${tabs.map(t => `<button type="button" role="tab" data-av-tab="${t.id}" aria-selected="${STATE.avatarSubTab === t.id}" onclick="setAvatarSubTab('${t.id}')" class="${avTabClass(STATE.avatarSubTab === t.id)}">${t.label}</button>`).join('')}
+        </div>
+        <div id="av-panel" class="p-4 sm:p-5 space-y-6">${renderAvatarPanel(cfg, m)}</div>
+        <div class="p-3 border-t border-[#0B1F3A]/8 bg-white">
+          <button type="button" id="av-save" ${dirty ? '' : 'disabled'} onclick="handleSaveAvatar(${isClientView})"
+            class="w-full h-12 rounded-2xl bg-[#0D7DF2] hover:bg-[#0962C2] text-white text-sm font-bold transition disabled:bg-[#F1F5FA] disabled:text-[#6B7C93]">${dirty ? 'บันทึกการเปลี่ยนแปลง' : 'บันทึกแล้ว'}</button>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
-function destroyAvatar3D() {
-  if (window._avatar3d) {
-    try {
-      if (window._avatar3d.rafId) cancelAnimationFrame(window._avatar3d.rafId);
-      if (window._avatar3d.onResize) window.removeEventListener('resize', window._avatar3d.onResize);
-      if (window._avatar3d.renderer) window._avatar3d.renderer.dispose();
-    } catch (e) {}
-    window._avatar3d = null;
-  }
-}
+function destroyAvatar3D() { ClayStage.detach(); }
 
 function initAvatar3D(isClientView) {
-  const container = document.getElementById('avatar-3d-stage');
-  if (!container) return;
-  if (typeof THREE === 'undefined') {
-    container.innerHTML = '<div class="h-full flex items-center justify-center p-6 text-center text-xs text-slate-500">ไม่สามารถโหลดเอนจิน 3D ได้ (ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต)</div>';
-    return;
-  }
-  destroyAvatar3D();
-
+  const el = document.getElementById('avatar-3d-stage');
   const ctx = getCurrentWorkspaceContext();
-  if (!ctx) return;
+  if (!el || !ctx) return;
+  const fail = msg => { el.innerHTML = `<div class="h-full flex items-center justify-center p-6 text-center text-sm text-[#3B4D66]">${msg}</div>`; };
+  if (typeof THREE === 'undefined') return fail('โหลดตัวละคร 3D ไม่สำเร็จ ลองเช็กอินเทอร์เน็ตแล้วเปิดใหม่อีกครั้ง');
   const cfg = getOrInitAvatarDraft(ctx.client);
-  const metrics = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
-
-  container.innerHTML = '';
-  const width = container.clientWidth || 360;
-  const height = container.clientHeight || 380;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 50);
-  camera.position.set(0, 1.92, 4.85);
-  camera.lookAt(0, 1.08, 0);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  if (THREE.ACESFilmicToneMapping) {
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+  const m = computeBodyMetrics(ctx.client, ctx.kpis, ctx.photos, cfg);
+  try {
+    ClayStage.mount(el, cfg, m.activeMorph, { who: ctx.client.client_id, pose: STATE.avatarPose, autoRotate: STATE.avatarAutoRotate, zoom: STATE.avatarZoom || 'near' });
+  } catch (err) {
+    console.error(err);
+    fail('อุปกรณ์นี้เปิดภาพ 3D ไม่ได้ แต่ข้อมูลส่วนอื่นใช้งานได้ตามปกติ');
   }
-  container.appendChild(renderer.domElement);
-
-  // Lights
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
-  hemiLight.position.set(0, 8, 0);
-  scene.add(hemiLight);
-
-  const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.15);
-  dirLight.position.set(3.5, 6.5, 4.5);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = 1024;
-  dirLight.shadow.mapSize.height = 1024;
-  dirLight.shadow.camera.near = 1;
-  dirLight.shadow.camera.far = 18;
-  const d = 4.2;
-  dirLight.shadow.camera.left = -d;
-  dirLight.shadow.camera.right = d;
-  dirLight.shadow.camera.top = d;
-  dirLight.shadow.camera.bottom = -d;
-  dirLight.shadow.bias = -0.0005;
-  scene.add(dirLight);
-
-  const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
-  rimLight.position.set(-4, 3, -3);
-  scene.add(rimLight);
-
-  // World Pivot (rotatable via drag)
-  const worldPivot = new THREE.Group();
-  scene.add(worldPivot);
-
-  const matStd = (color, rough = 0.58, metal = 0.04, extra = {}) =>
-    new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
-
-  const makeBox = (w, h, d, mat, x = 0, y = 0, z = 0) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    return m;
-  };
-  const makeCyl = (rt, rb, h, mat, x = 0, y = 0, z = 0, seg = 20) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    return m;
-  };
-  const makeSph = (r, mat, x = 0, y = 0, z = 0, seg = 24) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, seg), mat);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    return m;
-  };
-  const makeCapsule = (r, len, mat, x = 0, y = 0, z = 0) => {
-    const geo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(r, len, 10, 18) : new THREE.CylinderGeometry(r, r, len + r * 1.4, 18);
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    return m;
-  };
-
-  let parts = {};
-  let currentMorph = metrics.activeMorph;
-  let targetMorph = metrics.activeMorph;
-
-  function applyLighting(theme, lighting) {
-    const bgMap = {
-      morning: { bg: 0xE6F2FF, hemi: 0xFFFFFF, ground: 0xCBD5E1, dir: 0xFFFDF5, dirI: 1.15, hemiI: 1.05 },
-      warm:    { bg: 0xFEF3C7, hemi: 0xFFF7ED, ground: 0xD6C3A5, dir: 0xFFE4B5, dirI: 1.25, hemiI: 0.95 },
-      sunset:  { bg: 0xFDE2D2, hemi: 0xFED7AA, ground: 0x9F7AEA, dir: 0xFB923C, dirI: 1.2,  hemiI: 0.85 },
-      night:   { bg: 0x0F1C33, hemi: 0x60A5FA, ground: 0x1E293B, dir: 0xFDE68A, dirI: 0.85, hemiI: 0.72 }
-    };
-    const preset = bgMap[lighting] || bgMap.morning;
-    let bgHex = preset.bg;
-    if (theme === 'baytis_studio' && lighting === 'morning') bgHex = 0xDCE8F7;
-    if (theme === 'beach_sunrise' && lighting === 'morning') bgHex = 0xBAE6FD;
-    scene.background = new THREE.Color(bgHex);
-    hemiLight.color.setHex(preset.hemi);
-    hemiLight.groundColor.setHex(preset.ground);
-    hemiLight.intensity = preset.hemiI;
-    dirLight.color.setHex(preset.dir);
-    dirLight.intensity = preset.dirI;
-  }
-
-  function buildRoom(c) {
-    const roomGroup = new THREE.Group();
-    const theme = c.roomTheme || 'cozy_gym';
-    const matHex = c.matColor || '#0D7DF2';
-
-    // Base Diorama Platform
-    if (theme === 'morning_park') {
-      const grass = makeCyl(2.45, 2.35, 0.24, matStd(0x52B788, 0.85), 0, -0.12, 0, 40);
-      const soil = makeCyl(2.35, 2.15, 0.22, matStd(0x8D6E63, 0.9), 0, -0.34, 0, 40);
-      roomGroup.add(grass, soil);
-      // Running track arc
-      const track = new THREE.Mesh(new THREE.RingGeometry(1.55, 2.15, 36, 1, 0, Math.PI * 1.3), matStd(0xE07A5F, 0.8));
-      track.rotation.x = -Math.PI / 2;
-      track.position.y = 0.01;
-      track.receiveShadow = true;
-      roomGroup.add(track);
-      // Stylized Park Trees
-      [[-1.65, -1.15, 1.0], [1.65, -1.0, 0.85]].forEach(([tx, tz, sc]) => {
-        const tree = new THREE.Group();
-        tree.add(makeCyl(0.08 * sc, 0.12 * sc, 0.85 * sc, matStd(0x795548, 0.9), 0, 0.42 * sc, 0));
-        tree.add(makeSph(0.45 * sc, matStd(0x2D6A4F, 0.85), 0, 1.05 * sc, 0));
-        tree.add(makeSph(0.34 * sc, matStd(0x40916C, 0.85), 0.22 * sc, 0.92 * sc, 0.12 * sc));
-        tree.position.set(tx, 0, tz);
-        roomGroup.add(tree);
-      });
-      // Park Bench
-      const bench = new THREE.Group();
-      bench.add(makeBox(0.95, 0.06, 0.34, matStd(0xA47148, 0.8), 0, 0.35, 0));
-      bench.add(makeBox(0.95, 0.25, 0.05, matStd(0xA47148, 0.8), 0, 0.56, -0.15));
-      bench.add(makeBox(0.06, 0.35, 0.3, matStd(0x334155, 0.5), -0.38, 0.17, 0));
-      bench.add(makeBox(0.06, 0.35, 0.3, matStd(0x334155, 0.5), 0.38, 0.17, 0));
-      bench.position.set(-0.2, 0, -1.45);
-      roomGroup.add(bench);
-    } else if (theme === 'beach_sunrise') {
-      const sea = makeCyl(2.75, 2.65, 0.16, matStd(0x38BDF8, 0.25, 0.1), 0, -0.16, 0, 40);
-      const sand = makeCyl(2.25, 2.35, 0.22, matStd(0xF6D7B0, 0.9), 0, -0.1, 0, 40);
-      roomGroup.add(sea, sand);
-      // Palm Tree
-      const palm = new THREE.Group();
-      for (let i = 0; i < 6; i++) {
-        const seg = makeCyl(0.09 - i * 0.008, 0.1 - i * 0.008, 0.34, matStd(0x9C6644, 0.9), Math.sin(i * 0.22) * 0.12, 0.17 + i * 0.3, 0, 10);
-        seg.rotation.z = -0.1 * i * 0.35;
-        palm.add(seg);
-      }
-      for (let f = 0; f < 6; f++) {
-        const frond = makeBox(0.85, 0.04, 0.22, matStd(0x16A34A, 0.75), 0.42, 1.95, 0);
-        const pivot = new THREE.Group();
-        pivot.position.set(0.14, 1.92, 0);
-        pivot.rotation.y = (f / 6) * Math.PI * 2;
-        frond.position.set(0.42, 0, 0);
-        frond.rotation.z = -0.32;
-        pivot.add(frond);
-        palm.add(pivot);
-      }
-      palm.position.set(1.45, 0, -1.1);
-      roomGroup.add(palm);
-      // Beach umbrella / towel
-      const towel = makeBox(1.5, 0.025, 0.95, matStd(matHex, 0.85), 0, 0.02, 0.15);
-      roomGroup.add(towel);
-    } else {
-      // Indoor Cozy / BAYTIS Studio / Moroccan Minimalist Corner Diorama
-      const isStudio = theme === 'baytis_studio';
-      const isMoroccan = theme === 'moroccan_minimal';
-      const floorColor = isStudio ? 0x1E293B : (isMoroccan ? 0xE7D5C0 : 0xD8B48A);
-      const wallColor = isStudio ? 0x0F2544 : (isMoroccan ? 0xFBF4EC : 0xF8FAFC);
-      const trimColor = isStudio ? 0x0D7DF2 : (isMoroccan ? 0xC27849 : 0xCBD5E1);
-
-      // Floor slab
-      const floor = makeBox(3.7, 0.22, 3.3, matStd(floorColor, isStudio ? 0.65 : 0.75), 0, -0.11, 0);
-      roomGroup.add(floor);
-      // Back & Left cozy walls
-      const backWall = makeBox(3.7, 2.65, 0.14, matStd(wallColor, 0.85), 0, 1.22, -1.58);
-      const leftWall = makeBox(0.14, 2.65, 3.3, matStd(wallColor, 0.85), -1.78, 1.22, 0);
-      roomGroup.add(backWall, leftWall);
-      // Baseboard trim
-      roomGroup.add(makeBox(3.62, 0.1, 0.04, matStd(trimColor, 0.5), 0.02, 0.05, -1.5));
-      roomGroup.add(makeBox(0.04, 0.1, 3.22, matStd(trimColor, 0.5), -1.7, 0.05, 0.02));
-
-      // Floor Rug / Sport Mat
-      if (isMoroccan) {
-        roomGroup.add(makeCyl(1.18, 1.18, 0.025, matStd(matHex, 0.9), 0, 0.014, 0.12, 32));
-        roomGroup.add(makeCyl(0.95, 0.95, 0.028, matStd(0xFEF3C7, 0.9), 0, 0.016, 0.12, 32));
-      } else {
-        roomGroup.add(makeBox(1.85, 0.025, 1.15, matStd(matHex, 0.85), 0, 0.015, 0.15));
-      }
-
-      // Theme Wall Feature
-      if (isStudio) {
-        // BAYTIS LAB glowing sport blue LED strip + mirror panel
-        const led = makeBox(2.6, 0.06, 0.04, matStd(0x38BDF8, 0.2, 0.2, { emissive: 0x0D7DF2, emissiveIntensity: 1.1 }), 0.1, 2.25, -1.49);
-        const mirrorFrame = makeBox(1.4, 1.55, 0.04, matStd(0x0B1F3A, 0.4), 0.15, 1.18, -1.5);
-        const mirrorGlass = makeBox(1.28, 1.43, 0.05, matStd(0x93C5FD, 0.15, 0.55), 0.15, 1.18, -1.49);
-        roomGroup.add(led, mirrorFrame, mirrorGlass);
-      } else if (isMoroccan) {
-        // Arched Window & Warm Lantern
-        const archFrame = makeBox(0.95, 1.15, 0.05, matStd(0xC27849, 0.7), 0.15, 1.35, -1.5);
-        const archGlass = makeBox(0.8, 1.0, 0.06, matStd(0xFDE68A, 0.3, 0.1, { emissive: 0xF59E0B, emissiveIntensity: 0.45 }), 0.15, 1.35, -1.49);
-        const archTop = makeCyl(0.4, 0.4, 0.06, matStd(0xFDE68A, 0.3, 0.1, { emissive: 0xF59E0B, emissiveIntensity: 0.45 }), 0.15, 1.85, -1.49, 20);
-        archTop.rotation.x = Math.PI / 2;
-        const lantern = makeCyl(0.11, 0.14, 0.28, matStd(0xF59E0B, 0.3, 0.4, { emissive: 0xFBBF24, emissiveIntensity: 0.8 }), -1.25, 0.14, -1.1, 8);
-        roomGroup.add(archFrame, archGlass, archTop, lantern);
-      } else {
-        // Cozy Window on left wall + Framed Art on back wall
-        const winFrame = makeBox(0.06, 1.05, 1.15, matStd(0xFFFFFF, 0.5), -1.7, 1.45, -0.15);
-        const winSky = makeBox(0.07, 0.92, 1.02, matStd(0xBAE6FD, 0.2, 0.05, { emissive: 0x7DD3FC, emissiveIntensity: 0.35 }), -1.69, 1.45, -0.15);
-        const posterFrame = makeBox(0.95, 0.72, 0.04, matStd(0x0B1F3A, 0.5), 0.2, 1.55, -1.5);
-        const posterInner = makeBox(0.82, 0.58, 0.05, matStd(0xEBF4FF, 0.7), 0.2, 1.55, -1.49);
-        const posterStripe = makeBox(0.6, 0.14, 0.06, matStd(0x0D7DF2, 0.4), 0.2, 1.55, -1.48);
-        roomGroup.add(winFrame, winSky, posterFrame, posterInner, posterStripe);
-      }
-
-      // Corner Potted Plant
-      const pot = makeCyl(0.18, 0.14, 0.32, matStd(0xE07A5F, 0.8), -1.28, 0.16, -1.12, 14);
-      roomGroup.add(pot);
-      for (let lf = 0; lf < 5; lf++) {
-        const ang = (lf / 5) * Math.PI * 2;
-        const leaf = makeSph(0.16, matStd(0x2D6A4F, 0.75), -1.28 + Math.cos(ang) * 0.14, 0.46 + (lf % 2) * 0.12, -1.12 + Math.sin(ang) * 0.14, 12);
-        leaf.scale.set(1.2, 0.65, 0.9);
-        roomGroup.add(leaf);
-      }
-    }
-
-    // Room Equipment Decor
-    const decor = c.roomDecor || 'dumbbells';
-    if (decor === 'dumbbells') {
-      const makeDumbbell = (x, z, rotY) => {
-        const db = new THREE.Group();
-        const bar = makeCyl(0.024, 0.024, 0.34, matStd(0xCBD5E1, 0.3, 0.7), 0, 0, 0, 10);
-        bar.rotation.z = Math.PI / 2;
-        const wL = makeCyl(0.085, 0.085, 0.07, matStd(0x0B1F3A, 0.5), -0.14, 0, 0, 14);
-        wL.rotation.z = Math.PI / 2;
-        const wR = makeCyl(0.085, 0.085, 0.07, matStd(0x0B1F3A, 0.5), 0.14, 0, 0, 14);
-        wR.rotation.z = Math.PI / 2;
-        db.add(bar, wL, wR);
-        db.position.set(x, 0.085, z);
-        db.rotation.y = rotY;
-        return db;
-      };
-      // Kettlebell
-      const kb = new THREE.Group();
-      kb.add(makeSph(0.14, matStd(0x0D7DF2, 0.45), 0, 0.14, 0, 16));
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.022, 10, 18, Math.PI), matStd(0x0B1F3A, 0.4));
-      handle.position.set(0, 0.25, 0);
-      kb.add(handle);
-      kb.position.set(-1.08, 0, -0.02);
-      roomGroup.add(makeDumbbell(-1.12, 0.52, 0.45), makeDumbbell(-0.88, 0.72, -0.25), kb);
-    } else if (decor === 'yoga_mat') {
-      // Rolled yoga mat + stability ball
-      const roll = makeCyl(0.09, 0.09, 0.72, matStd(0x10B981, 0.75), -1.18, 0.09, 0.35, 16);
-      roll.rotation.x = Math.PI / 2;
-      const ball = makeSph(0.32, matStd(0x38BDF8, 0.35), -1.12, 0.32, -0.35, 22);
-      roomGroup.add(roll, ball);
-    } else if (decor === 'trophy') {
-      // Pedestal + Golden Trophy
-      const stand = makeBox(0.38, 0.52, 0.38, matStd(0xFFFFFF, 0.6), -1.18, 0.26, -0.35);
-      const cupBase = makeCyl(0.09, 0.11, 0.06, matStd(0x0B1F3A, 0.4), -1.18, 0.55, -0.35, 14);
-      const cupStem = makeCyl(0.03, 0.04, 0.12, matStd(0xF59E0B, 0.25, 0.75), -1.18, 0.64, -0.35, 12);
-      const cupTop = makeCyl(0.11, 0.05, 0.16, matStd(0xFBBF24, 0.2, 0.8), -1.18, 0.77, -0.35, 16);
-      roomGroup.add(stand, cupBase, cupStem, cupTop);
-    }
-
-    return roomGroup;
-  }
-
-  function buildPet(c) {
-    const petGroup = new THREE.Group();
-    const pType = c.petType || 'cat';
-    if (pType === 'none') return petGroup;
-
-    const mainMat = matStd(c.petColor || '#F59E0B', 0.7);
-    const whiteMat = matStd(0xFFFDF9, 0.75);
-    const darkMat = matStd(0x0F172A, 0.3);
-    const pinkMat = matStd(0xFDA4AF, 0.7);
-
-    if (pType === 'cat') {
-      // Adorable sitting 3D Cat (Sunnah-friendly!)
-      petGroup.add(makeCapsule(0.16, 0.18, mainMat, 0, 0.23, 0));
-      petGroup.add(makeSph(0.12, whiteMat, 0, 0.21, 0.08)); // belly patch
-      petGroup.add(makeSph(0.17, mainMat, 0, 0.46, 0.03)); // head
-      // Pointed ears
-      const earGeo = new THREE.ConeGeometry(0.06, 0.13, 4);
-      const earL = new THREE.Mesh(earGeo, mainMat); earL.position.set(-0.1, 0.61, 0.02); earL.rotation.z = 0.25;
-      const earR = new THREE.Mesh(earGeo, mainMat); earR.position.set(0.1, 0.61, 0.02); earR.rotation.z = -0.25;
-      petGroup.add(earL, earR);
-      // Eyes & pink nose
-      petGroup.add(makeSph(0.022, darkMat, -0.055, 0.48, 0.18));
-      petGroup.add(makeSph(0.022, darkMat, 0.055, 0.48, 0.18));
-      petGroup.add(makeSph(0.018, pinkMat, 0, 0.44, 0.195));
-      // Collar & gold bell
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 18), matStd(0x0D7DF2, 0.4));
-      collar.rotation.x = Math.PI / 2;
-      collar.position.set(0, 0.34, 0.02);
-      petGroup.add(collar, makeSph(0.03, matStd(0xFBBF24, 0.25, 0.7), 0, 0.32, 0.14));
-      // Paws
-      petGroup.add(makeSph(0.05, whiteMat, -0.07, 0.05, 0.12), makeSph(0.05, whiteMat, 0.07, 0.05, 0.12));
-      // Tail pivot
-      const tailPivot = new THREE.Group();
-      tailPivot.position.set(0, 0.15, -0.14);
-      const tail = makeCapsule(0.03, 0.26, mainMat, 0, 0.14, -0.06);
-      tail.rotation.x = -0.45;
-      tailPivot.add(tail);
-      petGroup.add(tailPivot);
-      parts.petTail = tailPivot;
-    } else if (pType === 'rabbit') {
-      // Cute 3D Bunny
-      petGroup.add(makeSph(0.19, mainMat, 0, 0.19, 0));
-      petGroup.add(makeSph(0.16, mainMat, 0, 0.42, 0.05));
-      // Tall ears
-      const eL = makeCapsule(0.038, 0.2, mainMat, -0.065, 0.65, 0.02); eL.rotation.z = 0.12;
-      const eR = makeCapsule(0.038, 0.2, mainMat, 0.065, 0.65, 0.02); eR.rotation.z = -0.12;
-      petGroup.add(eL, eR);
-      petGroup.add(makeSph(0.022, darkMat, -0.055, 0.44, 0.19), makeSph(0.022, darkMat, 0.055, 0.44, 0.19));
-      petGroup.add(makeSph(0.02, pinkMat, 0, 0.4, 0.205));
-      petGroup.add(makeSph(0.075, whiteMat, 0, 0.16, -0.19)); // fluffy cotton tail
-    } else if (pType === 'bird') {
-      // Cute Bird on wooden perch stand
-      petGroup.add(makeCyl(0.16, 0.18, 0.04, matStd(0xA47148, 0.8), 0, 0.02, 0));
-      petGroup.add(makeCyl(0.025, 0.025, 0.56, matStd(0xA47148, 0.8), 0, 0.3, 0));
-      const bar = makeCyl(0.022, 0.022, 0.32, matStd(0xA47148, 0.8), 0, 0.56, 0);
-      bar.rotation.z = Math.PI / 2;
-      petGroup.add(bar);
-      const birdBody = new THREE.Group();
-      birdBody.position.set(0, 0.68, 0);
-      birdBody.add(makeSph(0.13, mainMat, 0, 0, 0));
-      birdBody.add(makeSph(0.1, whiteMat, 0, 0.01, 0.06));
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 8), matStd(0xF97316, 0.5));
-      beak.rotation.x = Math.PI / 2;
-      beak.position.set(0, 0.03, 0.14);
-      birdBody.add(beak);
-      birdBody.add(makeSph(0.018, darkMat, -0.05, 0.05, 0.1), makeSph(0.018, darkMat, 0.05, 0.05, 0.1));
-      petGroup.add(birdBody);
-      parts.petTail = birdBody;
-    } else if (pType === 'turtle') {
-      // Cute Steady Turtle
-      const shell = makeSph(0.22, matStd(0x15803D, 0.65), 0, 0.13, 0);
-      shell.scale.set(1.0, 0.68, 1.15);
-      petGroup.add(shell);
-      petGroup.add(makeSph(0.09, matStd(0x86EFAC, 0.7), 0, 0.16, 0.25));
-      petGroup.add(makeSph(0.018, darkMat, -0.04, 0.18, 0.32), makeSph(0.018, darkMat, 0.04, 0.18, 0.32));
-      [[-0.14, 0.12], [0.14, 0.12], [-0.14, -0.12], [0.14, -0.12]].forEach(([lx, lz]) => {
-        petGroup.add(makeSph(0.055, matStd(0x86EFAC, 0.7), lx, 0.055, lz));
-      });
-    } else if (pType === 'panda') {
-      // Cute Mini Panda Fitness Buddy
-      petGroup.add(makeCapsule(0.17, 0.16, whiteMat, 0, 0.24, 0));
-      petGroup.add(makeSph(0.17, whiteMat, 0, 0.48, 0.02));
-      petGroup.add(makeSph(0.055, darkMat, -0.13, 0.61, 0.01), makeSph(0.055, darkMat, 0.13, 0.61, 0.01));
-      petGroup.add(makeSph(0.042, darkMat, -0.06, 0.49, 0.16), makeSph(0.042, darkMat, 0.06, 0.49, 0.16));
-      petGroup.add(makeSph(0.016, whiteMat, -0.058, 0.5, 0.195), makeSph(0.016, whiteMat, 0.058, 0.5, 0.195));
-      petGroup.add(makeSph(0.06, darkMat, -0.15, 0.26, 0.07), makeSph(0.06, darkMat, 0.15, 0.26, 0.07));
-      petGroup.add(makeSph(0.065, darkMat, -0.09, 0.06, 0.09), makeSph(0.065, darkMat, 0.09, 0.06, 0.09));
-    }
-
-    petGroup.position.set(0.82, 0, 0.32);
-    petGroup.rotation.y = -0.35;
-    return petGroup;
-  }
-
-  function buildCharacter(c) {
-    const charGroup = new THREE.Group();
-    const isMuslimF = c.archetype === 'muslim_f';
-    const isMale = c.archetype === 'muslim_m' || c.archetype === 'general_m';
-
-    const skinMat = matStd(c.skinTone || '#F1C7A8', 0.62);
-    const headMat = matStd(c.headColor || '#0B1F3A', 0.68);
-    const topMat = matStd(c.topColor || '#0D7DF2', 0.62);
-    const pantsMat = matStd(c.pantsColor || '#1E293B', 0.72);
-    const shoeMat = matStd(c.shoeColor || '#FFFFFF', 0.45);
-    const soleMat = matStd(0x0B1F3A, 0.6);
-    const darkMat = matStd(0x0F172A, 0.25);
-    const whiteMat = matStd(0xFFFFFF, 0.3);
-    const blushMat = matStd(0xFB7185, 0.8);
-
-    // Legs (pivoted at hip y = 0.76)
-    const legL = new THREE.Group(); legL.position.set(-0.13, 0.76, 0);
-    const legR = new THREE.Group(); legR.position.set(0.13, 0.76, 0);
-    [legL, legR].forEach(leg => {
-      // Modest full-length track pants
-      const pantMesh = makeCapsule(0.095, 0.44, pantsMat, 0, -0.33, 0);
-      leg.add(pantMesh);
-      // Sneaker
-      const shoe = makeBox(0.15, 0.1, 0.27, shoeMat, 0, -0.68, 0.05);
-      const sole = makeBox(0.16, 0.035, 0.28, soleMat, 0, -0.735, 0.05);
-      leg.add(shoe, sole);
-    });
-    charGroup.add(legL, legR);
-
-    // Torso Group (morphs smoothly with real weight!)
-    const torsoGroup = new THREE.Group();
-    torsoGroup.position.set(0, 1.08, 0);
-
-    // Core upper body
-    const chest = makeCapsule(0.24, 0.34, topMat, 0, 0.06, 0);
-    torsoGroup.add(chest);
-
-    // Modest tunic skirt flare (for Muslim Female / Tunic Sport style)
-    if (isMuslimF || c.outfitStyle === 'tunic_sport') {
-      const tunic = makeCyl(0.245, 0.33, 0.36, topMat, 0, -0.22, 0, 24);
-      torsoGroup.add(tunic);
-    } else {
-      // Modest hip coverage
-      const waistBand = makeCyl(0.23, 0.235, 0.16, topMat, 0, -0.18, 0, 22);
-      torsoGroup.add(waistBand);
-    }
-
-    // Tracksuit accent stripe on chest
-    if (c.outfitStyle === 'tracksuit') {
-      torsoGroup.add(makeBox(0.04, 0.48, 0.49, whiteMat, 0, 0.02, 0));
-    }
-    // Subtle belly/waist volume mesh (responds sensitively to weight morph!)
-    const belly = makeSph(0.235, topMat, 0, -0.06, 0.04);
-    belly.scale.set(1.0, 0.92, 0.88);
-    torsoGroup.add(belly);
-
-    charGroup.add(torsoGroup);
-
-    // Arms (pivoted at shoulders)
-    const armL = new THREE.Group(); armL.position.set(-0.33, 1.32, 0);
-    const armR = new THREE.Group(); armR.position.set(0.33, 1.32, 0);
-    const isShortSleeve = !isMuslimF && c.outfitStyle === 'sport_tee';
-    [armL, armR].forEach((arm, idx) => {
-      if (isShortSleeve) {
-        arm.add(makeCapsule(0.075, 0.14, topMat, 0, -0.12, 0));
-        arm.add(makeCapsule(0.064, 0.24, skinMat, 0, -0.34, 0));
-      } else {
-        // Long modest athletic sleeve!
-        arm.add(makeCapsule(0.074, 0.38, topMat, 0, -0.25, 0));
-      }
-      // Hand
-      arm.add(makeSph(0.062, skinMat, 0, -0.5, 0));
-      // Mini Workout Dumbbell (hidden unless pose === 'workout')
-      const db = new THREE.Group();
-      const b = makeCyl(0.016, 0.016, 0.22, matStd(0xCBD5E1, 0.3, 0.7), 0, 0, 0, 8);
-      b.rotation.x = Math.PI / 2;
-      const p1 = makeCyl(0.052, 0.052, 0.045, matStd(0x0D7DF2, 0.4), 0, 0, -0.09, 12); p1.rotation.x = Math.PI / 2;
-      const p2 = makeCyl(0.052, 0.052, 0.045, matStd(0x0D7DF2, 0.4), 0, 0, 0.09, 12); p2.rotation.x = Math.PI / 2;
-      db.add(b, p1, p2);
-      db.position.set(0, -0.52, 0.05);
-      db.visible = STATE.avatarPose === 'workout';
-      arm.add(db);
-      if (idx === 0) parts.dbL = db; else parts.dbR = db;
-    });
-    charGroup.add(armL, armR);
-
-    // Head Group (Face positioned cleanly forward so Hijab / Hair NEVER covers the face!)
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 1.66, 0);
-
-    // Neck
-    headGroup.add(makeCyl(0.072, 0.086, 0.15, isMuslimF ? headMat : skinMat, 0, -0.18, 0));
-
-    // Face Sphere (proudly forward at z = +0.035 so front surface is at z = +0.285!)
-    const face = makeSph(0.25, skinMat, 0, 0, 0.035);
-    face.scale.set(0.98, 1.02, 0.98);
-    headGroup.add(face);
-
-    // Cute Ears (for non-hijab styles)
-    if (!isMuslimF) {
-      headGroup.add(makeSph(0.048, skinMat, -0.235, -0.01, 0.02), makeSph(0.048, skinMat, 0.235, -0.01, 0.02));
-    }
-
-    // Cute tiny 3D Nose
-    const nose = makeSph(0.024, skinMat, 0, -0.012, 0.282);
-    nose.scale.set(1.0, 0.85, 0.9);
-    headGroup.add(nose);
-
-    // Soft Rosy Blush Cheeks
-    const cheekL = makeSph(0.044, blushMat, -0.125, -0.042, 0.242); cheekL.scale.set(1.25, 0.62, 0.35);
-    const cheekR = makeSph(0.044, blushMat, 0.125, -0.042, 0.242); cheekR.scale.set(1.25, 0.62, 0.35);
-    headGroup.add(cheekL, cheekR);
-
-    // Large Expressive Eyes + Bright Catchlights (+ subtle lashes for female)
-    const eyeL = makeSph(0.036, darkMat, -0.084, 0.034, 0.255); eyeL.scale.set(0.92, 1.12, 0.72);
-    const eyeR = makeSph(0.036, darkMat, 0.084, 0.034, 0.255); eyeR.scale.set(0.92, 1.12, 0.72);
-    const glintL = makeSph(0.013, whiteMat, -0.074, 0.048, 0.282);
-    const glintR = makeSph(0.013, whiteMat, 0.094, 0.048, 0.282);
-    const glintL2 = makeSph(0.006, whiteMat, -0.092, 0.024, 0.28);
-    const glintR2 = makeSph(0.006, whiteMat, 0.076, 0.024, 0.28);
-    if (c.expression === 'wink') {
-      eyeR.scale.set(1.2, 0.22, 0.5);
-      glintR.visible = false;
-      glintR2.visible = false;
-    }
-    headGroup.add(eyeL, eyeR, glintL, glintR, glintL2, glintR2);
-
-    if (!isMale) {
-      const lashL = makeBox(0.042, 0.012, 0.012, darkMat, -0.112, 0.056, 0.262); lashL.rotation.z = -0.35;
-      const lashR = makeBox(0.042, 0.012, 0.012, darkMat, 0.112, 0.056, 0.262); lashR.rotation.z = 0.35;
-      headGroup.add(lashL, lashR);
-    }
-
-    // Soft Eyebrows
-    const browColor = isMale ? darkMat : matStd(0x3F2E26, 0.6);
-    const browL = makeBox(0.068, 0.016, 0.018, browColor, -0.084, 0.102, 0.258); browL.rotation.z = 0.08;
-    const browR = makeBox(0.068, 0.016, 0.018, browColor, 0.084, 0.102, 0.258); browR.rotation.z = -0.08;
-    if (c.expression === 'determined') { browL.rotation.z = -0.24; browR.rotation.z = 0.24; }
-    headGroup.add(browL, browR);
-
-    // Warm Expressive Mouth / Smile
-    const mouthMat = matStd(0xB4535C, 0.5);
-    if (c.expression === 'happy') {
-      const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.015, 10, 18, Math.PI), mouthMat);
-      mouth.rotation.z = Math.PI;
-      mouth.position.set(0, -0.062, 0.264);
-      headGroup.add(mouth);
-    } else if (c.expression === 'determined') {
-      headGroup.add(makeBox(0.072, 0.015, 0.018, mouthMat, 0, -0.075, 0.266));
-    } else {
-      const smile = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.012, 10, 18, Math.PI), mouthMat);
-      smile.rotation.z = Math.PI;
-      smile.position.set(0, -0.062, 0.265);
-      headGroup.add(smile);
-    }
-
-    // Optional Glasses
-    if (c.glasses) {
-      const gMat = matStd(0x0B1F3A, 0.3, 0.5);
-      const ringL = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.01, 8, 20), gMat); ringL.position.set(-0.084, 0.034, 0.278);
-      const ringR = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.01, 8, 20), gMat); ringR.position.set(0.084, 0.034, 0.278);
-      const bridge = makeBox(0.055, 0.012, 0.012, gMat, 0, 0.038, 0.278);
-      headGroup.add(ringL, ringR, bridge);
-    }
-
-    // Optional Neat Beard (Male — hugs lower chin cleanly without covering smile!)
-    if (isMale && c.beard) {
-      const beard = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.046, 10, 22, Math.PI), matStd(0x1E293B, 0.85));
-      beard.rotation.z = Math.PI;
-      beard.rotation.x = -0.35;
-      beard.position.set(0, -0.04, 0.14);
-      headGroup.add(beard);
-    }
-
-    // Headwear / Hijab / Hair (Properly positioned BEHIND/AROUND face so face is 100% visible!)
-    if (isMuslimF) {
-      // 1. Back & Crown Hood (z = -0.075 -> front reaches only z=+0.215, well behind face!)
-      const hijabBack = makeSph(0.292, headMat, 0, 0.025, -0.075);
-      hijabBack.scale.set(1.04, 1.06, 1.0);
-      // 2. Sculpted Hijab Oval Framing Ring around forehead, cheeks & under-chin
-      const hijabFrame = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.056, 14, 32), headMat);
-      hijabFrame.position.set(0, 0.01, 0.082);
-      hijabFrame.scale.set(1.04, 1.1, 0.95);
-      // 3. Soft Inner Cap Forehead Peak (clean white/cream trim right along top hairline)
-      const innerPeak = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.022, 10, 24, Math.PI), matStd(0xF8FAFC, 0.8));
-      innerPeak.position.set(0, 0.045, 0.115);
-      // 4. Modest Chin, Neck & Upper-Chest Sport Hijab Drape
-      const drapeHeight = c.headStyle === 'hijab_drape' ? 0.36 : 0.24;
-      const drapeRadius = c.headStyle === 'hijab_drape' ? 0.32 : 0.27;
-      const drape = makeCyl(0.185, drapeRadius, drapeHeight, headMat, 0, -0.24 - (drapeHeight - 0.24) * 0.42, -0.015, 24);
-      headGroup.add(hijabBack, hijabFrame, innerPeak, drape);
-      if (c.headStyle === 'hijab_visor') {
-        const visor = makeBox(0.28, 0.028, 0.19, matStd(c.topColor || '#0D7DF2', 0.45), 0, 0.175, 0.23);
-        visor.rotation.x = 0.08;
-        headGroup.add(visor);
-      }
-    } else if (c.headStyle === 'kufi') {
-      // Modest Muslim Male Kufi Cap + neat side hair
-      const hairBack = makeSph(0.258, matStd(0x1F2937, 0.85), 0, 0.03, -0.065);
-      const kufi = makeCyl(0.215, 0.232, 0.16, headMat, 0, 0.21, -0.01, 24);
-      const kufiRim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.016, 8, 24), matStd(0xF8FAFC, 0.6));
-      kufiRim.rotation.x = Math.PI / 2;
-      kufiRim.position.set(0, 0.14, -0.01);
-      headGroup.add(hairBack, kufi, kufiRim);
-    } else if (c.headStyle === 'cap') {
-      const capDome = makeSph(0.268, headMat, 0, 0.095, -0.025);
-      capDome.scale.set(1.0, 0.82, 1.0);
-      const brim = makeBox(0.28, 0.028, 0.22, headMat, 0, 0.145, 0.235);
-      brim.rotation.x = 0.08;
-      headGroup.add(capDome, brim);
-    } else if (c.headStyle === 'ponytail') {
-      const hairBack = makeSph(0.268, headMat, 0, 0.045, -0.07);
-      const bangs = makeSph(0.22, headMat, 0, 0.19, 0.065); bangs.scale.set(1.08, 0.45, 0.85);
-      const pony = makeCapsule(0.085, 0.26, headMat, 0, -0.03, -0.32);
-      pony.rotation.x = 0.45;
-      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.018, 8, 16), topMat);
-      tie.position.set(0, 0.09, -0.28);
-      headGroup.add(hairBack, bangs, pony, tie);
-    } else if (c.headStyle === 'bun') {
-      const hairBack = makeSph(0.268, headMat, 0, 0.045, -0.07);
-      const bangs = makeSph(0.22, headMat, 0, 0.19, 0.065); bangs.scale.set(1.08, 0.45, 0.85);
-      const bun = makeSph(0.115, headMat, 0, 0.28, -0.15);
-      headGroup.add(hairBack, bangs, bun);
-    } else if (c.headStyle === 'bob') {
-      const hairBack = makeSph(0.272, headMat, 0, 0.04, -0.07);
-      const bangs = makeSph(0.225, headMat, 0, 0.19, 0.07); bangs.scale.set(1.08, 0.45, 0.88);
-      const sideL = makeCapsule(0.068, 0.2, headMat, -0.23, -0.05, -0.02);
-      const sideR = makeCapsule(0.068, 0.2, headMat, 0.23, -0.05, -0.02);
-      headGroup.add(hairBack, bangs, sideL, sideR);
-    } else {
-      // Short sport / wavy / headband
-      const hairBack = makeSph(0.265, headMat, 0, 0.06, -0.065);
-      hairBack.scale.set(1.02, 0.92, 1.0);
-      const hairTop = makeSph(0.22, headMat, 0, 0.195, 0.05); hairTop.scale.set(1.05, 0.48, 0.9);
-      headGroup.add(hairBack, hairTop);
-      if (c.headStyle === 'wavy_neat') {
-        headGroup.add(makeSph(0.095, headMat, -0.08, 0.23, 0.1), makeSph(0.105, headMat, 0.06, 0.24, 0.11));
-      }
-      if (c.headStyle === 'headband') {
-        const band = new THREE.Mesh(new THREE.TorusGeometry(0.248, 0.026, 8, 24), topMat);
-        band.rotation.x = Math.PI / 2 - 0.12;
-        band.position.set(0, 0.145, 0.02);
-        headGroup.add(band);
-      }
-    }
-
-    charGroup.add(headGroup);
-
-    parts.charGroup = charGroup;
-    parts.torsoGroup = torsoGroup;
-    parts.belly = belly;
-    parts.armL = armL;
-    parts.armR = armR;
-    parts.legL = legL;
-    parts.legR = legR;
-    parts.headGroup = headGroup;
-
-    return charGroup;
-  }
-
-  function applyBodyMorphToMesh(m) {
-    if (!parts.torsoGroup) return;
-    // Respectful, clearly visible athletic-to-fuller body scale
-    const torsoX = 1 + m * 0.56;
-    const torsoZ = 1 + m * 0.68;
-    parts.torsoGroup.scale.set(torsoX, 1, torsoZ);
-    if (parts.belly) {
-      const bScale = 1 + Math.max(0, m) * 0.45;
-      parts.belly.scale.set(bScale, 0.92 + Math.max(0, m) * 0.15, 0.88 + Math.max(0, m) * 0.55);
-      parts.belly.position.z = 0.04 + Math.max(0, m) * 0.09;
-    }
-    const limbThick = 1 + m * 0.34;
-    if (parts.armL && parts.armR) {
-      parts.armL.scale.set(limbThick, 1, limbThick);
-      parts.armR.scale.set(limbThick, 1, limbThick);
-      const shoulderOffset = 0.33 + Math.max(-0.04, m * 0.14);
-      parts.armL.position.x = -shoulderOffset;
-      parts.armR.position.x = shoulderOffset;
-    }
-    if (parts.legL && parts.legR) {
-      parts.legL.scale.set(limbThick, 1, limbThick);
-      parts.legR.scale.set(limbThick, 1, limbThick);
-      const hipOffset = 0.13 + Math.max(-0.02, m * 0.045);
-      parts.legL.position.x = -hipOffset;
-      parts.legR.position.x = hipOffset;
-    }
-  }
-
-  function rebuildScene(newCfg, newMorph) {
-    while (worldPivot.children.length > 0) worldPivot.remove(worldPivot.children[0]);
-    parts = {};
-    applyLighting(newCfg.roomTheme, newCfg.roomLighting);
-    const room = buildRoom(newCfg);
-    const character = buildCharacter(newCfg);
-    const pet = buildPet(newCfg);
-    parts.petGroup = pet;
-    worldPivot.add(room, character, pet);
-    if (typeof newMorph === 'number') targetMorph = newMorph;
-    applyBodyMorphToMesh(currentMorph);
-  }
-
-  rebuildScene(cfg, metrics.activeMorph);
-
-  // Smooth Pointer Drag Rotation (Mouse + Touch)
-  let dragging = false;
-  let lastX = 0;
-  let rotY = -0.08;
-  worldPivot.rotation.y = rotY;
-
-  const dom = renderer.domElement;
-  dom.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    lastX = e.clientX;
-    if (dom.setPointerCapture) try { dom.setPointerCapture(e.pointerId); } catch (ex) {}
-  });
-  dom.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    rotY += dx * 0.011;
-  });
-  const stopDrag = () => { dragging = false; };
-  dom.addEventListener('pointerup', stopDrag);
-  dom.addEventListener('pointercancel', stopDrag);
-
-  const onResize = () => {
-    const w = container.clientWidth || 360;
-    const h = container.clientHeight || 380;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  };
-  window.addEventListener('resize', onResize);
-
-  const clock = new THREE.Clock();
-  const stateObj = {
-    renderer,
-    rafId: 0,
-    onResize,
-    pose: STATE.avatarPose || 'idle',
-    autoRotate: STATE.avatarAutoRotate,
-    rebuild: rebuildScene,
-    setTargetMorph: (m) => { targetMorph = m; }
-  };
-  window._avatar3d = stateObj;
-
-  function animate() {
-    stateObj.rafId = requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
-
-    // Smoothly lerp body morph (Time-Machine effect!)
-    if (Math.abs(currentMorph - targetMorph) > 0.001) {
-      currentMorph += (targetMorph - currentMorph) * 0.1;
-      applyBodyMorphToMesh(currentMorph);
-    }
-
-    // Gentle auto-rotate when not dragging
-    if (!dragging && stateObj.autoRotate) {
-      rotY += 0.004;
-    }
-    worldPivot.rotation.y += (rotY - worldPivot.rotation.y) * 0.15;
-
-    // Pose animations
-    const pose = stateObj.pose || 'idle';
-    if (parts.dbL && parts.dbR) {
-      parts.dbL.visible = pose === 'workout';
-      parts.dbR.visible = pose === 'workout';
-    }
-    if (parts.charGroup) {
-      if (pose === 'idle') {
-        parts.charGroup.position.y = Math.sin(t * 2.2) * 0.018;
-        parts.armL.rotation.set(Math.sin(t * 1.5) * 0.06, 0, 0.12);
-        parts.armR.rotation.set(-Math.sin(t * 1.5) * 0.06, 0, -0.12);
-        parts.legL.rotation.x = 0;
-        parts.legR.rotation.x = 0;
-        parts.headGroup.rotation.y = Math.sin(t * 0.9) * 0.12;
-      } else if (pose === 'workout') {
-        parts.charGroup.position.y = Math.abs(Math.sin(t * 3.5)) * 0.03;
-        const curl = -1.15 - Math.sin(t * 4.2) * 0.65;
-        parts.armL.rotation.set(curl, 0, 0.18);
-        parts.armR.rotation.set(curl, 0, -0.18);
-        parts.legL.rotation.x = 0;
-        parts.legR.rotation.x = 0;
-        parts.headGroup.rotation.y = Math.sin(t * 2.1) * 0.08;
-      } else if (pose === 'run') {
-        parts.charGroup.position.y = Math.abs(Math.sin(t * 7.5)) * 0.11;
-        const swing = Math.sin(t * 7.5) * 0.65;
-        parts.armL.rotation.set(swing - 0.3, 0, 0.1);
-        parts.armR.rotation.set(-swing - 0.3, 0, -0.1);
-        parts.legL.rotation.x = -swing * 0.75;
-        parts.legR.rotation.x = swing * 0.75;
-        parts.headGroup.rotation.y = 0;
-      } else if (pose === 'cheer') {
-        parts.charGroup.position.y = Math.abs(Math.sin(t * 6)) * 0.18;
-        parts.armL.rotation.set(-0.2, 0, 2.55 + Math.sin(t * 8) * 0.15);
-        parts.armR.rotation.set(-0.2, 0, -2.55 - Math.sin(t * 8) * 0.15);
-        parts.legL.rotation.x = Math.sin(t * 6) * 0.15;
-        parts.legR.rotation.x = -Math.sin(t * 6) * 0.15;
-        parts.headGroup.rotation.y = Math.sin(t * 4) * 0.18;
-      }
-    }
-
-    // Pet idle & cheer bounce
-    if (parts.petGroup) {
-      const petBounce = pose === 'cheer' ? Math.abs(Math.sin(t * 6.5)) * 0.14 : Math.sin(t * 2.6) * 0.015;
-      parts.petGroup.position.y = petBounce;
-      if (parts.petTail) {
-        parts.petTail.rotation.z = Math.sin(t * 4.5) * 0.25;
-      }
-    }
-
-    renderer.render(scene, camera);
-  }
-  animate();
 }
+/*CLAY:END*/
 
 /* ============================================================================
  * TAB 1: ACTIVITY LOGS FEED (Running / Weight / Massage / Sleep)

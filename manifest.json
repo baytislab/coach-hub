@@ -1,13 +1,13 @@
 {
-  "name": "CoachHub — BAYTIS LAB",
+  "name": "Coach BAY — BAYTIS LAB",
   "short_name": "Coach BAY",
   "description": "ระบบบันทึกการเทรน วิ่ง เวทเทรนนิ่ง นวดกีฬา และติดตามผลลูกค้า",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#F7F9FC",
+  "theme_color": "#F7F9FC",
   "icons": [
     {
       "src": "./icon-192.png",

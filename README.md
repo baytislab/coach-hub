@@ -28,8 +28,8 @@
 2. กด **uploading an existing file** → ลากไฟล์ทั้งหมดในโฟลเดอร์ `coach-hub-github` (`index.html`, `manifest.json`, `.gitignore`, `README.md`) วางลงไป → กด **Commit changes**
 3. ไปที่ **Settings → Pages → Branch: `main` / `/ (root)` → กด Save**
 4. รอประมาณ 1 นาที จะได้ลิงก์สวยๆ พร้อมใช้งาน:
-   - หน้าโค้ช: `https://<username>.github.io/coach-hub/`
-   - ลิงก์ส่วนตัวลูกค้า: `https://<username>.github.io/coach-hub/?client=<token>` *(กดปุ่ม `🔗 ลิงก์ลูกค้า` หรือ `📤 LINE` ในเว็บ ระบบจะสร้างลิงก์ GitHub Pages นี้ให้เองอัตโนมัติ!)*
+   - หน้าโค้ช: `https://baytislab.com/coach-hub/`
+   - ลิงก์ส่วนตัวลูกค้า: `https://baytislab.com/coach-hub/?client=<token>` *(กดปุ่ม `🔗 ลิงก์ลูกค้า` หรือ `📤 LINE` ในเว็บ ระบบจะสร้างลิงก์ GitHub Pages นี้ให้เองอัตโนมัติ!)*
 
 **แบบ B: ใส่รวมใน Repo เว็บหลัก `baytislab` ของคุณ**
 - สร้างโฟลเดอร์ชื่อ `coach` ใน Repo เว็บหลัก แล้วอัปโหลดไฟล์ `index.html` และ `manifest.json` เข้าไป → จะเปิดใช้งานได้ที่ `https://<username>.github.io/<repo-เว็บหลัก>/coach/` ทันทีครับ
